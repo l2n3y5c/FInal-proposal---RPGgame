@@ -17,15 +17,11 @@
       --yellow: #d29922;
       --red: #f85149;
       --magenta: #bc8cff;
-      --fog: #12161c;
-      --explored: #1b222c;
+      --fog: #10141a;
+      --explored: #19202a;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
@@ -37,9 +33,7 @@
       flex-direction: column;
     }
 
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
     /* Header */
     header {
@@ -53,88 +47,38 @@
       gap: 0.75rem;
     }
 
-    .brand h1 {
-      font-size: 1.15rem;
-      letter-spacing: 0.04em;
-      color: var(--cyan);
-    }
+    .brand h1 { font-size: 1.15rem; letter-spacing: 0.04em; color: var(--cyan); }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
 
-    .brand p {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
+    .header-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
 
     button {
       background: var(--panel-alt);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 0.45rem 0.85rem;
+      padding: 0.45rem 0.8rem;
       border-radius: 6px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
-    button:hover:not(:disabled) {
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
+    button:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: rgba(57, 197, 207, 0.15); border-color: var(--cyan); color: var(--cyan); }
+    button.danger { background: rgba(248, 81, 73, 0.15); border-color: var(--red); color: var(--red); }
+    button.success { background: rgba(63, 185, 80, 0.15); border-color: var(--green); color: var(--green); }
+    button.gold { background: rgba(210, 153, 34, 0.15); border-color: var(--yellow); color: var(--yellow); }
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    main { width: 100%; max-width: 1160px; margin: 0 auto; padding: 1rem; flex: 1; }
+    .hidden { display: none !important; }
 
-    button.primary {
-      background: rgba(57, 197, 207, 0.15);
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    button.danger {
-      background: rgba(248, 81, 73, 0.15);
-      border-color: var(--red);
-      color: var(--red);
-    }
-
-    button.success {
-      background: rgba(63, 185, 80, 0.15);
-      border-color: var(--green);
-      color: var(--green);
-    }
-
-    button.gold {
-      background: rgba(210, 153, 34, 0.15);
-      border-color: var(--yellow);
-      color: var(--yellow);
-    }
-
-    /* Main Container */
-    main {
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 1rem;
-      flex: 1;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Start / Class Selection View */
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 1.25rem;
+      padding: 1.15rem;
       margin-bottom: 1rem;
     }
 
@@ -156,42 +100,26 @@
       gap: 0.75rem;
     }
 
-    .class-card:hover {
-      border-color: var(--cyan);
-    }
+    .class-card:hover { border-color: var(--cyan); }
+    .stat-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.8rem; }
+    .badge { background: var(--bg); border: 1px solid var(--border); padding: 0.15rem 0.5rem; border-radius: 4px; }
 
-    .stat-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      font-size: 0.8rem;
-    }
-
-    .badge {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 0.15rem 0.5rem;
-      border-radius: 4px;
-    }
-
-    /* Game Workspace Responsive Grid */
+    /* Game Workspace */
     .game-layout {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.2fr 0.8fr;
       gap: 1rem;
       align-items: start;
     }
 
-    @media (max-width: 840px) {
-      .game-layout {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 860px) {
+      .game-layout { grid-template-columns: 1fr; }
     }
 
-    /* HUD Bars */
+    /* HUD */
     .hud-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 0.75rem;
       margin-bottom: 1rem;
     }
@@ -211,20 +139,10 @@
       margin-bottom: 0.3rem;
     }
 
-    .bar-track {
-      width: 100%;
-      height: 8px;
-      background: var(--bg);
-      border-radius: 4px;
-      overflow: hidden;
-    }
+    .bar-track { width: 100%; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; }
 
-    .bar-fill {
-      height: 100%;
-      transition: width 0.25s ease;
-    }
-
-    /* 10x10 Dungeon Grid */
+    /* High-Clarity 10x10 Dungeon Grid */
     .floor-banner {
       display: flex;
       justify-content: space-between;
@@ -237,77 +155,92 @@
     .dungeon-grid {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
-      gap: 3px;
-      background: #080b0f;
-      padding: 6px;
-      border-radius: 8px;
+      gap: 4px;
+      background: #070a0e;
+      padding: 7px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       aspect-ratio: 1 / 1;
-      max-width: 460px;
+      max-width: 500px;
       margin: 0 auto;
     }
 
     .tile {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      border-radius: 4px;
-      font-weight: 700;
-      font-size: clamp(0.85rem, 2.5vw, 1.15rem);
+      border-radius: 5px;
       user-select: none;
+      line-height: 1.05;
+      position: relative;
     }
 
-    .tile-fog { background: var(--fog); color: #2b333e; }
-    .tile-wall { background: #262c36; color: #57606a; }
-    .tile-floor { background: #18202a; color: #394452; }
-    .tile-mem { background: var(--explored); color: #485260; }
-    .tile-player { background: rgba(57, 197, 207, 0.22); border: 1px solid var(--cyan); color: var(--cyan); }
-    .tile-hunter { background: rgba(248, 81, 73, 0.22); border: 1px solid var(--red); color: var(--red); }
-    .tile-goblin { background: rgba(210, 153, 34, 0.18); color: var(--yellow); }
-    .tile-boss { background: rgba(188, 140, 255, 0.22); border: 1px solid var(--magenta); color: var(--magenta); }
-    .tile-chest { background: rgba(210, 153, 34, 0.2); color: #f2cc60; }
-    .tile-trap { background: rgba(248, 81, 73, 0.14); color: #ff7b72; }
-    .tile-market { background: rgba(63, 185, 80, 0.2); color: var(--green); }
-    .tile-exit { background: rgba(63, 185, 80, 0.25); border: 1px solid var(--green); color: var(--green); }
+    .tile-icon { font-size: clamp(0.85rem, 2.2vw, 1.15rem); }
+    .tile-code { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.02em; opacity: 0.9; }
 
-    .legend {
+    .tile-fog { background: var(--fog); color: #2b333e; border: 1px dashed #1b222c; }
+    .tile-wall { background: #262c36; color: #6e7681; border: 1px solid #30363d; }
+    .tile-floor { background: #161d26; color: #394452; }
+    .tile-mem { background: var(--explored); color: #485260; border: 1px solid #212834; }
+
+    .tile-player { background: rgba(57, 197, 207, 0.25); border: 1.5px solid var(--cyan); color: var(--cyan); box-shadow: 0 0 8px rgba(57, 197, 207, 0.35); }
+    .tile-hunter { background: rgba(248, 81, 73, 0.25); border: 1.5px solid var(--red); color: var(--red); animation: pulseRed 1.4s infinite; }
+    .tile-goblin { background: rgba(210, 153, 34, 0.2); border: 1px solid rgba(210, 153, 34, 0.55); color: #f2cc60; }
+    .tile-boss { background: rgba(188, 140, 255, 0.25); border: 1.5px solid var(--magenta); color: var(--magenta); }
+    .tile-chest { background: rgba(210, 153, 34, 0.24); border: 1px solid var(--yellow); color: #f2cc60; }
+    .tile-trap { background: rgba(248, 81, 73, 0.16); border: 1px dashed var(--red); color: #ff7b72; }
+    .tile-market { background: rgba(63, 185, 80, 0.22); border: 1px solid var(--green); color: var(--green); }
+    .tile-exit { background: rgba(63, 185, 80, 0.28); border: 1.5px solid var(--green); color: #7ee787; }
+
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 4px rgba(248, 81, 73, 0.3); }
+      50% { box-shadow: 0 0 11px rgba(248, 81, 73, 0.8); }
+    }
+
+    /* Visual Color-Coded Legend Pills */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 0.4rem;
+      margin-top: 0.85rem;
+    }
+
+    .legend-pill {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      justify-content: center;
-      margin-top: 0.75rem;
-      font-size: 0.78rem;
-      color: var(--muted);
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.28rem 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .legend-code {
+      font-family: ui-monospace, monospace;
+      padding: 0.05rem 0.3rem;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      font-weight: 800;
     }
 
     /* Controls & D-Pad */
-    .controls-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-    }
+    .controls-wrap { display: flex; flex-direction: column; gap: 0.85rem; }
 
     .dpad {
       display: grid;
-      grid-template-columns: repeat(3, 56px);
+      grid-template-columns: repeat(3, 58px);
       grid-template-rows: repeat(2, 48px);
       gap: 6px;
       justify-content: center;
-      margin: 0.25rem 0;
+      margin: 0.3rem 0;
     }
 
-    .dpad button {
-      font-size: 1rem;
-      padding: 0;
-    }
+    .dpad button { font-size: 0.98rem; padding: 0; }
+    .quick-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
 
-    .quick-actions {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.5rem;
-    }
-
-    /* Event Log */
     .log-box {
       background: #090d12;
       border: 1px solid var(--border);
@@ -327,27 +260,14 @@
     .log-yellow { border-color: var(--yellow); color: var(--yellow); }
     .log-red { border-color: var(--red); color: var(--red); }
 
-    /* Bag Tags */
-    .bag-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-top: 0.4rem;
-    }
+    .bag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+    .bag-item { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 4px; padding: 0.2rem 0.55rem; font-size: 0.78rem; }
 
-    .bag-item {
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 0.2rem 0.55rem;
-      font-size: 0.78rem;
-    }
-
-    /* Modal Overlay (Combat / Market / Camp / Ending) */
+    /* Modal & Combat Animations */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 12, 0.84);
+      background: rgba(5, 8, 12, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -360,16 +280,14 @@
       border: 1px solid var(--cyan);
       border-radius: 10px;
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       padding: 1.25rem;
       max-height: 90vh;
       overflow-y: auto;
+      position: relative;
     }
 
-    .modal h2 {
-      font-size: 1.15rem;
-      margin-bottom: 0.5rem;
-    }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 0.5rem; }
 
     .modal-section {
       background: var(--panel-alt);
@@ -377,13 +295,50 @@
       border-radius: 6px;
       padding: 0.75rem;
       margin: 0.75rem 0;
+      position: relative;
     }
 
-    .modal-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-top: 0.75rem;
+    .modal-actions { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; }
+
+    @keyframes shakeBox {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake { animation: shakeBox 0.35s ease; }
+
+    .float-dmg {
+      position: absolute;
+      right: 14px;
+      top: 8px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      pointer-events: none;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-22px) scale(1.15); }
+    }
+
+    /* Toast Notification for Achievements */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1c2430;
+      border: 1.5px solid var(--yellow);
+      color: #f2cc60;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      z-index: 80;
     }
   </style>
 </head>
@@ -391,9 +346,11 @@
   <header>
     <div class="brand">
       <h1 id="ui-title">ASHES OF AURELIA: 10-STRONGHOLD RPG</h1>
-      <p id="ui-subtitle">Responsive Web Prototype • Procedural Dungeon, Fog of War & BFS Hunter</p>
+      <p id="ui-subtitle">8-Bit Audio • Story Vignettes • Achievements • Fog of War & BFS Hunter</p>
     </div>
     <div class="header-actions">
+      <button id="btn-sound" onclick="toggleSound()">🔊 SFX: ON</button>
+      <button class="gold" onclick="openAchievementsModal()">🏆 <span id="lbl-ach">Achievements</span> (<span id="ach-count">0</span>/8)</button>
       <button id="btn-lang" class="primary" onclick="toggleLang()">🌐 繁體中文 / EN</button>
       <button id="btn-save" class="hidden" onclick="saveRun()">💾 <span id="lbl-save">Save</span></button>
       <button id="btn-menu" class="hidden" onclick="returnToMenu()">🏠 <span id="lbl-menu">Menu</span></button>
@@ -412,13 +369,11 @@
         </div>
         <button id="btn-resume" class="success hidden" onclick="resumeRun()">▶ <span id="lbl-resume">Resume Saved Run</span></button>
       </div>
-
       <div id="class-grid" class="class-grid"></div>
     </section>
 
     <!-- ACTIVE GAMEPLAY VIEW -->
     <section id="view-game" class="hidden">
-      <!-- Top HUD -->
       <div class="hud-grid">
         <div class="hud-box">
           <div class="hud-label">
@@ -455,7 +410,6 @@
         </div>
       </div>
 
-      <!-- Grid & Controls -->
       <div class="game-layout">
         <div class="card">
           <div class="floor-banner">
@@ -463,7 +417,7 @@
             <span id="vision-info" style="font-size:0.8rem; color:var(--muted);">Vision: 2</span>
           </div>
           <div id="dungeon-grid" class="dungeon-grid mono"></div>
-          <div id="legend-bar" class="legend"></div>
+          <div id="legend-grid" class="legend-grid"></div>
         </div>
 
         <div class="controls-wrap">
@@ -503,16 +457,127 @@
     </section>
   </main>
 
-  <!-- DYNAMIC MODAL (COMBAT / MARKET / CAMP / ENDING) -->
   <div id="modal-backdrop" class="modal-backdrop hidden">
     <div id="modal-content" class="modal"></div>
   </div>
 
+  <div id="toast-box" class="toast hidden"></div>
+
   <script>
-    const SAVE_KEY = "ashes_of_aurelia_save_v1";
+    const SAVE_KEY = "ashes_of_aurelia_save_v2";
+    const ACH_KEY = "ashes_of_aurelia_ach_v1";
     const MAP_SIZE = 10;
     const TOTAL_FLOORS = 10;
 
+    /* ==============================
+       WEB AUDIO API 8-BIT SYNTHESIZER
+       ============================== */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.08, type = "square", delay = 0, vol = 0.06) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (_) {}
+    }
+
+    const SFX = {
+      step: () => playTone(210, 0.04, "triangle", 0, 0.04),
+      wall: () => playTone(110, 0.08, "sawtooth", 0, 0.05),
+      hit: () => { playTone(320, 0.06, "square", 0); playTone(180, 0.09, "sawtooth", 0.04); },
+      crit: () => { playTone(520, 0.07, "square", 0); playTone(780, 0.12, "square", 0.06); playTone(140, 0.16, "sawtooth", 0.08, 0.08); },
+      hurt: () => { playTone(160, 0.12, "sawtooth", 0, 0.07); playTone(115, 0.14, "sawtooth", 0.06, 0.07); },
+      chest: () => { playTone(523, 0.08, "triangle", 0); playTone(659, 0.08, "triangle", 0.08); playTone(784, 0.14, "triangle", 0.16); },
+      heal: () => { playTone(440, 0.08, "sine", 0); playTone(660, 0.14, "sine", 0.08); },
+      levelUp: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.1, "square", i * 0.08)); },
+      death: () => { [300, 240, 180, 120].forEach((f, i) => playTone(f, 0.18, "sawtooth", i * 0.16, 0.07)); }
+    };
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("btn-sound").textContent = soundEnabled ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+      if (soundEnabled) SFX.step();
+    }
+
+    /* ==============================
+       ACHIEVEMENTS CODEX
+       ============================== */
+    const ACHIEVEMENTS = {
+      first_blood: { title: { EN: "First Blood", ZH: "初試啼聲" }, desc: { EN: "Defeat your first dungeon monster.", ZH: "擊敗第一隻地牢魔物。" } },
+      hunter_slayer: { title: { EN: "Apex Predator", ZH: "反殺獵手" }, desc: { EN: "Defeat the BFS Elite Hunter.", ZH: "正面擊殺 BFS 菁英獵殺者。" } },
+      fortress_taker: { title: { EN: "Stronghold Liberator", ZH: "要塞光復者" }, desc: { EN: "Capture your first Stronghold.", ZH: "光復第一座淪陷堡壘。" } },
+      high_roller: { title: { EN: "Abyssal High Roller", ZH: "深淵賭神" }, desc: { EN: "Win 3 Abyssal Dice gambles.", ZH: "在深淵骰子博弈累計贏得 3 次。" } },
+      frugal_hero: { title: { EN: "Iron Miser", ZH: "鐵公雞指揮官" }, desc: { EN: "Capture Floor 1 without buying anything.", ZH: "不花任何金幣購物並光復第 1 層。" } },
+      close_call: { title: { EN: "Defying Death", ZH: "生死一線" }, desc: { EN: "Win a battle with 10 HP or less remaining.", ZH: "在剩餘 10 HP 以下驚險贏得戰鬥。" } },
+      scholar: { title: { EN: "Tome Seeker", ZH: "秘典學者" }, desc: { EN: "Reach Commander Level 3.", ZH: "指揮官等級達到 Lv.3。" } },
+      aurelia_savior: { title: { EN: "Savior of Aurelia", ZH: "奧瑞利亞救世主" }, desc: { EN: "Conquer all 10 Strongholds.", ZH: "攻克全部 10 座地下堡壘。" } }
+    };
+
+    function getUnlockedAchievements() {
+      try {
+        return JSON.parse(localStorage.getItem(ACH_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function unlockAchievement(id) {
+      const unlocked = getUnlockedAchievements();
+      if (unlocked.includes(id)) return;
+      unlocked.push(id);
+      localStorage.setItem(ACH_KEY, JSON.stringify(unlocked));
+      updateAchCounter();
+      SFX.levelUp();
+      const toast = document.getElementById("toast-box");
+      toast.textContent = `🏆 ${lang === "ZH" ? "成就解鎖" : "Achievement Unlocked"}: ${ACHIEVEMENTS[id].title[lang]}!`;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3200);
+    }
+
+    function updateAchCounter() {
+      document.getElementById("ach-count").textContent = getUnlockedAchievements().length;
+    }
+
+    function openAchievementsModal() {
+      const unlocked = getUnlockedAchievements();
+      const m = document.getElementById("modal-content");
+      const listHtml = Object.entries(ACHIEVEMENTS).map(([id, info]) => {
+        const done = unlocked.includes(id);
+        return `
+          <div class="modal-section" style="margin:0.45rem 0; border-color:${done ? "var(--yellow)" : "var(--border)"}; opacity:${done ? 1 : 0.55};">
+            <div style="font-weight:700; color:${done ? "var(--yellow)" : "var(--muted)"};">
+              ${done ? "🏆" : "🔒"} ${info.title[lang]}
+            </div>
+            <div style="font-size:0.82rem; color:var(--muted);">${info.desc[lang]}</div>
+          </div>
+        `;
+      }).join("");
+
+      m.innerHTML = `
+        <h2 style="color:var(--yellow);">🏆 ${lang === "ZH" ? "遠征成就與戰績圖鑑" : "Expedition Achievements"} (${unlocked.length}/8)</h2>
+        ${listHtml}
+        <div class="modal-actions">
+          <button class="primary" onclick="closeModal()">${tr("closeBtn")}</button>
+        </div>
+      `;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+    }
+
+    /* ==============================
+       CAMPAIGN DATA & STORY VIGNETTES
+       ============================== */
     const STRONGHOLDS = {
       1: { EN: "Outpost Watchtower", ZH: "前哨哨站" },
       2: { EN: "Ironvein Barracks", ZH: "鐵脈兵營" },
@@ -525,6 +590,36 @@
       9: { EN: "Abyssal Gatehouse", ZH: "深淵門樓" },
       10: { EN: "Throne of the Rift", ZH: "裂隙王座" }
     };
+
+    const VIGNETTES = [
+      {
+        title: { EN: "Wounded Royal Scout", ZH: "受傷的王國斥候" },
+        text: {
+          EN: "A dying scout leans against the damp wall, clutching a map fragment. 'Spare a ration... and I'll reveal this floor's traps...'",
+          ZH: "一名重傷的王國斥候倚靠在潮濕石壁旁，手裡緊握半張地圖：「給我一份乾糧……我就能標出這層的陷阱位置……」"
+        },
+        optA: { EN: "Share 1 Ration (Reveal all Traps on floor)", ZH: "分給他 1 份乾糧（揭露本層所有陷阱座標）" },
+        optB: { EN: "Search his pack (+20 Gold, -15 Hunger)", ZH: "搜刮他的行囊（獲得 20 金幣，飽食度 -15）" }
+      },
+      {
+        title: { EN: "Abandoned Alchemical Brazier", ZH: "廢棄的煉金火盆" },
+        text: {
+          EN: "Blue flames flicker inside an ancient crucible. Inhaling the fumes sharpens your blade—or burns your lungs.",
+          ZH: "古老坩堝中跳動著幽藍火焰。吸入蒸氣能淬鍊你的武器，但也可能灼傷肺腑。"
+        },
+        optA: { EN: "Temper Weapon (+3 Permanent ATK, -18 HP)", ZH: "以藍火淬劍（永久 +3 攻擊力，損失 18 HP）" },
+        optB: { EN: "Extinguish & Salvage (+30 Gold)", ZH: "熄滅火盆並回收材料（獲得 30 金幣）" }
+      },
+      {
+        title: { EN: "Sealed Supply Cache", ZH: "封印的軍需補給箱" },
+        text: {
+          EN: "You discover a supply crate left by the vanguard regiment before the Rift collapsed.",
+          ZH: "你在裂隙崩塌前夕遺留的防線後方，發現一只刻有王室徽記的軍需箱。"
+        },
+        optA: { EN: "Take Emergency Rations (+40 Hunger & +15 HP)", ZH: "取用緊急口糧（回復 40 飽食度與 15 HP）" },
+        optB: { EN: "Extract War Ledger (+65 EXP)", ZH: "研讀作戰日誌（直接獲得 +65 EXP）" }
+      }
+    ];
 
     const CLASSES = {
       "1": {
@@ -568,8 +663,8 @@
     const I18N = {
       EN: {
         title: "ASHES OF AURELIA: 10-STRONGHOLD RPG",
-        subtitle: "Responsive Web Prototype • Procedural Dungeon, Fog of War & BFS Hunter",
-        save: "Save", menu: "Menu", resume: "Resume Saved Run",
+        subtitle: "8-Bit Audio • Story Vignettes • Achievements • Fog of War & BFS Hunter",
+        ach: "Achievements", save: "Save", menu: "Menu", resume: "Resume Saved Run",
         menuHeading: "Start New Permadeath Expedition",
         menuDesc: "Conquer all 10 underground strongholds. Death purges your save file permanently.",
         deploy: "Deploy Commander",
@@ -578,7 +673,6 @@
         ctrlHint: "Keyboard [W/A/S/D] or Tap Controls",
         heal: "Heal [H]", ration: "Ration [R]", tonic: "Tonic [T]", skills: "Talents",
         bag: "Inventory", log: "Expedition Log",
-        legend: "[P]You [H]Hunter [E]Goblin [B]Boss [C]Chest [^]Trap [$]Market [D]Exit [??]Fog",
         blocked: "Blocked by a fortress wall!",
         starveWarn: "WARNING: Starving! Eat a Ration [R] before HP drains!",
         starveDmg: "STARVATION: Lost {dmg} HP from hunger!",
@@ -610,8 +704,8 @@
       },
       ZH: {
         title: "灰燼邊境：十重堡壘奪還戰 (WEB RPG)",
-        subtitle: "響應式網頁原型 • 隨機地牢、戰爭迷霧、BFS 獵殺者與動態黑市",
-        save: "存檔", menu: "主選單", resume: "讀取遠征存檔",
+        subtitle: "8-Bit 音效 • 劇情事件卡 • 成就圖鑑 • 戰爭迷霧與 BFS 獵殺者",
+        ach: "成就圖鑑", save: "存檔", menu: "主選單", resume: "讀取遠征存檔",
         menuHeading: "開啟新遠征（永久死亡硬核模式）",
         menuDesc: "逐層攻克十座淪陷堡壘；一旦陣亡，存檔將自動銷毀並必須從頭開始。",
         deploy: "選擇此職業出征",
@@ -620,7 +714,6 @@
         ctrlHint: "支援鍵盤 [W/A/S/D] 或點擊下方按鈕",
         heal: "喝藥水 [H]", ration: "吃乾糧 [R]", tonic: "力量藥劑 [T]", skills: "技能樹",
         bag: "遠征背包", log: "遠征日誌",
-        legend: "[P]玩家 [H]獵手 [E]哥布林 [B]魔王 [C]寶箱 [^]陷阱 [$]黑市 [D]出口 [??]迷霧",
         blocked: "前方是堅固的堡壘牆壁，無法通行！",
         starveWarn: "警告：飽食度已歸零！請立即食用乾糧 [R]，否則將開始扣血！",
         starveDmg: "飢餓折磨：因缺乏糧食損失了 {dmg} 點生命值！",
@@ -652,15 +745,26 @@
       }
     };
 
+    /* Visual Color-Coded Legend Items */
+    const LEGEND_ITEMS = [
+      { code: "P", icon: "🛡️", bg: "rgba(57,197,207,0.22)", fg: "#39c5cf", label: { EN: "You", ZH: "玩家" } },
+      { code: "H", icon: "🐺", bg: "rgba(248,81,73,0.22)", fg: "#f85149", label: { EN: "Hunter", ZH: "追擊獵手" } },
+      { code: "E", icon: "👺", bg: "rgba(210,153,34,0.2)", fg: "#f2cc60", label: { EN: "Goblin", ZH: "哥布林" } },
+      { code: "B", icon: "👑", bg: "rgba(188,140,255,0.22)", fg: "#bc8cff", label: { EN: "Boss", ZH: "守關魔王" } },
+      { code: "C", icon: "🎁", bg: "rgba(210,153,34,0.24)", fg: "#f2cc60", label: { EN: "Chest", ZH: "古代寶箱" } },
+      { code: "^", icon: "⚠️", bg: "rgba(248,81,73,0.16)", fg: "#ff7b72", label: { EN: "Trap", ZH: "暗箭陷阱" } },
+      { code: "$", icon: "⚖️", bg: "rgba(63,185,80,0.22)", fg: "#3fb950", label: { EN: "Market", ZH: "黑市商人" } },
+      { code: "D", icon: "🚪", bg: "rgba(63,185,80,0.28)", fg: "#7ee787", label: { EN: "Exit", ZH: "堡壘出口" } },
+      { code: "??", icon: "🌫️", bg: "#10141a", fg: "#6e7681", label: { EN: "Fog", ZH: "戰爭迷霧" } }
+    ];
+
     let lang = "ZH";
     let gameState = null;
     let activeCombat = null;
 
     function tr(key, vars = {}) {
       let s = (I18N[lang] && I18N[lang][key]) || I18N.EN[key] || key;
-      for (const [k, v] of Object.entries(vars)) {
-        s = s.replace(`{${k}}`, v);
-      }
+      for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
       return s;
     }
 
@@ -668,6 +772,22 @@
       if (!gameState) return;
       gameState.logs.unshift({ text, color });
       if (gameState.logs.length > 30) gameState.logs.pop();
+    }
+
+    function gainExp(amount) {
+      const { player, campaign } = gameState;
+      campaign.exp += amount;
+      while (campaign.exp >= 100) {
+        campaign.exp -= 100;
+        campaign.level += 1;
+        campaign.talent_points += 1;
+        player.max_hp += 10;
+        player.hp = Math.min(player.max_hp, player.hp + 20);
+        player.atk += 2;
+        SFX.levelUp();
+        addLog(tr("lvlUp", { lv: campaign.level }), "log-cyan");
+        if (campaign.level >= 3) unlockAchievement("scholar");
+      }
     }
 
     function toggleLang() {
@@ -770,6 +890,7 @@
 
     /* Start / Save / Load */
     function startExpedition(classId) {
+      SFX.chest();
       const cfg = CLASSES[classId];
       const { grid, entities } = generateFloor(1);
       gameState = {
@@ -799,6 +920,9 @@
           boss_defeated: false,
           captured_floors: [],
           kills: 0,
+          crits: 0,
+          gamble_wins: 0,
+          gold_spent: 0,
           explored: ["1,1"],
           ...entities
         },
@@ -811,6 +935,7 @@
 
     function saveRun() {
       if (!gameState) return;
+      SFX.heal();
       localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
       addLog(tr("savedMsg"), "log-green");
       renderAll();
@@ -819,6 +944,7 @@
     function resumeRun() {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return;
+      SFX.chest();
       gameState = JSON.parse(raw);
       lang = gameState.campaign.lang || lang;
       renderAll();
@@ -852,16 +978,17 @@
       const ny = player.y + dy;
 
       if (nx < 0 || nx >= MAP_SIZE || ny < 0 || ny >= MAP_SIZE || dungeon[ny][nx] === "#") {
+        SFX.wall();
         addLog(tr("blocked"), "log-yellow");
         renderAll();
         return;
       }
 
+      SFX.step();
       player.x = nx;
       player.y = ny;
       updateExplored();
 
-      // Hunger step
       campaign.turns += 1;
       const drain = campaign.class_name === "Ranger" ? 1 : 2;
       if (campaign.hunger > 0) {
@@ -870,13 +997,15 @@
       } else {
         const dmg = campaign.talents["2"] >= 2 ? 2 : 4;
         player.hp -= dmg;
+        SFX.hurt();
         addLog(tr("starveDmg", { dmg }), "log-red");
         if (player.hp <= 0) return triggerPermadeath("Starved in the dark.");
       }
 
-      // Overlay entities (Chest, Trap, Market)
+      // Overlay entities
       const chestIdx = campaign.chests.findIndex(c => c[0] === nx && c[1] === ny);
       if (chestIdx !== -1) {
+        SFX.chest();
         campaign.chests.splice(chestIdx, 1);
         const r = Math.random();
         if (r < 0.4) {
@@ -901,6 +1030,7 @@
 
       const trapIdx = campaign.traps.findIndex(t => t[0] === nx && t[1] === ny);
       if (trapIdx !== -1) {
+        SFX.hurt();
         campaign.traps.splice(trapIdx, 1);
         const dmg = 8 + campaign.floor * 2;
         player.hp -= dmg;
@@ -914,26 +1044,19 @@
         return;
       }
 
-      // Native Grid Tile Events
       const tile = dungeon[ny][nx];
-      if (tile === "E") {
-        startCombatModal("Goblin", 30, 8, false, false);
-        return;
-      }
-      if (tile === "B") {
-        startCombatModal(`Floor ${campaign.floor} Warden`, 100, 20, true, false);
-        return;
-      }
+      if (tile === "E") return startCombatModal("Goblin", 30, 8, false, false);
+      if (tile === "B") return startCombatModal(`Floor ${campaign.floor} Warden`, 100, 20, true, false);
       if (tile === "D") {
         if (!campaign.boss_defeated) {
+          SFX.wall();
           addLog(tr("exitLocked"), "log-yellow");
         } else if (campaign.floor >= TOTAL_FLOORS) {
           campaign.captured_floors.push(TOTAL_FLOORS);
-          triggerVictory();
-          return;
+          unlockAchievement("aurelia_savior");
+          return triggerVictory();
         } else {
-          captureAndOpenCamp();
-          return;
+          return captureAndOpenCamp();
         }
       }
 
@@ -978,6 +1101,7 @@
         addLog(tr("noHeal"), "log-yellow");
         return renderAll();
       }
+      SFX.heal();
       player.inventory.splice(idx, 1);
       if (campaign.class_name === "Alchemist") heal = Math.floor(heal * 1.5);
       player.hp = Math.min(player.max_hp, player.hp + heal);
@@ -993,6 +1117,7 @@
         addLog(tr("noRation"), "log-yellow");
         return renderAll();
       }
+      SFX.heal();
       player.inventory.splice(idx, 1);
       campaign.hunger = Math.min(campaign.max_hunger, campaign.hunger + 45);
       addLog(tr("ateMsg", { hg: campaign.hunger, maxHg: campaign.max_hunger }), "log-green");
@@ -1007,15 +1132,17 @@
         addLog(tr("noTonic"), "log-yellow");
         return renderAll();
       }
+      SFX.chest();
       player.inventory.splice(idx, 1);
       player.atk += 5;
       addLog(tr("tonicMsg"), "log-cyan");
       renderAll();
     }
 
-    /* Turn-Based Combat Modal */
+    /* Turn-Based Combat Modal with Shake & Floating Damage */
     function startCombatModal(name, enemyHp, enemyAtk, isBoss, isHunter) {
-      activeCombat = { name, enemyHp, maxEnemyHp: enemyHp, enemyAtk, isBoss, isHunter, battleLogs: [] };
+      SFX.hurt();
+      activeCombat = { name, enemyHp, maxEnemyHp: enemyHp, enemyAtk, isBoss, isHunter, battleLogs: [], lastFloat: null };
       renderCombatModal();
       renderAll();
     }
@@ -1024,36 +1151,34 @@
       if (!activeCombat) return;
       const { player, campaign, dungeon } = gameState;
       let dmg = Math.max(1, player.atk + Math.floor(Math.random() * 6) - 2);
-      let critText = "";
+      let isCrit = false;
       if (Math.random() < 0.2) {
         dmg *= 2;
-        critText = " (CRITICAL x2!)";
+        isCrit = true;
+        campaign.crits += 1;
+        SFX.crit();
+      } else {
+        SFX.hit();
       }
       activeCombat.enemyHp -= dmg;
-      activeCombat.battleLogs.unshift(`You hit ${activeCombat.name} for ${dmg} DMG${critText}`);
+      activeCombat.lastFloat = { text: isCrit ? `-${dmg} CRIT!` : `-${dmg}`, color: isCrit ? "#f2cc60" : "#f85149", target: "enemy" };
+      activeCombat.battleLogs.unshift(`You hit ${activeCombat.name} for ${dmg} DMG${isCrit ? " (CRITICAL x2!)" : ""}`);
 
       if (activeCombat.enemyHp <= 0) {
         player.gold += 10;
         campaign.kills += 1;
+        unlockAchievement("first_blood");
+        if (player.hp <= 10) unlockAchievement("close_call");
         if (campaign.class_name === "Vanguard") player.hp = Math.min(player.max_hp, player.hp + 10);
         if (campaign.talents["1"] >= 2) player.hp = Math.min(player.max_hp, player.hp + 15);
         if (campaign.talents["3"] >= 1) player.gold += 12;
 
-        // EXP & Level up
-        campaign.exp += activeCombat.isBoss ? 100 : 45;
-        while (campaign.exp >= 100) {
-          campaign.exp -= 100;
-          campaign.level += 1;
-          campaign.talent_points += 1;
-          player.max_hp += 10;
-          player.hp = Math.min(player.max_hp, player.hp + 20);
-          player.atk += 2;
-          addLog(tr("lvlUp", { lv: campaign.level }), "log-cyan");
-        }
+        gainExp(activeCombat.isBoss ? 100 : 45);
 
         if (activeCombat.isHunter) {
           campaign.hunter = null;
           player.gold += 35;
+          unlockAchievement("hunter_slayer");
           addLog(`Defeated BFS Elite Hunter! (+45 Gold)`, "log-yellow");
         } else {
           dungeon[player.y][player.x] = ".";
@@ -1080,15 +1205,15 @@
       if (player.hp <= 0) {
         const killer = activeCombat.name;
         activeCombat = null;
-        triggerPermadeath(`Slain by ${killer}.`);
-        return;
+        return triggerPermadeath(`Slain by ${killer}.`);
       }
-      renderCombatModal();
+      renderCombatModal(true);
       renderAll();
     }
 
     function combatEscape() {
       if (!activeCombat) return;
+      SFX.step();
       const { player, campaign, dungeon } = gameState;
       if (activeCombat.isHunter && campaign.hunter) {
         const floors = [];
@@ -1113,16 +1238,18 @@
       renderAll();
     }
 
-    function renderCombatModal() {
+    function renderCombatModal(triggerShake = false) {
       const m = document.getElementById("modal-content");
       const { player } = gameState;
+      const f = activeCombat.lastFloat;
       m.innerHTML = `
         <h2 style="color:var(--red);">${tr("battleTitle", { enemy: activeCombat.name })}</h2>
         <div class="modal-section mono">
+          ${f ? `<div class="float-dmg" style="color:${f.color};">${f.text}</div>` : ""}
           <div>Hero HP: <strong style="color:var(--green);">${player.hp}/${player.max_hp}</strong> | ATK: ${player.atk}</div>
           <div style="margin-top:0.35rem;">Enemy HP: <strong style="color:var(--red);">${activeCombat.enemyHp}/${activeCombat.maxEnemyHp}</strong> | ATK: ${activeCombat.enemyAtk}</div>
         </div>
-        <div class="log-box" style="height:110px;">
+        <div class="log-box" style="height:115px;">
           ${activeCombat.battleLogs.map(l => `<div class="log-item">${l}</div>`).join("")}
         </div>
         <div class="modal-actions">
@@ -1130,6 +1257,11 @@
           <button onclick="combatEscape()">${tr("runBtn")}</button>
         </div>
       `;
+      if (triggerShake) {
+        m.classList.remove("shake");
+        void m.offsetWidth;
+        m.classList.add("shake");
+      }
       document.getElementById("modal-backdrop").classList.remove("hidden");
     }
 
@@ -1159,35 +1291,50 @@
     }
 
     function buyItem(item, cost, fromCamp) {
-      const { player } = gameState;
+      const { player, campaign } = gameState;
       if (player.gold < cost || player.inventory.length >= 10) {
+        SFX.wall();
         return openMarketModal(fromCamp, "Not enough Gold or Bag is full!");
       }
+      SFX.chest();
       player.gold -= cost;
+      campaign.gold_spent += cost;
       player.inventory.push(item);
       renderAll();
       openMarketModal(fromCamp, `Purchased ${item}!`);
     }
 
     function gambleDice(fromCamp) {
-      const { player } = gameState;
-      if (player.gold < 25) return openMarketModal(fromCamp, "Need at least 25 Gold!");
+      const { player, campaign } = gameState;
+      if (player.gold < 25) {
+        SFX.wall();
+        return openMarketModal(fromCamp, "Need at least 25 Gold!");
+      }
       player.gold -= 25;
+      campaign.gold_spent += 25;
       if (Math.random() < 0.5) {
+        SFX.levelUp();
         player.gold += 55;
+        campaign.gamble_wins += 1;
+        if (campaign.gamble_wins >= 3) unlockAchievement("high_roller");
         renderAll();
         openMarketModal(fromCamp, "WIN! Rolled lucky dice and won 55 Gold (+30 Net)!");
       } else {
+        SFX.hurt();
         renderAll();
         openMarketModal(fromCamp, "LOSE! The abyss swallowed your 25 Gold...");
       }
     }
 
-    /* Stronghold Capture & Skill Tree Modal */
+    /* Stronghold Capture, Story Vignettes & Skill Tree */
     function captureAndOpenCamp() {
+      SFX.levelUp();
       const { player, campaign } = gameState;
       const floor = campaign.floor;
       campaign.captured_floors.push(floor);
+      unlockAchievement("fortress_taker");
+      if (floor === 1 && campaign.gold_spent === 0) unlockAchievement("frugal_hero");
+
       let tribute = 35 + floor * 10;
       if (campaign.talents["3"] >= 2) tribute *= 2;
       player.gold += tribute;
@@ -1236,6 +1383,7 @@
     function upgradeTalent(id, viewOnlySkill) {
       const { player, campaign } = gameState;
       if (campaign.talent_points <= 0 || campaign.talents[id] >= 2) return;
+      SFX.chest();
       campaign.talents[id] += 1;
       campaign.talent_points -= 1;
       if (id === "1" && campaign.talents[id] === 1) player.atk += 4;
@@ -1258,22 +1406,94 @@
       gameState.dungeon = grid;
       Object.assign(campaign, entities);
       updateExplored();
-      closeModal();
       addLog(`Descended into Floor ${campaign.floor}: ${STRONGHOLDS[campaign.floor][lang]}!`, "log-cyan");
+      renderAll();
+      openVignetteModal();
+    }
+
+    /* Story Vignette Event Card between floors */
+    function openVignetteModal() {
+      const vIdx = (gameState.campaign.floor - 2) % VIGNETTES.length;
+      const v = VIGNETTES[Math.max(0, vIdx)];
+      const needsRation = vIdx === 0 && !gameState.player.inventory.includes("Ration");
+      const m = document.getElementById("modal-content");
+      m.innerHTML = `
+        <h2 style="color:var(--cyan);">📜 ${v.title[lang]}</h2>
+        <div class="modal-section">
+          <p style="font-size:0.9rem;">${v.text[lang]}</p>
+        </div>
+        <div class="modal-actions">
+          <button class="primary" ${needsRation ? "disabled" : ""} onclick="resolveVignette(${vIdx}, 'A')">
+            ${v.optA[lang]}${needsRation ? (lang === "ZH" ? "（背包無乾糧）" : " (No Ration)") : ""}
+          </button>
+          <button class="gold" onclick="resolveVignette(${vIdx}, 'B')">${v.optB[lang]}</button>
+        </div>
+      `;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+    }
+
+    function resolveVignette(vIdx, choice) {
+      const { player, campaign } = gameState;
+      SFX.chest();
+      if (vIdx === 0) {
+        if (choice === "A" && player.inventory.includes("Ration")) {
+          player.inventory.splice(player.inventory.indexOf("Ration"), 1);
+          campaign.traps.forEach(([tx, ty]) => {
+            if (!campaign.explored.includes(`${tx},${ty}`)) campaign.explored.push(`${tx},${ty}`);
+          });
+          addLog("Scout revealed all traps on this floor!", "log-cyan");
+        } else {
+          player.gold += 20;
+          campaign.hunger = Math.max(0, campaign.hunger - 15);
+          addLog("Salvaged 20 Gold from the scout's pack.", "log-yellow");
+        }
+      } else if (vIdx === 1) {
+        if (choice === "A") {
+          player.atk += 3;
+          player.hp = Math.max(1, player.hp - 18);
+          addLog("Tempered blade in blue flame (+3 ATK, -18 HP)!", "log-cyan");
+        } else {
+          player.gold += 30;
+          addLog("Salvaged alchemical ash for 30 Gold.", "log-yellow");
+        }
+      } else {
+        if (choice === "A") {
+          campaign.hunger = Math.min(campaign.max_hunger, campaign.hunger + 40);
+          player.hp = Math.min(player.max_hp, player.hp + 15);
+          addLog("Consumed vanguard rations (+40 Hunger, +15 HP).", "log-green");
+        } else {
+          addLog("Studied ancient war ledger (+65 EXP).", "log-cyan");
+          gainExp(65);
+        }
+      }
+      closeModal();
       renderAll();
     }
 
-    /* Permadeath & Grand Victory */
+    /* Diagnostic Post-Run Report Card */
+    function getRunTitle(campaign, isVictory) {
+      if (isVictory) return lang === "ZH" ? "奧瑞利亞傳奇解放者" : "Legendary Liberator of Aurelia";
+      if (campaign.gamble_wins >= 2) return lang === "ZH" ? "深淵賭徒" : "Abyssal High-Roller";
+      if (campaign.crits >= 4) return lang === "ZH" ? "嗜血狂戰士" : "Relentless Berserker";
+      if (campaign.hunger === 0) return lang === "ZH" ? "迷失的飢餓旅人" : "Starved Wayfarer";
+      return lang === "ZH" ? "無畏遠征先鋒" : "Fearless Vanguard";
+    }
+
     function triggerPermadeath(cause) {
+      SFX.death();
       localStorage.removeItem(SAVE_KEY);
       const { player, campaign } = gameState;
+      const epithet = getRunTitle(campaign, false);
       const m = document.getElementById("modal-content");
       m.innerHTML = `
         <h2 style="color:var(--red);">${tr("permadeath")}</h2>
         <div class="modal-section">
+          <div style="color:var(--yellow); font-weight:700; margin-bottom:0.35rem;">🎖️ ${lang === "ZH" ? "戰役診斷稱號" : "Commander Title"}: ${epithet}</div>
           <p><strong>${player.name}</strong> fell on Floor ${campaign.floor}: ${cause}</p>
-          <p style="margin-top:0.4rem; color:var(--muted);">Strongholds Captured: ${campaign.captured_floors.length}/10 | Kills: ${campaign.kills}</p>
-          <p style="margin-top:0.4rem; color:var(--red); font-size:0.85rem;">Save file purged. Expedition must begin anew.</p>
+          <p style="margin-top:0.4rem; color:var(--muted); font-size:0.85rem;">
+            Strongholds: ${campaign.captured_floors.length}/10 • Kills: ${campaign.kills} • Crits: ${campaign.crits} • Turns: ${campaign.turns}
+          </p>
+          <p style="margin-top:0.45rem; color:var(--red); font-size:0.84rem;">Save file purged. Expedition must begin anew.</p>
         </div>
         <div class="modal-actions">
           <button class="danger" onclick="returnToMenu()">Return to Title Menu</button>
@@ -1283,14 +1503,17 @@
     }
 
     function triggerVictory() {
+      SFX.levelUp();
       localStorage.removeItem(SAVE_KEY);
       const { player, campaign } = gameState;
+      const epithet = getRunTitle(campaign, true);
       const m = document.getElementById("modal-content");
       m.innerHTML = `
         <h2 style="color:var(--yellow);">${tr("victory")}</h2>
         <div class="modal-section">
+          <div style="color:var(--cyan); font-weight:700; margin-bottom:0.35rem;">🎖️ ${lang === "ZH" ? "戰役診斷稱號" : "Commander Title"}: ${epithet}</div>
           <p><strong>${player.name}</strong> conquered all 10 Strongholds in <strong>${campaign.turns}</strong> turns!</p>
-          <p style="margin-top:0.4rem;">Final Level: Lv.${campaign.level} | Remaining Gold: ${player.gold}</p>
+          <p style="margin-top:0.4rem; font-size:0.85rem;">Final Level: Lv.${campaign.level} • Kills: ${campaign.kills} • Gold Remaining: ${player.gold}</p>
         </div>
         <div class="modal-actions">
           <button class="success" onclick="returnToMenu()">Return to Title Menu</button>
@@ -1305,8 +1528,10 @@
 
     /* Main Render Pipeline */
     function renderAll() {
+      updateAchCounter();
       document.getElementById("ui-title").textContent = tr("title");
       document.getElementById("ui-subtitle").textContent = tr("subtitle");
+      document.getElementById("lbl-ach").textContent = tr("ach");
       document.getElementById("lbl-save").textContent = tr("save");
       document.getElementById("lbl-menu").textContent = tr("menu");
       document.getElementById("lbl-resume").textContent = tr("resume");
@@ -1380,7 +1605,6 @@
 
       document.getElementById("floor-title").textContent = `FLOOR ${campaign.floor}/10: ${STRONGHOLDS[campaign.floor][lang].toUpperCase()}`;
       document.getElementById("vision-info").textContent = `Vision: ${campaign.vision}`;
-      document.getElementById("legend-bar").textContent = tr("legend");
       document.getElementById("ctrl-hint").textContent = tr("ctrlHint");
       document.getElementById("btn-heal").textContent = tr("heal");
       document.getElementById("btn-ration").textContent = tr("ration");
@@ -1389,7 +1613,15 @@
       document.getElementById("lbl-bag").textContent = tr("bag");
       document.getElementById("lbl-log").textContent = tr("log");
 
-      // Render 10x10 Grid
+      // Color-Coded Legend Pills
+      document.getElementById("legend-grid").innerHTML = LEGEND_ITEMS.map(item => `
+        <div class="legend-pill">
+          <span class="legend-code" style="background:${item.bg}; color:${item.fg};">${item.code}</span>
+          <span>${item.icon} ${item.label[lang]}</span>
+        </div>
+      `).join("");
+
+      // High-Clarity 10x10 Grid
       const exploredSet = new Set(campaign.explored);
       const chestSet = new Set(campaign.chests.map(c => `${c[0]},${c[1]}`));
       const trapSet = new Set(campaign.traps.map(t => `${t[0]},${t[1]}`));
@@ -1401,36 +1633,36 @@
         for (let x = 0; x < MAP_SIZE; x++) {
           const dist = Math.abs(x - player.x) + Math.abs(y - player.y);
           const key = `${x},${y}`;
-          let cls = "tile tile-fog", sym = "??";
+          let cls = "tile tile-fog", icon = "🌫️", code = "??";
 
           if (x === player.x && y === player.y) {
-            cls = "tile tile-player"; sym = "P";
+            cls = "tile tile-player"; icon = "🛡️"; code = "P";
           } else if (dist <= campaign.vision) {
-            if (h && h.x === x && h.y === y) { cls = "tile tile-hunter"; sym = "H"; }
-            else if (merchKey === key) { cls = "tile tile-market"; sym = "$"; }
-            else if (chestSet.has(key)) { cls = "tile tile-chest"; sym = "C"; }
-            else if (trapSet.has(key)) { cls = "tile tile-trap"; sym = "^"; }
+            if (h && h.x === x && h.y === y) { cls = "tile tile-hunter"; icon = "🐺"; code = "H"; }
+            else if (merchKey === key) { cls = "tile tile-market"; icon = "⚖️"; code = "$"; }
+            else if (chestSet.has(key)) { cls = "tile tile-chest"; icon = "🎁"; code = "C"; }
+            else if (trapSet.has(key)) { cls = "tile tile-trap"; icon = "⚠️"; code = "^"; }
             else {
               const t = dungeon[y][x];
-              if (t === "#") { cls = "tile tile-wall"; sym = "##"; }
-              else if (t === "E") { cls = "tile tile-goblin"; sym = "E"; }
-              else if (t === "B") { cls = "tile tile-boss"; sym = "B"; }
-              else if (t === "D") { cls = "tile tile-exit"; sym = "D"; }
-              else { cls = "tile tile-floor"; sym = "."; }
+              if (t === "#") { cls = "tile tile-wall"; icon = "🧱"; code = "##"; }
+              else if (t === "E") { cls = "tile tile-goblin"; icon = "👺"; code = "E"; }
+              else if (t === "B") { cls = "tile tile-boss"; icon = "👑"; code = "B"; }
+              else if (t === "D") { cls = "tile tile-exit"; icon = "🚪"; code = "D"; }
+              else { cls = "tile tile-floor"; icon = "·"; code = ""; }
             }
           } else if (exploredSet.has(key)) {
             const t = dungeon[y][x];
-            if (t === "#") { cls = "tile tile-wall"; sym = "##"; }
-            else if (t === "D") { cls = "tile tile-exit"; sym = "D"; }
-            else if (merchKey === key) { cls = "tile tile-market"; sym = "$"; }
-            else { cls = "tile tile-mem"; sym = "."; }
+            if (t === "#") { cls = "tile tile-wall"; icon = "🧱"; code = "##"; }
+            else if (t === "D") { cls = "tile tile-exit"; icon = "🚪"; code = "D"; }
+            else if (merchKey === key) { cls = "tile tile-market"; icon = "⚖️"; code = "$"; }
+            else if (trapSet.has(key)) { cls = "tile tile-trap"; icon = "⚠️"; code = "^"; }
+            else { cls = "tile tile-mem"; icon = "·"; code = ""; }
           }
-          cellsHtml += `<div class="${cls}">${sym}</div>`;
+          cellsHtml += `<div class="${cls}"><span class="tile-icon">${icon}</span>${code ? `<span class="tile-code">${code}</span>` : ""}</div>`;
         }
       }
       document.getElementById("dungeon-grid").innerHTML = cellsHtml;
 
-      // Bag & Logs
       document.getElementById("bag-count").textContent = player.inventory.length;
       document.getElementById("bag-list").innerHTML = player.inventory.length
         ? player.inventory.map(item => `<span class="bag-item">${item}</span>`).join("")
@@ -1441,7 +1673,6 @@
         : `<div class="log-item" style="color:var(--muted);">Ready...</div>`;
     }
 
-    /* Keyboard Shortcuts */
     window.addEventListener("keydown", (e) => {
       const k = e.key.toUpperCase();
       if (k === "L") toggleLang();
