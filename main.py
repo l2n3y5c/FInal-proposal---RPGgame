@@ -1,10 +1,10 @@
 """
-Master Controller, Bilingual UI/UX & Roguelike Campaign Engine (main.py)
+Master Controller, Bilingual UI/UX & Hardcore Roguelike Engine (main.py)
 Project: Ashes of Aurelia - 10-Stronghold Terminal Dungeon RPG
 
 Integrates:
 - map_engine.py (Wadhwa Kashish): grid movement & tile clearing
-- combat.py (Faiyaz Fariha): turn-based battle engine
+- combat.py (Faiyaz Fariha): base combat module (preserved for integration tests)
 - storage.py (Kai-Hsiang Yang / Integrator): inventory & JSON persistence
 """
 
@@ -21,7 +21,7 @@ from map_engine import (
     EVENT_BOSS,
     EVENT_EXIT,
 )
-from combat import start_battle
+from combat import start_battle  # Preserved for module contract compatibility
 from storage import (
     use_potion,
     use_item,
@@ -67,206 +67,7 @@ def make_bar(current: int, maximum: int, width: int = 10, fill_color: str = GREE
 
 
 # ==============================
-# BILINGUAL DICTIONARY (EN / ZH)
-# ==============================
-
-TEXT = {
-    "EN": {
-        "title": "ASHES OF AURELIA: 10-STRONGHOLD DUNGEON RPG",
-        "subtitle": "Modular Tactical Roguelike  |  Language: ENGLISH",
-        "menu_1": "[1] New Expedition (Permadeath Campaign)",
-        "menu_2": "[2] Resume Saved Expedition",
-        "menu_l": "[L] Switch Language (EN / 繁體中文)",
-        "menu_3": "[3] Quit",
-        "prompt_menu": "Select option (1/2/3/L): ",
-        "choose_class": "Choose Your Commander Class:",
-        "prompt_class": "Select class (1/2/3 or L to switch language): ",
-        "invalid_choice": "Invalid choice. Please try again.",
-        "resumed": "Campaign resumed from save.json!",
-        "no_save": "No active save file found.",
-        "captured": "CAPTURED",
-        "contested": "CONTESTED",
-        "legend": (
-            f"{c('P', CYAN+BOLD)} You  {c('H', RED+BOLD)} Hunter  {c('E', YELLOW)} Goblin  "
-            f"{c('B', MAGENTA+BOLD)} Boss  {c('C', YELLOW+BOLD)} Chest  {c('^', RED)} Trap  "
-            f"{c('$', GREEN+BOLD)} Market  {c('D', GREEN)} Exit  {c('??', GRAY)} Fog"
-        ),
-        "controls": (
-            "[W/A/S/D] Move | [H] Heal | [R] Ration | [T] Tonic | "
-            "[I] Bag | [V] Save | [L] 中文/EN | [Q] Menu"
-        ),
-        "prompt_cmd": "Command: ",
-        "blocked": "Blocked by a fortress wall!",
-        "invalid_dir": "Invalid direction.",
-        "starve_warn": "WARNING: Starving! Eat a Ration [R] before HP drains!",
-        "starve_dmg": "STARVATION: Lost {dmg} HP from hunger!",
-        "chest_gold": "CHEST: Found an ancient coffer with {gold} Gold!",
-        "chest_item": "CHEST: Obtained [{item}]!",
-        "chest_full": "CHEST: Bag full! Converted item into 20 Gold.",
-        "chest_tome": "CHEST: Discovered a Tome of War! (+1 Talent Point)",
-        "trap_hit": "TRAP: Triggered a concealed dart trap! Took {dmg} damage!",
-        "market_meet": "MARKET: Encountered a wandering Abyssal Smuggler!",
-        "hunter_near": "ALERT: Footsteps echo nearby... The Elite Hunter is tracking you!",
-        "hunter_ambush": "AMBUSH! The BFS Elite Hunter cornered you in the dark!",
-        "hunter_win": "Vanquished the Elite Hunter! (+35 Bonus Gold)",
-        "hunter_esc": "You slipped away into the shadows!",
-        "boss_win": "{boss} defeated! Reach the Exit (D) to capture the Stronghold!",
-        "exit_locked": "The Stronghold Gate (D) is sealed! Defeat the Floor Boss (B) first!",
-        "descending": "Descending into Floor {floor}: {name}!",
-        "healed": "Used Potion! HP: {hp}/{max_hp}",
-        "no_heal": "No Potion available or HP already full.",
-        "ate_ration": "Ate Ration! Hunger: {hunger}/{max_hunger}",
-        "no_ration": "No Ration available or Hunger already full.",
-        "saved": "Expedition saved to save.json!",
-        "save_fail": "Failed to save game.",
-        "level_up": "LEVEL UP! Reached Lv.{lv}! (+10 Max HP, +2 ATK, +1 Talent Point)",
-        "passive_vanguard": "Passive [Iron Will]: Recovered 10 HP!",
-        "talent_blood": "Talent [Bloodthirst]: Absorbed 15 HP!",
-        "talent_scav": "Talent [Scavenger]: Looted +12 extra Gold!",
-        "market_title": "{loc}  |  Inflation: {inf:.2f}x  |  Gold: {gold}",
-        "mkt_1": "[1] Travel Ration (+45 Hunger)     - {p} Gold",
-        "mkt_2": "[2] Health Potion (+30 HP)         - {p} Gold",
-        "mkt_3": "[3] Power Tonic (+5 Permanent ATK) - {p} Gold",
-        "mkt_4": "[4] Abyssal Dice Gamble (Bet 25 Gold: 50% win 55 Gold)",
-        "mkt_l": "[L] Switch Language (EN / 繁體中文)",
-        "mkt_0": "[0] Leave Market",
-        "mkt_prompt": "Market choice: ",
-        "bought": "Purchased {item}!",
-        "no_gold_bag": "Not enough Gold or Inventory full.",
-        "need_25g": "Need at least 25 Gold to gamble.",
-        "gamble_win": "WIN! Lucky roll! Won 55 Gold (+30 Net Profit)!",
-        "gamble_lose": "LOSE! The abyss swallows your 25 Gold...",
-        "camp_captured": "STRONGHOLD CAPTURED: {name} (Floor {floor})",
-        "camp_tax": "Garrison Tax Collected: +{gold} Gold (Total: {total} Gold)",
-        "camp_1": "[1] Upgrade Skill Tree / Talents",
-        "camp_2": "[2] Visit Garrison Quartermaster (Black Market)",
-        "camp_3": "[3] Rest & Use Supplies (Potion / Tonic / Ration)",
-        "camp_4": "[4] March to Next Stronghold ->",
-        "camp_l": "[L] Switch Language (EN / 繁體中文)",
-        "camp_prompt": "Camp action: ",
-        "skill_title": "COMMANDER SKILL TREE",
-        "no_tp": "No unspent Talent Points available.",
-        "skill_pick": "Select branch (1/2/3, L to switch language, 0 to cancel): ",
-        "skill_max": "Branch already maxed out!",
-        "skill_up": "Upgraded {branch} to Lv.{lv}!",
-        "rest_prompt": "Use [H] Potion, [T] Power Tonic, or [R] Ration? ",
-        "permadeath": "PERMADEATH — EXPEDITION WIPED",
-        "pd_cause": "{name} fell on Floor {floor}: {cause}",
-        "pd_stats": "Strongholds Captured: {cap}/10  |  Monsters Slain: {kills}",
-        "pd_purge": "Save file purged. The expedition must begin anew.",
-        "victory": "GRAND VICTORY: AURELIA LIBERATED!",
-        "vic_stats": "{name} conquered all 10 Strongholds in {turns} turns!",
-        "vic_end": "Final Level: Lv.{lv}  |  Gold Remaining: {gold}",
-        "press_enter": "Press Enter to continue...",
-        "cause_starve": "Starved to death in the dark.",
-        "cause_trap": "Killed by a concealed dungeon trap.",
-        "cause_goblin": "Slain by a Dungeon Goblin.",
-        "cause_boss": "Executed by {boss}.",
-        "cause_hunter": "Hunted down by the BFS Elite Stalker.",
-    },
-    "ZH": {
-        "title": "灰燼邊境：十重堡壘奪還戰 (TERMINAL RPG)",
-        "subtitle": "模組化戰術 Roguelike  |  目前語系：繁體中文",
-        "menu_1": "[1] 開啟新遠征（永久死亡硬核模式）",
-        "menu_2": "[2] 讀取遠征存檔 (save.json)",
-        "menu_l": "[L] 切換語言 (繁體中文 / English)",
-        "menu_3": "[3] 離開遊戲",
-        "prompt_menu": "請選擇項目 (1/2/3/L): ",
-        "choose_class": "請選擇你的指揮官職業：",
-        "prompt_class": "選擇職業 (1/2/3 或按 L 切換語言): ",
-        "invalid_choice": "無效的選項，請重新輸入。",
-        "resumed": "已成功從 save.json 恢復遠征進度！",
-        "no_save": "找不到可用的存檔紀錄。",
-        "captured": "已光復",
-        "contested": "交戰中",
-        "legend": (
-            f"{c('P', CYAN+BOLD)} 玩家  {c('H', RED+BOLD)} 追擊獵手  {c('E', YELLOW)} 哥布林  "
-            f"{c('B', MAGENTA+BOLD)} 守關魔王  {c('C', YELLOW+BOLD)} 寶箱  {c('^', RED)} 陷阱  "
-            f"{c('$', GREEN+BOLD)} 黑市  {c('D', GREEN)} 出口  {c('??', GRAY)} 迷霧"
-        ),
-        "controls": (
-            "[W/A/S/D] 移動 | [H] 喝藥水 | [R] 吃乾糧 | [T] 力量藥劑 | "
-            "[I] 背包 | [V] 存檔 | [L] 切換中英 | [Q] 主選單"
-        ),
-        "prompt_cmd": "請輸入指令: ",
-        "blocked": "前方是堅固的堡壘牆壁，無法通行！",
-        "invalid_dir": "無效的移動方向。",
-        "starve_warn": "警告：飽食度已歸零！請立即按 [R] 食用乾糧，否則將開始扣血！",
-        "starve_dmg": "飢餓折磨：因缺乏糧食損失了 {dmg} 點生命值！",
-        "chest_gold": "發現寶箱：開啟古老鐵箱，獲得 {gold} 枚金幣！",
-        "chest_item": "發現寶箱：獲得補給品 [{item}]！",
-        "chest_full": "發現寶箱：背包已滿，戰利品自動折現為 20 金幣！",
-        "chest_tome": "發現寶箱：研讀《戰爭秘典》，獲得 +1 天賦點！",
-        "trap_hit": "觸發陷阱：踩中暗箭機關，受到 {dmg} 點傷害！",
-        "market_meet": "黑市奇遇：在地牢深處遇見了深淵走私商！",
-        "hunter_near": "危險逼近：黑暗中傳來急促腳步聲……BFS 菁英獵殺者正在鎖定你！",
-        "hunter_ambush": "遭到伏擊！BFS 菁英獵殺者繞過迷宮追上了你！",
-        "hunter_win": "成功擊殺菁英獵殺者！（額外獲得 35 金幣賞金）",
-        "hunter_esc": "你趁著迷霧掩護成功甩開了追擊！",
-        "boss_win": "已擊敗 {boss}！前往出口 (D) 即可正式光復本座堡壘！",
-        "exit_locked": "堡壘大門 (D) 仍被深淵封印！必須先擊敗本層守關魔王 (B)！",
-        "descending": "遠征軍深入第 {floor} 層：{name}！",
-        "healed": "飲用治療藥水！目前生命值：{hp}/{max_hp}",
-        "no_heal": "沒有可用的治療藥水，或生命值已滿。",
-        "ate_ration": "食用旅行乾糧！目前飽食度：{hunger}/{max_hunger}",
-        "no_ration": "沒有旅行乾糧，或飽食度已滿。",
-        "saved": "遠征進度已成功寫入 save.json！",
-        "save_fail": "存檔失敗，請檢查檔案權限。",
-        "level_up": "等級提升！晉升至 Lv.{lv}！（最大生命 +10、攻擊 +2、天賦點 +1）",
-        "passive_vanguard": "職業被動 [鋼鐵意志]：戰勝回復 10 點生命值！",
-        "talent_blood": "天賦效果 [嗜血斬]：汲取 15 點生命值！",
-        "talent_scav": "天賦效果 [戰利品搜刮]：額外搜刮 +12 金幣！",
-        "market_title": "{loc}  |  目前通膨倍率：{inf:.2f}x  |  持有金幣：{gold}",
-        "mkt_1": "[1] 旅行乾糧（+45 飽食度）        - {p} 金幣",
-        "mkt_2": "[2] 治療藥水（+30 生命值）        - {p} 金幣",
-        "mkt_3": "[3] 力量藥劑（永久 +5 基礎攻擊）  - {p} 金幣",
-        "mkt_4": "[4] 深淵骰子博弈（押注 25 金幣：50% 贏得 55 金幣）",
-        "mkt_l": "[L] 切換語言 (繁體中文 / English)",
-        "mkt_0": "[0] 離開黑市商城",
-        "mkt_prompt": "請選擇交易項目: ",
-        "bought": "已購買 {item}！",
-        "no_gold_bag": "金幣不足，或背包已達 10 格上限。",
-        "need_25g": "至少需要 25 枚金幣才能參與深淵博弈。",
-        "gamble_win": "博弈大勝！骰出幸運點數，贏得 55 金幣（淨賺 30 金幣）！",
-        "gamble_lose": "博弈落敗！深淵吞噬了你的 25 枚金幣……",
-        "camp_captured": "堡壘光復成功：{name}（第 {floor} 層）",
-        "camp_tax": "徵收堡壘駐軍稅收：+{gold} 金幣（目前總計：{total} 金幣）",
-        "camp_1": "[1] 升級指揮官技能樹與天賦",
-        "camp_2": "[2] 造訪駐軍軍需官（動態通膨商城）",
-        "camp_3": "[3] 營地休整（使用藥水 / 力量藥劑 / 乾糧）",
-        "camp_4": "[4] 進軍下一座淪陷堡壘 ->",
-        "camp_l": "[L] 切換語言 (繁體中文 / English)",
-        "camp_prompt": "請選擇整備行動: ",
-        "skill_title": "指揮官三系技能樹",
-        "no_tp": "目前沒有可分配的天賦點數。",
-        "skill_pick": "選擇要強化的分支 (1/2/3，按 L 切換語言，0 取消): ",
-        "skill_max": "此天賦分支已達最高等級！",
-        "skill_up": "已將 [{branch}] 強化至 Lv.{lv}！",
-        "rest_prompt": "使用 [H] 治療藥水、[T] 力量藥劑，或 [R] 旅行乾糧？ ",
-        "permadeath": "永久死亡 — 遠征軍全軍覆沒",
-        "pd_cause": "{name} 陣亡於第 {floor} 層：{cause}",
-        "pd_stats": "累計光復堡壘：{cap}/10 座  |  擊殺魔物數：{kills}",
-        "pd_purge": "本地存檔已自動銷毀，必須從第 1 層重新展開遠征。",
-        "victory": "史詩勝利：奧瑞利亞王國全境光復！",
-        "vic_stats": "{name} 歷經 {turns} 回合，成功奪回全部 10 座堡壘！",
-        "vic_end": "最終等級：Lv.{lv}  |  剩餘金幣：{gold}",
-        "press_enter": "按 Enter 鍵繼續...",
-        "cause_starve": "在黑暗地牢中耗盡糧食餓死。",
-        "cause_trap": "誤觸地牢暗箭機關身亡。",
-        "cause_goblin": "戰死於地牢哥布林刀下。",
-        "cause_boss": "遭 {boss} 斬殺。",
-        "cause_hunter": "遭 BFS 菁英獵殺者追殺身亡。",
-    },
-}
-
-
-def t(lang: str, key: str, **kwargs) -> str:
-    template = TEXT.get(lang, TEXT["EN"]).get(key, key)
-    return template.format(**kwargs) if kwargs else template
-
-
-# ==============================
-# CONSTANTS & CAMPAIGN DATA
+# DIFFICULTY & CAMPAIGN CONSTANTS
 # ==============================
 
 MAP_SIZE = 10
@@ -277,6 +78,43 @@ FLOOR = "."
 MONSTER = "E"
 BOSS = "B"
 EXIT = "D"
+
+DIFFICULTIES = {
+    "1": {
+        "id": "HARDCORE",
+        "name": {"EN": "Hardcore", "ZH": "困難模式 (Hardcore)"},
+        "stat_mult": 1.0,
+        "shop_quota": 2,
+        "hunter_frenzy_floor": 5,
+        "miasma_floor": 6,
+        "trap_base": 10,
+        "trap_scale": 3,
+        "trap_hunger": 15,
+        "escape_normal": 0.70,
+        "escape_hunter": 0.60,
+        "desc": {
+            "EN": "Floor-scaled enemies, 2 buys/floor, 20% inflation/8 turns, Floor 5+ Hunter Bloodlust, Floor 6+ Miasma.",
+            "ZH": "怪物隨層成長、每層限購 2 件、每 8 回合通膨 20%、第 5 層起獵手狂熱、第 6 層起詛咒瘴氣。",
+        },
+    },
+    "2": {
+        "id": "NIGHTMARE",
+        "name": {"EN": "Nightmare", "ZH": "惡夢模式 (Nightmare)"},
+        "stat_mult": 1.25,
+        "shop_quota": 1,
+        "hunter_frenzy_floor": 3,
+        "miasma_floor": 4,
+        "trap_base": 14,
+        "trap_scale": 4,
+        "trap_hunger": 20,
+        "escape_normal": 0.50,
+        "escape_hunter": 0.50,
+        "desc": {
+            "EN": "1.25x enemy HP/ATK, 1 buy/floor, Floor 3+ Hunter Bloodlust, Floor 4+ Miasma, lethal traps.",
+            "ZH": "敵人血攻 1.25 倍、每層僅限購 1 件、第 3 層起獵手每步追擊、第 4 層起瘴氣壓縮視野。",
+        },
+    },
+}
 
 STRONGHOLD_NAMES = {
     1: {"EN": "Outpost Watchtower", "ZH": "前哨哨站"},
@@ -353,11 +191,263 @@ TALENT_TREE = {
 
 
 # ==============================
-# INITIALIZATION
+# BILINGUAL DICTIONARY (EN / ZH)
 # ==============================
 
-def create_character(class_choice: str, lang: str) -> tuple[dict, dict]:
+TEXT = {
+    "EN": {
+        "title": "ASHES OF AURELIA: 10-STRONGHOLD DUNGEON RPG",
+        "subtitle": "Hardcore Tactical Roguelike  |  Language: ENGLISH",
+        "menu_1": "[1] New Expedition (Permadeath Campaign)",
+        "menu_2": "[2] Resume Saved Expedition",
+        "menu_l": "[L] Switch Language (EN / 繁體中文)",
+        "menu_3": "[3] Quit",
+        "prompt_menu": "Select option (1/2/3/L): ",
+        "choose_diff": "Select Expedition Difficulty:",
+        "prompt_diff": "Select difficulty (1/2 or L to switch language): ",
+        "choose_class": "Choose Your Commander Class:",
+        "prompt_class": "Select class (1/2/3 or L to switch language): ",
+        "invalid_choice": "Invalid choice. Please try again.",
+        "resumed": "Campaign resumed from save.json!",
+        "no_save": "No active save file found.",
+        "captured": "CAPTURED",
+        "contested": "CONTESTED",
+        "miasma_tag": "MIASMA -1 VIS",
+        "bloodlust_tag": "HUNTER BLOODLUST",
+        "legend": (
+            f"{c('P', CYAN+BOLD)} You  {c('H', RED+BOLD)} Hunter  {c('E', YELLOW)} Goblin  "
+            f"{c('B', MAGENTA+BOLD)} Boss  {c('C', YELLOW+BOLD)} Chest  {c('^', RED)} Trap  "
+            f"{c('$', GREEN+BOLD)} Market  {c('D', GREEN)} Exit  {c('??', GRAY)} Fog"
+        ),
+        "controls": (
+            "[W/A/S/D] Move | [H] Heal | [R] Ration | [T] Tonic | "
+            "[I] Bag | [V] Save | [L] 中文/EN | [Q] Menu"
+        ),
+        "prompt_cmd": "Command: ",
+        "blocked": "Blocked by a fortress wall!",
+        "invalid_dir": "Invalid direction.",
+        "starve_warn": "WARNING: Starving! Eat a Ration [R] before HP drains!",
+        "starve_dmg": "STARVATION: Lost {dmg} HP from hunger!",
+        "chest_gold": "CHEST: Found an ancient coffer with {gold} Gold!",
+        "chest_item": "CHEST: Obtained [{item}]!",
+        "chest_full": "CHEST: Bag full! Converted item into 20 Gold.",
+        "chest_tome": "CHEST: Discovered a Tome of War! (+1 Talent Point)",
+        "trap_hit": "POISON TRAP: Took {dmg} DMG & dropped rations (-{h_loss} Hunger)!",
+        "market_meet": "MARKET: Encountered a wandering Abyssal Smuggler!",
+        "hunter_near": "ALERT: Footsteps echo nearby... The BFS Elite Hunter is closing in!",
+        "hunter_ambush": "AMBUSH! The BFS Elite Hunter cornered you in the dark!",
+        "hunter_win": "Vanquished the BFS Elite Hunter! (+35 Bonus Gold)",
+        "hunter_esc": "Slipped away from the Hunter, but took {dmg} backstab DMG!",
+        "boss_win": "{boss} defeated! Reach the Exit (D) to capture the Stronghold!",
+        "exit_locked": "The Stronghold Gate (D) is sealed! Defeat the Floor Boss (B) first!",
+        "descending": "Descending into Floor {floor}: {name}!",
+        "miasma_enter": "CURSED MIASMA: Abyssal fog thickens! Vision radius reduced by 1!",
+        "healed": "Used Potion! HP: {hp}/{max_hp}",
+        "no_heal": "No Potion available or HP already full.",
+        "ate_ration": "Ate Ration! Hunger: {hunger}/{max_hunger}",
+        "no_ration": "No Ration available or Hunger already full.",
+        "saved": "Expedition saved to save.json!",
+        "save_fail": "Failed to save game.",
+        "level_up": "LEVEL UP! Reached Lv.{lv}! (+10 Max HP, +2 ATK, +1 Talent Point)",
+        "passive_vanguard": "Passive [Iron Will]: Recovered 10 HP!",
+        "talent_blood": "Talent [Bloodthirst]: Absorbed 15 HP!",
+        "talent_scav": "Talent [Scavenger]: Looted +12 extra Gold!",
+        "combat_header": "TACTICAL COMBAT: {enemy}",
+        "combat_actions": "[1] Attack  |  [H] Drink Potion  |  [2] Attempt Escape ({rate}%)  |  [L] 中文/EN",
+        "combat_prompt": "Battle action: ",
+        "player_hit": "You strike {enemy} for {dmg} damage!",
+        "player_crit": "CRITICAL HIT! You smash {enemy} for {dmg} damage!",
+        "enemy_hit": "{enemy} counterattacks for {dmg} damage!",
+        "boss_frenzy_hit": "FRENZY STRIKE! {enemy} unleashes a brutal blow for {dmg} damage!",
+        "combat_win": "Victory! Defeated {enemy} (+{gold} Gold)!",
+        "escape_ok": "Escaped from {enemy}!",
+        "escape_fail": "Escape FAILED! {enemy} blocks your path and strikes!",
+        "market_title": "{loc}  |  Inflation: {inf:.2f}x  |  Gold: {gold}",
+        "market_quota": "Floor Supply Rationing Quota: {left}/{max_q} purchases left",
+        "quota_empty": "Supply quota exhausted for this Stronghold! Only gambling remains.",
+        "mkt_1": "[1] Travel Ration (+45 Hunger)     - {p} Gold",
+        "mkt_2": "[2] Health Potion (+30 HP)         - {p} Gold",
+        "mkt_3": "[3] Power Tonic (+5 Permanent ATK) - {p} Gold",
+        "mkt_4": "[4] Abyssal Dice Gamble (Bet 25 Gold: 50% win 55 Gold) [No Quota]",
+        "mkt_l": "[L] Switch Language (EN / 繁體中文)",
+        "mkt_0": "[0] Leave Market",
+        "mkt_prompt": "Market choice: ",
+        "bought": "Purchased {item}!",
+        "no_gold_bag": "Not enough Gold or Inventory full.",
+        "need_25g": "Need at least 25 Gold to gamble.",
+        "gamble_win": "WIN! Lucky roll! Won 55 Gold (+30 Net Profit)!",
+        "gamble_lose": "LOSE! The abyss swallows your 25 Gold...",
+        "camp_captured": "STRONGHOLD CAPTURED: {name} (Floor {floor})",
+        "camp_tax": "Garrison Tax Collected: +{gold} Gold (Total: {total} Gold)",
+        "camp_1": "[1] Upgrade Skill Tree / Talents",
+        "camp_2": "[2] Visit Garrison Quartermaster (Black Market)",
+        "camp_3": "[3] Rest & Use Supplies (Potion / Tonic / Ration)",
+        "camp_4": "[4] March to Next Stronghold ->",
+        "camp_l": "[L] Switch Language (EN / 繁體中文)",
+        "camp_prompt": "Camp action: ",
+        "skill_title": "COMMANDER SKILL TREE",
+        "no_tp": "No unspent Talent Points available.",
+        "skill_pick": "Select branch (1/2/3, L to switch language, 0 to cancel): ",
+        "skill_max": "Branch already maxed out!",
+        "skill_up": "Upgraded {branch} to Lv.{lv}!",
+        "rest_prompt": "Use [H] Potion, [T] Power Tonic, or [R] Ration? ",
+        "permadeath": "PERMADEATH — EXPEDITION WIPED",
+        "pd_cause": "{name} fell on Floor {floor}: {cause}",
+        "pd_stats": "Mode: {diff}  |  Strongholds: {cap}/10  |  Kills: {kills}",
+        "pd_purge": "Save file purged. The expedition must begin anew.",
+        "victory": "GRAND VICTORY: AURELIA LIBERATED!",
+        "vic_stats": "{name} conquered all 10 Strongholds ({diff}) in {turns} turns!",
+        "vic_end": "Final Level: Lv.{lv}  |  Gold Remaining: {gold}",
+        "press_enter": "Press Enter to continue...",
+        "cause_starve": "Starved to death in the dark.",
+        "cause_trap": "Killed by a venomous dart trap.",
+        "cause_goblin": "Slain by a Dungeon Goblin.",
+        "cause_boss": "Executed by {boss}.",
+        "cause_hunter": "Hunted down by the BFS Elite Stalker.",
+        "cause_backstab": "Bled out from the Elite Hunter's backstab while fleeing.",
+    },
+    "ZH": {
+        "title": "灰燼邊境：十重堡壘奪還戰 (TERMINAL RPG)",
+        "subtitle": "硬核戰術 Roguelike  |  目前語系：繁體中文",
+        "menu_1": "[1] 開啟新遠征（永久死亡硬核模式）",
+        "menu_2": "[2] 讀取遠征存檔 (save.json)",
+        "menu_l": "[L] 切換語言 (繁體中文 / English)",
+        "menu_3": "[3] 離開遊戲",
+        "prompt_menu": "請選擇項目 (1/2/3/L): ",
+        "choose_diff": "請選擇遠征難度：",
+        "prompt_diff": "選擇難度 (1/2 或按 L 切換語言): ",
+        "choose_class": "請選擇你的指揮官職業：",
+        "prompt_class": "選擇職業 (1/2/3 或按 L 切換語言): ",
+        "invalid_choice": "無效的選項，請重新輸入。",
+        "resumed": "已成功從 save.json 恢復遠征進度！",
+        "no_save": "找不到可用的存檔紀錄。",
+        "captured": "已光復",
+        "contested": "交戰中",
+        "miasma_tag": "深淵瘴氣 視野-1",
+        "bloodlust_tag": "獵手血嗅狂熱",
+        "legend": (
+            f"{c('P', CYAN+BOLD)} 玩家  {c('H', RED+BOLD)} 追擊獵手  {c('E', YELLOW)} 哥布林  "
+            f"{c('B', MAGENTA+BOLD)} 守關魔王  {c('C', YELLOW+BOLD)} 寶箱  {c('^', RED)} 陷阱  "
+            f"{c('$', GREEN+BOLD)} 黑市  {c('D', GREEN)} 出口  {c('??', GRAY)} 迷霧"
+        ),
+        "controls": (
+            "[W/A/S/D] 移動 | [H] 喝藥水 | [R] 吃乾糧 | [T] 力量藥劑 | "
+            "[I] 背包 | [V] 存檔 | [L] 切換中英 | [Q] 主選單"
+        ),
+        "prompt_cmd": "請輸入指令: ",
+        "blocked": "前方是堅固的堡壘牆壁，無法通行！",
+        "invalid_dir": "無效的移動方向。",
+        "starve_warn": "警告：飽食度已歸零！請立即按 [R] 食用乾糧，否則將開始扣血！",
+        "starve_dmg": "飢餓折磨：因缺乏糧食損失了 {dmg} 點生命值！",
+        "chest_gold": "發現寶箱：開啟古老鐵箱，獲得 {gold} 枚金幣！",
+        "chest_item": "發現寶箱：獲得補給品 [{item}]！",
+        "chest_full": "發現寶箱：背包已滿，戰利品自動折現為 20 金幣！",
+        "chest_tome": "發現寶箱：研讀《戰爭秘典》，獲得 +1 天賦點！",
+        "trap_hit": "毒箭陷阱：受到 {dmg} 點傷害，並震落隨身乾糧（飽食度 -{h_loss}）！",
+        "market_meet": "黑市奇遇：在地牢深處遇見了深淵走私商！",
+        "hunter_near": "危險逼近：黑暗中傳來急促腳步聲……BFS 菁英獵殺者正在逼近！",
+        "hunter_ambush": "遭到伏擊！BFS 菁英獵殺者繞過迷宮追上了你！",
+        "hunter_win": "成功擊殺 BFS 菁英獵殺者！（額外獲得 35 金幣賞金）",
+        "hunter_esc": "你勉強掙脫獵手追擊，但背部挨了一記背刺（損失 {dmg} HP）！",
+        "boss_win": "已擊敗 {boss}！前往出口 (D) 即可正式光復本座堡壘！",
+        "exit_locked": "堡壘大門 (D) 仍被深淵封印！必須先擊敗本層守關魔王 (B)！",
+        "descending": "遠征軍深入第 {floor} 層：{name}！",
+        "miasma_enter": "詛咒瘴氣：深淵毒霧籠罩本層，全職業視野半徑 -1 格！",
+        "healed": "飲用治療藥水！目前生命值：{hp}/{max_hp}",
+        "no_heal": "沒有可用的治療藥水，或生命值已滿。",
+        "ate_ration": "食用旅行乾糧！目前飽食度：{hunger}/{max_hunger}",
+        "no_ration": "沒有旅行乾糧，或飽食度已滿。",
+        "saved": "遠征進度已成功寫入 save.json！",
+        "save_fail": "存檔失敗，請檢查檔案權限。",
+        "level_up": "等級提升！晉升至 Lv.{lv}！（最大生命 +10、攻擊 +2、天賦點 +1）",
+        "passive_vanguard": "職業被動 [鋼鐵意志]：戰勝回復 10 點生命值！",
+        "talent_blood": "天賦效果 [嗜血斬]：汲取 15 點生命值！",
+        "talent_scav": "天賦效果 [戰利品搜刮]：額外搜刮 +12 金幣！",
+        "combat_header": "戰術回合制戰鬥：{enemy}",
+        "combat_actions": "[1] 發動攻擊  |  [H] 飲用藥水  |  [2] 嘗試撤退 ({rate}%)  |  [L] 切換中英",
+        "combat_prompt": "請選擇戰鬥行動: ",
+        "player_hit": "你揮刃擊中 {enemy}，造成 {dmg} 點傷害！",
+        "player_crit": "致命暴擊！你對 {enemy} 造成雙倍 {dmg} 點傷害！",
+        "enemy_hit": "{enemy} 發動反擊，对你造成 {dmg} 點傷害！",
+        "boss_frenzy_hit": "狂暴重擊！{enemy} 爆發出毀滅打擊，造成 {dmg} 點傷害！",
+        "combat_win": "戰鬥勝利！擊敗 {enemy}（獲得 {gold} 金幣）！",
+        "escape_ok": "成功從 {enemy} 手中撤退！",
+        "escape_fail": "撤退失敗！{enemy} 封鎖了退路並發動追擊！",
+        "market_title": "{loc}  |  目前通膨倍率：{inf:.2f}x  |  持有金幣：{gold}",
+        "market_quota": "本座堡壘補給配給上限：剩餘可購買 {left}/{max_q} 件",
+        "quota_empty": "本層補給配額已用盡！目前僅開放深淵骰子博弈。",
+        "mkt_1": "[1] 旅行乾糧（+45 飽食度）        - {p} 金幣",
+        "mkt_2": "[2] 治療藥水（+30 生命值）        - {p} 金幣",
+        "mkt_3": "[3] 力量藥劑（永久 +5 基礎攻擊）  - {p} 金幣",
+        "mkt_4": "[4] 深淵骰子博弈（押注 25 金幣：50% 贏得 55 金幣）[不限次數]",
+        "mkt_l": "[L] 切換語言 (繁體中文 / English)",
+        "mkt_0": "[0] 離開黑市商城",
+        "mkt_prompt": "請選擇交易項目: ",
+        "bought": "已購買 {item}！",
+        "no_gold_bag": "金幣不足，或背包已達 10 格上限。",
+        "need_25g": "至少需要 25 枚金幣才能參與深淵博弈。",
+        "gamble_win": "博弈大勝！骰出幸運點數，贏得 55 金幣（淨賺 30 金幣）！",
+        "gamble_lose": "博弈落敗！深淵吞噬了你的 25 枚金幣……",
+        "camp_captured": "堡壘光復成功：{name}（第 {floor} 層）",
+        "camp_tax": "徵收堡壘駐軍稅收：+{gold} 金幣（目前總計：{total} 金幣）",
+        "camp_1": "[1] 升級指揮官技能樹與天賦",
+        "camp_2": "[2] 造訪駐軍軍需官（動態通膨限購商城）",
+        "camp_3": "[3] 營地休整（使用藥水 / 力量藥劑 / 乾糧）",
+        "camp_4": "[4] 進軍下一座淪陷堡壘 ->",
+        "camp_l": "[L] 切換語言 (繁體中文 / English)",
+        "camp_prompt": "請選擇整備行動: ",
+        "skill_title": "指揮官三系技能樹",
+        "no_tp": "目前沒有可分配的天賦點數。",
+        "skill_pick": "選擇要強化的分支 (1/2/3，按 L 切換語言，0 取消): ",
+        "skill_max": "此天賦分支已達最高等級！",
+        "skill_up": "已將 [{branch}] 強化至 Lv.{lv}！",
+        "rest_prompt": "使用 [H] 治療藥水、[T] 力量藥劑，或 [R] 旅行乾糧？ ",
+        "permadeath": "永久死亡 — 遠征軍全軍覆沒",
+        "pd_cause": "{name} 陣亡於第 {floor} 層：{cause}",
+        "pd_stats": "難度：{diff}  |  光復堡壘：{cap}/10 座  |  擊殺魔物：{kills}",
+        "pd_purge": "本地存檔已自動銷毀，必須從第 1 層重新展開遠征。",
+        "victory": "史詩勝利：奧瑞利亞王國全境光復！",
+        "vic_stats": "{name} 在 [{diff}] 歷經 {turns} 回合，成功奪回全部 10 座堡壘！",
+        "vic_end": "最終等級：Lv.{lv}  |  剩餘金幣：{gold}",
+        "press_enter": "按 Enter 鍵繼續...",
+        "cause_starve": "在黑暗地牢中耗盡糧食餓死。",
+        "cause_trap": "誤觸地牢毒箭機關身亡。",
+        "cause_goblin": "戰死於地牢哥布林刀下。",
+        "cause_boss": "遭 {boss} 斬殺。",
+        "cause_hunter": "遭 BFS 菁英獵殺者追殺身亡。",
+        "cause_backstab": "逃離獵殺者時遭致命背刺失血過多身亡。",
+    },
+}
+
+
+def t(lang: str, key: str, **kwargs) -> str:
+    template = TEXT.get(lang, TEXT["EN"]).get(key, key)
+    return template.format(**kwargs) if kwargs else template
+
+
+# ==============================
+# DIFFICULTY HELPERS & INIT
+# ==============================
+
+def get_diff_cfg(campaign: dict) -> dict:
+    diff_key = campaign.get("diff_key", "1")
+    return DIFFICULTIES.get(diff_key, DIFFICULTIES["1"])
+
+
+def effective_vision(campaign: dict) -> int:
+    cfg = get_diff_cfg(campaign)
+    penalty = 1 if campaign["floor"] >= cfg["miasma_floor"] else 0
+    return max(1, campaign["vision"] - penalty)
+
+
+def is_hunter_bloodlust(campaign: dict) -> bool:
+    cfg = get_diff_cfg(campaign)
+    return campaign["floor"] >= cfg["hunter_frenzy_floor"]
+
+
+def create_character(class_choice: str, diff_key: str, lang: str) -> tuple[dict, dict]:
     cfg = CLASSES[class_choice]
+    d_cfg = DIFFICULTIES[diff_key]
     player = {
         "name": f"Commander ({cfg['name']['EN']})",
         "hp": cfg["hp"],
@@ -370,6 +460,7 @@ def create_character(class_choice: str, lang: str) -> tuple[dict, dict]:
     }
     campaign = {
         "lang": lang,
+        "diff_key": diff_key,
         "class_id": class_choice,
         "class_name": cfg["name"]["EN"],
         "floor": 1,
@@ -384,6 +475,7 @@ def create_character(class_choice: str, lang: str) -> tuple[dict, dict]:
         "boss_defeated": False,
         "captured_floors": [],
         "kills": 0,
+        "shop_buys_left": d_cfg["shop_quota"],
         "hunter": None,
         "chests": [],
         "traps": [],
@@ -397,7 +489,7 @@ def create_character(class_choice: str, lang: str) -> tuple[dict, dict]:
 # PROCEDURAL MAP & BFS AI
 # ==============================
 
-def generate_procedural_map(floor: int) -> tuple[list[list[str]], dict]:
+def generate_procedural_map(floor: int, diff_cfg: dict) -> tuple[list[list[str]], dict]:
     """Generate a 10x10 dungeon with a guaranteed walkable path and overlay entities."""
     grid = [[WALL for _ in range(MAP_SIZE)] for _ in range(MAP_SIZE)]
 
@@ -452,13 +544,19 @@ def generate_procedural_map(floor: int) -> tuple[list[list[str]], dict]:
     merchant = list(remaining.pop()) if remaining else None
 
     chests = [list(remaining.pop()) for _ in range(min(len(remaining), 2))]
-    traps = [list(remaining.pop()) for _ in range(min(len(remaining), 1 + floor // 3))]
+    traps = [list(remaining.pop()) for _ in range(min(len(remaining), 1 + floor // 2))]
 
     hunter = None
     if remaining:
         remaining.sort(key=lambda p: p[0] + p[1])
         hx, hy = remaining.pop()
-        hunter = {"x": hx, "y": hy, "hp": 45 + floor * 8}
+        mult = diff_cfg["stat_mult"]
+        hunter = {
+            "x": hx,
+            "y": hy,
+            "hp": int(round((50 + floor * 10) * mult)),
+            "atk": int(round((12 + floor * 2) * mult)),
+        }
 
     entities = {
         "merchant": merchant,
@@ -521,7 +619,7 @@ def find_safe_floor_tile(game_map: list[list[str]], avoid_pos: tuple[int, int]) 
 
 def update_explored(player: dict, campaign: dict) -> None:
     px, py = player["x"], player["y"]
-    radius = campaign["vision"]
+    radius = effective_vision(campaign)
     explored_set = {tuple(coord) for coord in campaign["explored"]}
 
     for y in range(MAP_SIZE):
@@ -548,7 +646,7 @@ def render_fog_dungeon(game_map: list[list[str]], player: dict, campaign: dict) 
     update_explored(player, campaign)
     lang = campaign["lang"]
     px, py = player["x"], player["y"]
-    radius = campaign["vision"]
+    radius = effective_vision(campaign)
     explored_set = {tuple(coord) for coord in campaign["explored"]}
 
     hunter = campaign.get("hunter")
@@ -564,9 +662,16 @@ def render_fog_dungeon(game_map: list[list[str]], player: dict, campaign: dict) 
         else f"第 {floor_num}/{TOTAL_FLOORS} 層：{stronghold}"
     )
 
-    print(f"\n  {c('╔' + '═' * 38 + '╗', CYAN)}")
-    print(f"  {c('║', CYAN)} {BOLD}{header_title}{RESET}")
-    print(f"  {c('╚' + '═' * 38 + '╝', CYAN)}")
+    hazards = []
+    if radius < campaign["vision"]:
+        hazards.append(c(f"[{t(lang, 'miasma_tag')}]", MAGENTA + BOLD))
+    if is_hunter_bloodlust(campaign) and hunter:
+        hazards.append(c(f"[{t(lang, 'bloodlust_tag')}]", RED + BOLD))
+    hazard_str = " " + " ".join(hazards) if hazards else ""
+
+    print(f"\n  {c('╔' + '═' * 42 + '╗', CYAN)}")
+    print(f"  {c('║', CYAN)} {BOLD}{header_title}{RESET}{hazard_str}")
+    print(f"  {c('╚' + '═' * 42 + '╝', CYAN)}")
     print("     " + " ".join(c(f"{x:02d}", GRAY) for x in range(MAP_SIZE)))
 
     for y in range(MAP_SIZE):
@@ -608,6 +713,8 @@ def print_hud(player: dict, campaign: dict) -> None:
     lang = campaign["lang"]
     class_id = campaign.get("class_id", "1")
     class_label = CLASSES[class_id]["name"][lang]
+    diff_cfg = get_diff_cfg(campaign)
+    diff_tag = c(diff_cfg["id"], RED + BOLD if diff_cfg["id"] == "NIGHTMARE" else YELLOW + BOLD)
 
     hp_color = RED if player["hp"] <= player["max_hp"] * 0.3 else GREEN
     hunger_color = RED if campaign["hunger"] <= 20 else YELLOW
@@ -624,9 +731,9 @@ def print_hud(player: dict, campaign: dict) -> None:
         else c(t(lang, "contested"), YELLOW)
     )
 
-    print(c("╔" + "═" * 74 + "╗", BLUE))
+    print(c("╔" + "═" * 76 + "╗", BLUE))
     print(
-        f"{c('║', BLUE)} {BOLD}Lv.{campaign['level']} {class_label}{RESET}  "
+        f"{c('║', BLUE)} [{diff_tag}] {BOLD}Lv.{campaign['level']} {class_label}{RESET}  "
         f"HP {hp_bar} {player['hp']}/{player['max_hp']}  "
         f"ATK: {c(str(player['atk']), YELLOW+BOLD)}  "
         f"GOLD: {c(str(player['gold']), YELLOW+BOLD)}"
@@ -635,9 +742,111 @@ def print_hud(player: dict, campaign: dict) -> None:
         f"{c('║', BLUE)} Hunger {hg_bar} {campaign['hunger']}/{campaign['max_hunger']}  "
         f"EXP {exp_bar}  "
         f"Bag: {potions}P/{rations}R  "
-        f"Turn: {campaign['turns']} [{status_txt}]"
+        f"Vis: {effective_vision(campaign)}  Turn: {campaign['turns']} [{status_txt}]"
     )
-    print(c("╚" + "═" * 74 + "╝", BLUE))
+    print(c("╚" + "═" * 76 + "╝", BLUE))
+
+
+# ==============================
+# HARDCORE TACTICAL COMBAT ENGINE
+# ==============================
+
+def run_tactical_battle(
+    player: dict,
+    campaign: dict,
+    enemy_name: str,
+    enemy_hp: int,
+    enemy_atk: int,
+    is_boss: bool = False,
+    is_hunter: bool = False,
+) -> str:
+    """
+    Floor-scaled, bilingual turn-based combat engine supporting Boss Frenzy (Floor 4+),
+    in-combat Potion usage, and risky Escape with Hunter Backstab penalty.
+    """
+    diff_cfg = get_diff_cfg(campaign)
+    max_enemy_hp = enemy_hp
+    escape_rate = diff_cfg["escape_hunter"] if is_hunter else diff_cfg["escape_normal"]
+    battle_logs: list[str] = []
+
+    while player["hp"] > 0 and enemy_hp > 0:
+        lang = campaign["lang"]
+        clear_screen()
+        hp_color = RED if player["hp"] <= player["max_hp"] * 0.3 else GREEN
+        p_bar = make_bar(player["hp"], player["max_hp"], 12, hp_color)
+        e_bar = make_bar(enemy_hp, max_enemy_hp, 12, RED)
+
+        print(c("╔" + "═" * 64 + "╗", RED))
+        print(f"{c('║', RED)} {BOLD}{t(lang, 'combat_header', enemy=enemy_name)}{RESET}")
+        print(c("╚" + "═" * 64 + "╝", RED))
+        print(f"  Hero   HP {p_bar} {player['hp']}/{player['max_hp']}  |  ATK: {player['atk']}")
+        print(f"  Enemy  HP {e_bar} {enemy_hp}/{max_enemy_hp}  |  ATK: {enemy_atk}")
+        print(c("─" * 66, GRAY))
+        for line in battle_logs[-4:]:
+            print(f"  > {line}")
+        print(c("─" * 66, GRAY))
+        print(f"  {t(lang, 'combat_actions', rate=int(escape_rate * 100))}")
+
+        choice = input(f"\n{t(lang, 'combat_prompt')}").strip().upper()
+
+        if choice == "L":
+            campaign["lang"] = "ZH" if lang == "EN" else "EN"
+            continue
+
+        if choice == "H":
+            if heal_with_class_bonus(player, campaign):
+                battle_logs.append(c(t(lang, "healed", hp=player["hp"], max_hp=player["max_hp"]), GREEN))
+            else:
+                battle_logs.append(c(t(lang, "no_heal"), YELLOW))
+                continue
+
+        elif choice == "1":
+            dmg = max(1, player["atk"] + random.randint(-2, 3))
+            if random.random() < 0.20:
+                dmg *= 2
+                battle_logs.append(c(t(lang, "player_crit", enemy=enemy_name, dmg=dmg), YELLOW + BOLD))
+            else:
+                battle_logs.append(c(t(lang, "player_hit", enemy=enemy_name, dmg=dmg), CYAN))
+            enemy_hp -= dmg
+
+            if enemy_hp <= 0:
+                reward_gold = 10 + campaign["floor"] * 2
+                player["gold"] += reward_gold
+                print(f"\n  {c(t(lang, 'combat_win', enemy=enemy_name, gold=reward_gold), GREEN + BOLD)}")
+                return "WIN"
+
+        elif choice == "2":
+            if random.random() < escape_rate:
+                if is_hunter:
+                    backstab = max(1, int(round(player["max_hp"] * 0.15)))
+                    player["hp"] -= backstab
+                    if player["hp"] <= 0:
+                        player["hp"] = 0
+                        return "BACKSTAB_DEATH"
+                    print(f"\n  {c(t(lang, 'hunter_esc', dmg=backstab), RED + BOLD)}")
+                else:
+                    print(f"\n  {c(t(lang, 'escape_ok', enemy=enemy_name), CYAN)}")
+                return "RUN"
+            battle_logs.append(c(t(lang, "escape_fail", enemy=enemy_name), RED))
+
+        else:
+            battle_logs.append(c(t(lang, "invalid_choice"), RED))
+            continue
+
+        # Enemy counterattack
+        e_dmg = max(1, enemy_atk + random.randint(-2, 2))
+        if is_boss and campaign["floor"] >= 4 and random.random() < 0.30:
+            e_dmg = int(round(e_dmg * 1.5))
+            battle_logs.append(c(t(lang, "boss_frenzy_hit", enemy=enemy_name, dmg=e_dmg), MAGENTA + BOLD))
+        else:
+            battle_logs.append(c(t(lang, "enemy_hit", enemy=enemy_name, dmg=e_dmg), RED))
+        player["hp"] -= e_dmg
+
+        if player["hp"] <= 0:
+            player["hp"] = 0
+            return "LOSE"
+
+    return "LOSE"
 
 
 # ==============================
@@ -718,7 +927,12 @@ def heal_with_class_bonus(player: dict, campaign: dict) -> bool:
 
 
 def open_black_market(player: dict, campaign: dict, is_quartermaster: bool = False) -> None:
-    inflation = 1.0 + (campaign["turns"] // 12) * 0.15
+    diff_cfg = get_diff_cfg(campaign)
+    max_quota = diff_cfg["shop_quota"]
+    campaign.setdefault("shop_buys_left", max_quota)
+
+    # Hardcore inflation: +20% every 8 turns
+    inflation = 1.0 + (campaign["turns"] // 8) * 0.20
     discount = 0.80 if campaign["class_name"] == "Alchemist" else 1.0
     feedback = ""
 
@@ -735,11 +949,14 @@ def open_black_market(player: dict, campaign: dict, is_quartermaster: bool = Fal
         p_ration = price(15)
         p_potion = price(25)
         p_tonic = price(45)
+        left = campaign["shop_buys_left"]
 
         clear_screen()
-        print(c("╔" + "═" * 64 + "╗", GREEN))
+        print(c("╔" + "═" * 66 + "╗", GREEN))
         print(f"{c('║', GREEN)} {BOLD}{t(lang, 'market_title', loc=loc, inf=inflation, gold=player['gold'])}{RESET}")
-        print(c("╚" + "═" * 64 + "╝", GREEN))
+        q_color = YELLOW if left > 0 else RED
+        print(f"{c('║', GREEN)} {c(t(lang, 'market_quota', left=left, max_q=max_quota), q_color)}")
+        print(c("╚" + "═" * 66 + "╝", GREEN))
         if feedback:
             print(f"  > {feedback}\n")
 
@@ -754,22 +971,20 @@ def open_black_market(player: dict, campaign: dict, is_quartermaster: bool = Fal
         if choice == "L":
             campaign["lang"] = "ZH" if lang == "EN" else "EN"
             feedback = ""
-        elif choice == "1":
-            if player["gold"] >= p_ration and add_item(player, "Ration"):
-                player["gold"] -= p_ration
-                feedback = c(t(lang, "bought", item="Ration"), GREEN)
-            else:
-                feedback = c(t(lang, "no_gold_bag"), RED)
-        elif choice == "2":
-            if player["gold"] >= p_potion and add_item(player, "Health Potion"):
-                player["gold"] -= p_potion
-                feedback = c(t(lang, "bought", item="Health Potion"), GREEN)
-            else:
-                feedback = c(t(lang, "no_gold_bag"), RED)
-        elif choice == "3":
-            if player["gold"] >= p_tonic and add_item(player, "Power Tonic"):
-                player["gold"] -= p_tonic
-                feedback = c(t(lang, "bought", item="Power Tonic"), GREEN)
+        elif choice in {"1", "2", "3"}:
+            if campaign["shop_buys_left"] <= 0:
+                feedback = c(t(lang, "quota_empty"), RED + BOLD)
+                continue
+            item_map = {
+                "1": ("Ration", p_ration),
+                "2": ("Health Potion", p_potion),
+                "3": ("Power Tonic", p_tonic),
+            }
+            item_name, cost = item_map[choice]
+            if player["gold"] >= cost and add_item(player, item_name):
+                player["gold"] -= cost
+                campaign["shop_buys_left"] -= 1
+                feedback = c(t(lang, "bought", item=item_name), GREEN)
             else:
                 feedback = c(t(lang, "no_gold_bag"), RED)
         elif choice == "4":
@@ -802,10 +1017,10 @@ def stronghold_preparation_camp(player: dict, campaign: dict) -> None:
         lang = campaign["lang"]
         clear_screen()
         s_name = STRONGHOLD_NAMES[captured_floor][lang]
-        print(c("╔" + "═" * 66 + "╗", YELLOW))
+        print(c("╔" + "═" * 68 + "╗", YELLOW))
         print(f"{c('║', YELLOW)} {BOLD}{t(lang, 'camp_captured', name=s_name, floor=captured_floor)}{RESET}")
         print(f"{c('║', YELLOW)} {c(t(lang, 'camp_tax', gold=base_tribute, total=player['gold']), GREEN)}")
-        print(c("╚" + "═" * 66 + "╝", YELLOW))
+        print(c("╚" + "═" * 68 + "╝", YELLOW))
         print_hud(player, campaign)
         if feedback:
             print(f"  > {feedback}\n")
@@ -883,6 +1098,7 @@ def stronghold_preparation_camp(player: dict, campaign: dict) -> None:
 
 def handle_overlay_events(player: dict, campaign: dict, logs: list[str]) -> str:
     lang = campaign["lang"]
+    diff_cfg = get_diff_cfg(campaign)
     pos = [player["x"], player["y"]]
 
     if pos in campaign["chests"]:
@@ -906,9 +1122,11 @@ def handle_overlay_events(player: dict, campaign: dict, logs: list[str]) -> str:
 
     if pos in campaign["traps"]:
         campaign["traps"].remove(pos)
-        dmg = 8 + campaign["floor"] * 2
+        dmg = diff_cfg["trap_base"] + campaign["floor"] * diff_cfg["trap_scale"]
+        h_loss = diff_cfg["trap_hunger"]
         player["hp"] -= dmg
-        logs.append(c(t(lang, "trap_hit", dmg=dmg), RED + BOLD))
+        campaign["hunger"] = max(0, campaign["hunger"] - h_loss)
+        logs.append(c(t(lang, "trap_hit", dmg=dmg, h_loss=h_loss), RED + BOLD))
         if player["hp"] <= 0:
             player["hp"] = 0
             return "PERMADEATH"
@@ -928,19 +1146,32 @@ def update_bfs_hunter(game_map: list[list[str]], player: dict, campaign: dict, l
     if not hunter:
         return "CONTINUE"
 
-    if (hunter["x"], hunter["y"]) != (player["x"], player["y"]) and campaign["turns"] % 2 == 0:
+    # Bloodlust: move EVERY turn on deep floors; otherwise every 2 turns
+    should_move = is_hunter_bloodlust(campaign) or (campaign["turns"] % 2 == 0)
+    if (hunter["x"], hunter["y"]) != (player["x"], player["y"]) and should_move:
         nx, ny = bfs_next_step(
             game_map,
             (hunter["x"], hunter["y"]),
             (player["x"], player["y"]),
         )
         hunter["x"], hunter["y"] = nx, ny
-        if abs(nx - player["x"]) + abs(ny - player["y"]) <= campaign["vision"] + 1:
+        if abs(nx - player["x"]) + abs(ny - player["y"]) <= effective_vision(campaign) + 1:
             logs.append(c(t(lang, "hunter_near"), RED))
 
     if (hunter["x"], hunter["y"]) == (player["x"], player["y"]):
         print(f"\n{c(t(lang, 'hunter_ambush'), RED + BOLD)}")
-        outcome = start_battle(player, "Elite Hunter")
+        input(f"  {t(lang, 'press_enter')}")
+        h_hp = hunter.get("hp", 50 + campaign["floor"] * 10)
+        h_atk = hunter.get("atk", 12 + campaign["floor"] * 2)
+        outcome = run_tactical_battle(
+            player,
+            campaign,
+            "BFS Elite Hunter",
+            h_hp,
+            h_atk,
+            is_boss=False,
+            is_hunter=True,
+        )
         if outcome == "WIN":
             campaign["hunter"] = None
             player["gold"] += 35
@@ -948,12 +1179,13 @@ def update_bfs_hunter(game_map: list[list[str]], player: dict, campaign: dict, l
             apply_post_battle_bonuses(player, campaign, logs, is_boss=False)
             input(f"\n  {t(lang, 'press_enter')}")
             return "CONTINUE"
+        if outcome == "BACKSTAB_DEATH":
+            return "BACKSTAB_DEATH"
         if outcome == "LOSE":
             return "PERMADEATH"
 
         safe_x, safe_y = find_safe_floor_tile(game_map, (player["x"], player["y"]))
         hunter["x"], hunter["y"] = safe_x, safe_y
-        logs.append(c(t(lang, "hunter_esc"), CYAN))
         input(f"\n  {t(lang, 'press_enter')}")
 
     return "CONTINUE"
@@ -961,15 +1193,16 @@ def update_bfs_hunter(game_map: list[list[str]], player: dict, campaign: dict, l
 
 def trigger_permadeath(player: dict, campaign: dict, cause_key: str, **kwargs) -> None:
     lang = campaign["lang"]
+    diff_name = get_diff_cfg(campaign)["name"][lang]
     delete_save()
     clear_screen()
     cause_txt = t(lang, cause_key, **kwargs)
-    print(c("╔" + "═" * 68 + "╗", RED))
+    print(c("╔" + "═" * 70 + "╗", RED))
     print(f"{c('║', RED)} {RED}{BOLD}{t(lang, 'permadeath')}{RESET}")
     print(f"{c('║', RED)} {t(lang, 'pd_cause', name=player['name'], floor=campaign['floor'], cause=cause_txt)}")
-    print(f"{c('║', RED)} {t(lang, 'pd_stats', cap=len(campaign['captured_floors']), kills=campaign['kills'])}")
+    print(f"{c('║', RED)} {t(lang, 'pd_stats', diff=diff_name, cap=len(campaign['captured_floors']), kills=campaign['kills'])}")
     print(f"{c('║', RED)} {DIM}{t(lang, 'pd_purge')}{RESET}")
-    print(c("╚" + "═" * 68 + "╝", RED))
+    print(c("╚" + "═" * 70 + "╝", RED))
     input(f"\n{t(lang, 'press_enter')}")
 
 
@@ -995,10 +1228,10 @@ def main() -> None:
     while state != "EXIT":
         if state == "MENU":
             clear_screen()
-            print(c("╔" + "═" * 62 + "╗", CYAN))
+            print(c("╔" + "═" * 64 + "╗", CYAN))
             print(f"{c('║', CYAN)}   {BOLD}{t(lang, 'title')}{RESET}")
             print(f"{c('║', CYAN)}   {DIM}{t(lang, 'subtitle')}{RESET}")
-            print(c("╚" + "═" * 62 + "╝", CYAN))
+            print(c("╚" + "═" * 64 + "╝", CYAN))
             if logs:
                 for msg in logs:
                     print(f"  > {msg}")
@@ -1014,6 +1247,22 @@ def main() -> None:
             if cmd == "L":
                 lang = "ZH" if lang == "EN" else "EN"
             elif cmd == "1":
+                # Step 1: Select Difficulty
+                diff_pick = None
+                while diff_pick not in DIFFICULTIES:
+                    clear_screen()
+                    print(c(f"=== {t(lang, 'choose_diff')} ===", RED + BOLD))
+                    for k, d in DIFFICULTIES.items():
+                        col = YELLOW if k == "1" else RED
+                        print(f"\n  [{k}] {c(d['name'][lang], col + BOLD)}")
+                        print(f"      {DIM}{d['desc'][lang]}{RESET}")
+                    ans = input(f"\n{t(lang, 'prompt_diff')}").strip().upper()
+                    if ans == "L":
+                        lang = "ZH" if lang == "EN" else "EN"
+                    elif ans in DIFFICULTIES:
+                        diff_pick = ans
+
+                # Step 2: Select Class
                 while True:
                     clear_screen()
                     print(c(f"=== {t(lang, 'choose_class')} ===", CYAN + BOLD))
@@ -1028,8 +1277,8 @@ def main() -> None:
                         lang = "ZH" if lang == "EN" else "EN"
                         continue
                     if c_pick in CLASSES:
-                        player, campaign = create_character(c_pick, lang)
-                        dungeon, entities = generate_procedural_map(campaign["floor"])
+                        player, campaign = create_character(c_pick, diff_pick, lang)
+                        dungeon, entities = generate_procedural_map(campaign["floor"], get_diff_cfg(campaign))
                         load_floor_entities(campaign, entities)
                         logs.clear()
                         state = "EXPLORING"
@@ -1041,6 +1290,8 @@ def main() -> None:
                     dungeon = loaded_m
                     campaign = loaded_extra
                     campaign.setdefault("lang", lang)
+                    campaign.setdefault("diff_key", "1")
+                    campaign.setdefault("shop_buys_left", get_diff_cfg(campaign)["shop_quota"])
                     lang = campaign["lang"]
                     logs = [c(t(lang, "resumed"), GREEN)]
                     state = "EXPLORING"
@@ -1053,18 +1304,19 @@ def main() -> None:
 
         elif state == "EXPLORING":
             lang = campaign["lang"]
+            diff_cfg = get_diff_cfg(campaign)
             clear_screen()
             print_hud(player, campaign)
             render_fog_dungeon(dungeon, player, campaign)
 
-            print(c("─" * 76, GRAY))
+            print(c("─" * 78, GRAY))
             if logs:
                 for msg in logs[-3:]:
                     print(f"  > {msg}")
                 logs.clear()
             else:
                 print(f"  {DIM}...{RESET}")
-            print(c("─" * 76, GRAY))
+            print(c("─" * 78, GRAY))
             print(f"  {t(lang, 'controls')}")
             cmd = input(f"\n{t(lang, 'prompt_cmd')}").strip().upper()
 
@@ -1093,7 +1345,11 @@ def main() -> None:
                     continue
 
                 if event == EVENT_MONSTER:
-                    outcome = start_battle(player, "Goblin")
+                    fl = campaign["floor"]
+                    mult = diff_cfg["stat_mult"]
+                    g_hp = int(round((28 + fl * 7) * mult))
+                    g_atk = int(round((7 + fl * 2) * mult))
+                    outcome = run_tactical_battle(player, campaign, f"Floor {fl} Goblin", g_hp, g_atk)
                     if outcome == "WIN":
                         clear_current_tile(dungeon, player)
                         apply_post_battle_bonuses(player, campaign, logs, is_boss=False)
@@ -1106,8 +1362,19 @@ def main() -> None:
                         input(f"\n  {t(lang, 'press_enter')}")
 
                 elif event == EVENT_BOSS:
-                    boss_title = f"Floor {campaign['floor']} Warden"
-                    outcome = start_battle(player, boss_title)
+                    fl = campaign["floor"]
+                    mult = diff_cfg["stat_mult"]
+                    b_hp = int(round((95 + fl * 18) * mult))
+                    b_atk = int(round((16 + fl * 3) * mult))
+                    boss_title = f"Floor {fl} Warden"
+                    outcome = run_tactical_battle(
+                        player,
+                        campaign,
+                        boss_title,
+                        b_hp,
+                        b_atk,
+                        is_boss=True,
+                    )
                     if outcome == "WIN":
                         clear_current_tile(dungeon, player)
                         campaign["boss_defeated"] = True
@@ -1133,16 +1400,24 @@ def main() -> None:
                         lang = campaign["lang"]
                         campaign["floor"] += 1
                         campaign["boss_defeated"] = False
+                        campaign["shop_buys_left"] = diff_cfg["shop_quota"]
                         player["x"], player["y"] = 1, 1
                         campaign["explored"] = [[1, 1]]
-                        dungeon, entities = generate_procedural_map(campaign["floor"])
+                        dungeon, entities = generate_procedural_map(campaign["floor"], diff_cfg)
                         load_floor_entities(campaign, entities)
                         s_name = STRONGHOLD_NAMES[campaign["floor"]][lang]
                         logs.append(c(t(lang, "descending", floor=campaign["floor"], name=s_name), CYAN + BOLD))
+                        if campaign["floor"] == diff_cfg["miasma_floor"]:
+                            logs.append(c(t(lang, "miasma_enter"), MAGENTA + BOLD))
                         continue
 
-                if update_bfs_hunter(dungeon, player, campaign, logs) == "PERMADEATH":
+                hunter_status = update_bfs_hunter(dungeon, player, campaign, logs)
+                if hunter_status == "PERMADEATH":
                     trigger_permadeath(player, campaign, "cause_hunter")
+                    state = "MENU"
+                    continue
+                if hunter_status == "BACKSTAB_DEATH":
+                    trigger_permadeath(player, campaign, "cause_backstab")
                     state = "MENU"
                     continue
 
@@ -1179,13 +1454,15 @@ def main() -> None:
                 logs.append(c(t(lang, "invalid_choice"), RED))
 
         elif state == "VICTORY":
+            lang = campaign["lang"]
+            diff_name = get_diff_cfg(campaign)["name"][lang]
             delete_save()
             clear_screen()
-            print(c("╔" + "═" * 68 + "╗", YELLOW))
+            print(c("╔" + "═" * 70 + "╗", YELLOW))
             print(f"{c('║', YELLOW)} {YELLOW}{BOLD}{t(lang, 'victory')}{RESET}")
-            print(f"{c('║', YELLOW)} {t(lang, 'vic_stats', name=player['name'], turns=campaign['turns'])}")
+            print(f"{c('║', YELLOW)} {t(lang, 'vic_stats', name=player['name'], diff=diff_name, turns=campaign['turns'])}")
             print(f"{c('║', YELLOW)} {t(lang, 'vic_end', lv=campaign['level'], gold=player['gold'])}")
-            print(c("╚" + "═" * 68 + "╝", YELLOW))
+            print(c("╚" + "═" * 70 + "╝", YELLOW))
             input(f"\n{t(lang, 'press_enter')}")
             state = "MENU"
 
