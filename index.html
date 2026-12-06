@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ashes of Aurelia — 10-Stronghold Dungeon RPG</title>
+  <title>灰燼邊境：十重堡壘 — Ashes of Aurelia</title>
   <style>
     :root {
       --bg: #0d1117;
@@ -39,7 +39,7 @@
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 0.85rem 1.25rem;
+      padding: 0.9rem 1.25rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -47,8 +47,9 @@
       gap: 0.75rem;
     }
 
-    .brand h1 { font-size: 1.15rem; letter-spacing: 0.04em; color: var(--cyan); }
-    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .brand { max-width: 640px; }
+    .brand h1 { font-size: 1.2rem; letter-spacing: 0.05em; color: var(--cyan); }
+    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
 
     .header-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
 
@@ -65,7 +66,7 @@
     }
 
     button:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
     button.primary { background: rgba(57, 197, 207, 0.15); border-color: var(--cyan); color: var(--cyan); }
     button.danger { background: rgba(248, 81, 73, 0.15); border-color: var(--red); color: var(--red); }
     button.success { background: rgba(63, 185, 80, 0.15); border-color: var(--green); color: var(--green); }
@@ -82,11 +83,33 @@
       margin-bottom: 1rem;
     }
 
+    /* Difficulty & Class Selection */
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0 1.2rem;
+    }
+
+    .diff-card {
+      background: var(--panel-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .diff-card:hover { border-color: var(--yellow); }
+    .diff-card.active-hardcore { border-color: var(--yellow); background: rgba(210, 153, 34, 0.12); }
+    .diff-card.active-nightmare { border-color: var(--red); background: rgba(248, 81, 73, 0.14); }
+
     .class-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1rem;
-      margin-top: 1rem;
+      margin-top: 0.65rem;
     }
 
     .class-card {
@@ -119,7 +142,7 @@
     /* HUD */
     .hud-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 0.75rem;
       margin-bottom: 1rem;
     }
@@ -137,12 +160,13 @@
       display: flex;
       justify-content: space-between;
       margin-bottom: 0.3rem;
+      gap: 0.4rem;
     }
 
     .bar-track { width: 100%; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
     .bar-fill { height: 100%; transition: width 0.25s ease; }
 
-    /* High-Clarity 10x10 Dungeon Grid */
+    /* Floor Banner & Hazard Tags */
     .floor-banner {
       display: flex;
       justify-content: space-between;
@@ -152,6 +176,24 @@
       gap: 0.5rem;
     }
 
+    .hazard-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .hazard-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    .hazard-miasma { background: rgba(188, 140, 255, 0.16); border: 1px solid var(--magenta); color: var(--magenta); }
+    .hazard-bloodlust { background: rgba(248, 81, 73, 0.16); border: 1px solid var(--red); color: var(--red); }
+
+    /* High-Clarity 10x10 Dungeon Grid */
     .dungeon-grid {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
@@ -259,6 +301,7 @@
     .log-green { border-color: var(--green); color: var(--green); }
     .log-yellow { border-color: var(--yellow); color: var(--yellow); }
     .log-red { border-color: var(--red); color: var(--red); }
+    .log-magenta { border-color: var(--magenta); color: var(--magenta); }
 
     .bag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
     .bag-item { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 4px; padding: 0.2rem 0.55rem; font-size: 0.78rem; }
@@ -267,7 +310,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 12, 0.85);
+      background: rgba(5, 8, 12, 0.86);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -325,7 +368,7 @@
       100% { opacity: 0; transform: translateY(-22px) scale(1.15); }
     }
 
-    /* Toast Notification for Achievements */
+    /* Toast Notification */
     .toast {
       position: fixed;
       bottom: 20px;
@@ -345,30 +388,35 @@
 <body>
   <header>
     <div class="brand">
-      <h1 id="ui-title">ASHES OF AURELIA: 10-STRONGHOLD RPG</h1>
-      <p id="ui-subtitle">8-Bit Audio • Story Vignettes • Achievements • Fog of War & BFS Hunter</p>
+      <h1 id="ui-title">灰燼邊境：十重堡壘</h1>
+      <p id="ui-subtitle">裂隙吞噬王國百年，十座地下要塞淪為死域；你將率領最後的遠征軍，步步奪回奧瑞利亞王座。</p>
     </div>
     <div class="header-actions">
-      <button id="btn-sound" onclick="toggleSound()">🔊 SFX: ON</button>
-      <button class="gold" onclick="openAchievementsModal()">🏆 <span id="lbl-ach">Achievements</span> (<span id="ach-count">0</span>/8)</button>
-      <button id="btn-lang" class="primary" onclick="toggleLang()">🌐 繁體中文 / EN</button>
-      <button id="btn-save" class="hidden" onclick="saveRun()">💾 <span id="lbl-save">Save</span></button>
-      <button id="btn-menu" class="hidden" onclick="returnToMenu()">🏠 <span id="lbl-menu">Menu</span></button>
+      <button id="btn-sound" onclick="toggleSound()">🔊 音效：開</button>
+      <button class="gold" onclick="openAchievementsModal()">🏆 <span id="lbl-ach">戰績圖鑑</span> (<span id="ach-count">0</span>/8)</button>
+      <button id="btn-lang" class="primary" onclick="toggleLang()">🌐 English / 中文</button>
+      <button id="btn-save" class="hidden" onclick="saveRun()">💾 <span id="lbl-save">存檔</span></button>
+      <button id="btn-menu" class="hidden" onclick="returnToMenu()">🏠 <span id="lbl-menu">返回標題</span></button>
     </div>
   </header>
 
   <main>
-    <!-- MENU & CLASS SELECTION -->
+    <!-- MENU: DIFFICULTY & CLASS SELECTION -->
     <section id="view-menu" class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
         <div>
-          <h2 id="menu-heading">Start New Permadeath Expedition</h2>
+          <h2 id="menu-heading">展開遠征</h2>
           <p id="menu-desc" style="color:var(--muted); font-size:0.9rem;">
-            Conquer all 10 underground strongholds. Death purges your save file permanently.
+            攻克十座淪陷的地下堡壘。遠征途中一旦陣亡，紀錄將隨灰燼消散。
           </p>
         </div>
-        <button id="btn-resume" class="success hidden" onclick="resumeRun()">▶ <span id="lbl-resume">Resume Saved Run</span></button>
+        <button id="btn-resume" class="success hidden" onclick="resumeRun()">▶ <span id="lbl-resume">繼續上次遠征</span></button>
       </div>
+
+      <div style="margin-top:1rem; font-size:0.86rem; font-weight:700; color:var(--yellow);" id="lbl-pick-diff">第一步：選擇遠征難度</div>
+      <div id="diff-grid" class="diff-grid"></div>
+
+      <div style="font-size:0.86rem; font-weight:700; color:var(--cyan);" id="lbl-pick-class">第二步：任命指揮官職業</div>
       <div id="class-grid" class="class-grid"></div>
     </section>
 
@@ -377,35 +425,38 @@
       <div class="hud-grid">
         <div class="hud-box">
           <div class="hud-label">
-            <span id="hud-class" style="color:var(--cyan); font-weight:700;">Lv.1 Vanguard</span>
-            <span id="hud-floor-status" class="mono">CONTESTED</span>
+            <span id="hud-class" style="color:var(--cyan); font-weight:700;"></span>
+            <span id="hud-floor-status" class="mono"></span>
           </div>
           <div class="hud-label">
-            <span>HP</span>
-            <span id="hud-hp-txt" class="mono">130/130</span>
+            <span id="lbl-hp">生命</span>
+            <span id="hud-hp-txt" class="mono"></span>
           </div>
           <div class="bar-track"><div id="bar-hp" class="bar-fill" style="width:100%; background:var(--green);"></div></div>
         </div>
 
         <div class="hud-box">
           <div class="hud-label">
-            <span id="lbl-hunger">Hunger</span>
-            <span id="hud-hg-txt" class="mono">100/100</span>
+            <span id="lbl-hunger">飽食</span>
+            <span id="hud-hg-txt" class="mono"></span>
           </div>
           <div class="bar-track"><div id="bar-hg" class="bar-fill" style="width:100%; background:var(--yellow);"></div></div>
           <div class="hud-label" style="margin-top:0.45rem;">
-            <span>EXP</span>
-            <span id="hud-exp-txt" class="mono">0/100</span>
+            <span id="lbl-exp">經驗</span>
+            <span id="hud-exp-txt" class="mono"></span>
           </div>
           <div class="bar-track"><div id="bar-exp" class="bar-fill" style="width:0%; background:var(--cyan);"></div></div>
         </div>
 
         <div class="hud-box">
-          <div class="hud-label"><span id="lbl-stats">Combat & Economy</span><span id="hud-turn" class="mono">Turn 0</span></div>
-          <div style="display:flex; justify-content:space-between; font-size:0.95rem; font-weight:700; margin-top:0.35rem;">
-            <span>⚔️ ATK: <span id="hud-atk" style="color:var(--yellow);">14</span></span>
-            <span>🪙 GOLD: <span id="hud-gold" style="color:var(--yellow);">60</span></span>
-            <span>⭐ TP: <span id="hud-tp" style="color:var(--cyan);">0</span></span>
+          <div class="hud-label">
+            <span id="hud-diff-badge"></span>
+            <span id="hud-turn" class="mono"></span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.93rem; font-weight:700; margin-top:0.35rem;">
+            <span>⚔️ <span id="lbl-atk">攻擊</span> <span id="hud-atk" style="color:var(--yellow);"></span></span>
+            <span>🪙 <span id="lbl-gold">金幣</span> <span id="hud-gold" style="color:var(--yellow);"></span></span>
+            <span>⭐ <span id="lbl-tp">天賦</span> <span id="hud-tp" style="color:var(--cyan);"></span></span>
           </div>
         </div>
       </div>
@@ -413,18 +464,17 @@
       <div class="game-layout">
         <div class="card">
           <div class="floor-banner">
-            <strong id="floor-title" style="color:var(--cyan);">FLOOR 1/10: OUTPOST WATCHTOWER</strong>
-            <span id="vision-info" style="font-size:0.8rem; color:var(--muted);">Vision: 2</span>
+            <strong id="floor-title" style="color:var(--cyan);"></strong>
+            <span id="vision-info" style="font-size:0.8rem; color:var(--muted);"></span>
           </div>
+          <div id="hazard-row" class="hazard-row hidden"></div>
           <div id="dungeon-grid" class="dungeon-grid mono"></div>
           <div id="legend-grid" class="legend-grid"></div>
         </div>
 
         <div class="controls-wrap">
           <div class="card">
-            <div style="font-size:0.85rem; color:var(--muted); text-align:center;" id="ctrl-hint">
-              Keyboard [W/A/S/D] or Tap Controls
-            </div>
+            <div style="font-size:0.84rem; color:var(--muted); text-align:center;" id="ctrl-hint"></div>
             <div class="dpad">
               <div></div>
               <button onclick="handleMove(0, -1)">▲ W</button>
@@ -434,22 +484,22 @@
               <button onclick="handleMove(1, 0)">▶ D</button>
             </div>
             <div class="quick-actions">
-              <button class="success" onclick="useHealAction()">🧪 <span id="btn-heal">Heal [H]</span></button>
-              <button class="gold" onclick="useRationAction()">🍖 <span id="btn-ration">Ration [R]</span></button>
-              <button class="primary" onclick="useTonicAction()">⚡ <span id="btn-tonic">Tonic [T]</span></button>
-              <button onclick="openCampModal(true)">🌳 <span id="btn-skills">Talents</span></button>
+              <button class="success" onclick="useHealAction()">🧪 <span id="btn-heal"></span></button>
+              <button class="gold" onclick="useRationAction()">🍖 <span id="btn-ration"></span></button>
+              <button class="primary" onclick="useTonicAction()">⚡ <span id="btn-tonic"></span></button>
+              <button onclick="openCampModal(true)">🌳 <span id="btn-skills"></span></button>
             </div>
 
             <div style="margin-top:0.85rem;">
               <div style="font-size:0.8rem; color:var(--muted);">
-                🎒 <span id="lbl-bag">Inventory</span> (<span id="bag-count">0</span>/10)
+                🎒 <span id="lbl-bag"></span> (<span id="bag-count">0</span>/10)
               </div>
               <div id="bag-list" class="bag-list"></div>
             </div>
           </div>
 
           <div class="card">
-            <div style="font-size:0.82rem; color:var(--muted); margin-bottom:0.4rem;" id="lbl-log">Expedition Log</div>
+            <div style="font-size:0.82rem; color:var(--muted); margin-bottom:0.4rem;" id="lbl-log"></div>
             <div id="log-box" class="log-box"></div>
           </div>
         </div>
@@ -464,13 +514,13 @@
   <div id="toast-box" class="toast hidden"></div>
 
   <script>
-    const SAVE_KEY = "ashes_of_aurelia_save_v2";
-    const ACH_KEY = "ashes_of_aurelia_ach_v1";
+    const SAVE_KEY = "ashes_of_aurelia_save_v3";
+    const ACH_KEY = "ashes_of_aurelia_ach_v2";
     const MAP_SIZE = 10;
     const TOTAL_FLOORS = 10;
 
     /* ==============================
-       WEB AUDIO API 8-BIT SYNTHESIZER
+       SOUND SYNTHESIZER
        ============================== */
     let soundEnabled = true;
     let audioCtx = null;
@@ -507,77 +557,61 @@
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      document.getElementById("btn-sound").textContent = soundEnabled ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+      renderAll();
       if (soundEnabled) SFX.step();
     }
 
     /* ==============================
-       ACHIEVEMENTS CODEX
+       DIFFICULTIES, ITEMS & DATA
        ============================== */
-    const ACHIEVEMENTS = {
-      first_blood: { title: { EN: "First Blood", ZH: "初試啼聲" }, desc: { EN: "Defeat your first dungeon monster.", ZH: "擊敗第一隻地牢魔物。" } },
-      hunter_slayer: { title: { EN: "Apex Predator", ZH: "反殺獵手" }, desc: { EN: "Defeat the BFS Elite Hunter.", ZH: "正面擊殺 BFS 菁英獵殺者。" } },
-      fortress_taker: { title: { EN: "Stronghold Liberator", ZH: "要塞光復者" }, desc: { EN: "Capture your first Stronghold.", ZH: "光復第一座淪陷堡壘。" } },
-      high_roller: { title: { EN: "Abyssal High Roller", ZH: "深淵賭神" }, desc: { EN: "Win 3 Abyssal Dice gambles.", ZH: "在深淵骰子博弈累計贏得 3 次。" } },
-      frugal_hero: { title: { EN: "Iron Miser", ZH: "鐵公雞指揮官" }, desc: { EN: "Capture Floor 1 without buying anything.", ZH: "不花任何金幣購物並光復第 1 層。" } },
-      close_call: { title: { EN: "Defying Death", ZH: "生死一線" }, desc: { EN: "Win a battle with 10 HP or less remaining.", ZH: "在剩餘 10 HP 以下驚險贏得戰鬥。" } },
-      scholar: { title: { EN: "Tome Seeker", ZH: "秘典學者" }, desc: { EN: "Reach Commander Level 3.", ZH: "指揮官等級達到 Lv.3。" } },
-      aurelia_savior: { title: { EN: "Savior of Aurelia", ZH: "奧瑞利亞救世主" }, desc: { EN: "Conquer all 10 Strongholds.", ZH: "攻克全部 10 座地下堡壘。" } }
+    const DIFFICULTIES = {
+      "1": {
+        id: "HARDCORE",
+        name: { EN: "Hardcore", ZH: "困難模式" },
+        stat_mult: 1.0,
+        shop_quota: 2,
+        hunter_frenzy_floor: 5,
+        miasma_floor: 6,
+        trap_base: 10,
+        trap_scale: 3,
+        trap_hunger: 15,
+        escape_normal: 0.70,
+        escape_hunter: 0.60,
+        desc: {
+          EN: "Foes grow deadlier each floor. Supply limited to 2 buys per bastion, Stalker enters bloodlust at Floor 5, and Miasma dims vision at Floor 6.",
+          ZH: "敵人隨深度大幅強化。每座堡壘限購 2 件補給、第 5 層起獵手每步緊逼、第 6 層起深淵瘴氣籠罩視野。"
+        }
+      },
+      "2": {
+        id: "NIGHTMARE",
+        name: { EN: "Nightmare", ZH: "惡夢模式" },
+        stat_mult: 1.25,
+        shop_quota: 1,
+        hunter_frenzy_floor: 3,
+        miasma_floor: 4,
+        trap_base: 14,
+        trap_scale: 4,
+        trap_hunger: 20,
+        escape_normal: 0.50,
+        escape_hunter: 0.50,
+        desc: {
+          EN: "1.25× enemy might, only 1 supply purchase per bastion, Stalker bloodlust from Floor 3, Miasma from Floor 4, and lethal traps.",
+          ZH: "敵人血攻提升至 1.25 倍、每層僅限購 1 件補給、第 3 層起獵手貼身追殺、第 4 層即陷入瘴氣。"
+        }
+      }
     };
 
-    function getUnlockedAchievements() {
-      try {
-        return JSON.parse(localStorage.getItem(ACH_KEY) || "[]");
-      } catch (_) {
-        return [];
-      }
+    const ITEM_NAMES = {
+      "Health Potion": { EN: "Health Potion", ZH: "治療藥水" },
+      "Greater Potion": { EN: "Greater Potion", ZH: "特效藥水" },
+      "Power Tonic": { EN: "Power Tonic", ZH: "力量藥劑" },
+      "Ration": { EN: "Travel Ration", ZH: "旅行乾糧" }
+    };
+
+    function itemName(id) {
+      return (ITEM_NAMES[id] && ITEM_NAMES[id][lang]) || id;
     }
 
-    function unlockAchievement(id) {
-      const unlocked = getUnlockedAchievements();
-      if (unlocked.includes(id)) return;
-      unlocked.push(id);
-      localStorage.setItem(ACH_KEY, JSON.stringify(unlocked));
-      updateAchCounter();
-      SFX.levelUp();
-      const toast = document.getElementById("toast-box");
-      toast.textContent = `🏆 ${lang === "ZH" ? "成就解鎖" : "Achievement Unlocked"}: ${ACHIEVEMENTS[id].title[lang]}!`;
-      toast.classList.remove("hidden");
-      setTimeout(() => toast.classList.add("hidden"), 3200);
-    }
-
-    function updateAchCounter() {
-      document.getElementById("ach-count").textContent = getUnlockedAchievements().length;
-    }
-
-    function openAchievementsModal() {
-      const unlocked = getUnlockedAchievements();
-      const m = document.getElementById("modal-content");
-      const listHtml = Object.entries(ACHIEVEMENTS).map(([id, info]) => {
-        const done = unlocked.includes(id);
-        return `
-          <div class="modal-section" style="margin:0.45rem 0; border-color:${done ? "var(--yellow)" : "var(--border)"}; opacity:${done ? 1 : 0.55};">
-            <div style="font-weight:700; color:${done ? "var(--yellow)" : "var(--muted)"};">
-              ${done ? "🏆" : "🔒"} ${info.title[lang]}
-            </div>
-            <div style="font-size:0.82rem; color:var(--muted);">${info.desc[lang]}</div>
-          </div>
-        `;
-      }).join("");
-
-      m.innerHTML = `
-        <h2 style="color:var(--yellow);">🏆 ${lang === "ZH" ? "遠征成就與戰績圖鑑" : "Expedition Achievements"} (${unlocked.length}/8)</h2>
-        ${listHtml}
-        <div class="modal-actions">
-          <button class="primary" onclick="closeModal()">${tr("closeBtn")}</button>
-        </div>
-      `;
-      document.getElementById("modal-backdrop").classList.remove("hidden");
-    }
-
-    /* ==============================
-       CAMPAIGN DATA & STORY VIGNETTES
-       ============================== */
     const STRONGHOLDS = {
       1: { EN: "Outpost Watchtower", ZH: "前哨哨站" },
       2: { EN: "Ironvein Barracks", ZH: "鐵脈兵營" },
@@ -591,53 +625,23 @@
       10: { EN: "Throne of the Rift", ZH: "裂隙王座" }
     };
 
-    const VIGNETTES = [
-      {
-        title: { EN: "Wounded Royal Scout", ZH: "受傷的王國斥候" },
-        text: {
-          EN: "A dying scout leans against the damp wall, clutching a map fragment. 'Spare a ration... and I'll reveal this floor's traps...'",
-          ZH: "一名重傷的王國斥候倚靠在潮濕石壁旁，手裡緊握半張地圖：「給我一份乾糧……我就能標出這層的陷阱位置……」"
-        },
-        optA: { EN: "Share 1 Ration (Reveal all Traps on floor)", ZH: "分給他 1 份乾糧（揭露本層所有陷阱座標）" },
-        optB: { EN: "Search his pack (+20 Gold, -15 Hunger)", ZH: "搜刮他的行囊（獲得 20 金幣，飽食度 -15）" }
-      },
-      {
-        title: { EN: "Abandoned Alchemical Brazier", ZH: "廢棄的煉金火盆" },
-        text: {
-          EN: "Blue flames flicker inside an ancient crucible. Inhaling the fumes sharpens your blade—or burns your lungs.",
-          ZH: "古老坩堝中跳動著幽藍火焰。吸入蒸氣能淬鍊你的武器，但也可能灼傷肺腑。"
-        },
-        optA: { EN: "Temper Weapon (+3 Permanent ATK, -18 HP)", ZH: "以藍火淬劍（永久 +3 攻擊力，損失 18 HP）" },
-        optB: { EN: "Extinguish & Salvage (+30 Gold)", ZH: "熄滅火盆並回收材料（獲得 30 金幣）" }
-      },
-      {
-        title: { EN: "Sealed Supply Cache", ZH: "封印的軍需補給箱" },
-        text: {
-          EN: "You discover a supply crate left by the vanguard regiment before the Rift collapsed.",
-          ZH: "你在裂隙崩塌前夕遺留的防線後方，發現一只刻有王室徽記的軍需箱。"
-        },
-        optA: { EN: "Take Emergency Rations (+40 Hunger & +15 HP)", ZH: "取用緊急口糧（回復 40 飽食度與 15 HP）" },
-        optB: { EN: "Extract War Ledger (+65 EXP)", ZH: "研讀作戰日誌（直接獲得 +65 EXP）" }
-      }
-    ];
-
     const CLASSES = {
       "1": {
         name: { EN: "Vanguard", ZH: "鐵衛騎士" },
         hp: 130, atk: 14, gold: 60, hunger: 100, vision: 2,
-        passive: { EN: "Iron Will: +10 HP after every battle win", ZH: "鋼鐵意志：每場戰鬥獲勝後回復 10 HP" },
+        passive: { EN: "Iron Will: Recover 10 HP after every victorious battle.", ZH: "鋼鐵意志：每場戰鬥獲勝後回復 10 點生命。" },
         items: ["Health Potion", "Health Potion", "Ration"]
       },
       "2": {
         name: { EN: "Ranger", ZH: "暗影遊俠" },
         hp: 95, atk: 20, gold: 60, hunger: 120, vision: 3,
-        passive: { EN: "Pathfinder: Half hunger drain & +1 Vision", ZH: "荒野求生：每步飽食度消耗減半，視野半徑 +1 格" },
+        passive: { EN: "Pathfinder: Half hunger drain per step and +1 Vision radius.", ZH: "荒野求生：每步飽食消耗減半，視野半徑 +1 格。" },
         items: ["Health Potion", "Ration", "Ration"]
       },
       "3": {
         name: { EN: "Alchemist", ZH: "煉金學者" },
         hp: 100, atk: 15, gold: 110, hunger: 100, vision: 2,
-        passive: { EN: "Equivalent Exchange: +50% Potion heal & 20% Shop discount", ZH: "等價交換：藥水補血 +50%，黑市與軍需商店 8 折" },
+        passive: { EN: "Equivalent Exchange: +50% Potion healing and 20% off all merchants.", ZH: "等價交換：藥水補血效果 +50%，黑市與軍需補給全面八折。" },
         items: ["Greater Potion", "Power Tonic", "Ration"]
       }
     };
@@ -645,133 +649,324 @@
     const TALENTS = {
       "1": {
         branch: { EN: "Brutality", ZH: "狂戰系" },
-        lv1: { EN: "Heavy Strike (+4 Base ATK)", ZH: "重擊訓練（基礎攻擊力 +4）" },
-        lv2: { EN: "Bloodthirst (+15 HP on kill)", ZH: "嗜血斬（擊殺魔物額外回血 +15）" }
+        lv1: { EN: "Heavy Strike (+4 Base ATK)", ZH: "重擊訓練（基礎攻擊 +4）" },
+        lv2: { EN: "Bloodthirst (+15 HP on every kill)", ZH: "嗜血斬（擊殺魔物額外回復 15 生命）" }
       },
       "2": {
         branch: { EN: "Survival", ZH: "生存系" },
-        lv1: { EN: "Iron Constitution (+25 Max HP)", ZH: "強健體魄（最大生命值 +25）" },
-        lv2: { EN: "Asceticism (Starvation dmg halved)", ZH: "苦行者（飢餓扣血傷害減半）" }
+        lv1: { EN: "Iron Constitution (+25 Max HP)", ZH: "強健體魄（最大生命 +25）" },
+        lv2: { EN: "Asceticism (Starvation damage halved)", ZH: "苦行者（飢餓扣血減半）" }
       },
       "3": {
         branch: { EN: "Greed", ZH: "財富系" },
-        lv1: { EN: "Scavenger (+12 bonus Gold/kill)", ZH: "戰利品搜刮（擊殺魔物額外 +12 金幣）" },
-        lv2: { EN: "Tax Collector (2x Stronghold tax)", ZH: "堡壘稅務官（光復堡壘稅收翻倍）" }
+        lv1: { EN: "Scavenger (+12 bonus Gold per kill)", ZH: "戰利品搜刮（擊殺魔物額外 +12 金幣）" },
+        lv2: { EN: "Tax Collector (Double Stronghold tribute)", ZH: "堡壘稅務官（光復堡壘稅收翻倍）" }
       }
     };
+
+    const ACHIEVEMENTS = {
+      first_blood: { title: { EN: "First Blood", ZH: "初試鋒芒" }, desc: { EN: "Slay your first creature in the depths.", ZH: "擊敗第一隻潛伏於地牢的魔物。" } },
+      hunter_slayer: { title: { EN: "Hunter of Hunters", ZH: "反殺獵手" }, desc: { EN: "Defeat the Shadow Stalker in direct combat.", ZH: "正面擊倒窮追不捨的暗影獵手。" } },
+      fortress_taker: { title: { EN: "Banner Raised", ZH: "重燃狼煙" }, desc: { EN: "Reclaim your first fallen bastion.", ZH: "奪回第一座淪陷的地下堡壘。" } },
+      high_roller: { title: { EN: "Fortune's Favor", ZH: "深淵賭徒" }, desc: { EN: "Win 3 wagers at the Abyssal Dice table.", ZH: "在深淵骰子賭局累計贏得三次。" } },
+      frugal_hero: { title: { EN: "Iron Discipline", ZH: "滴水不漏" }, desc: { EN: "Capture Floor 1 without spending a single coin.", ZH: "不花費任何金幣便光復第 1 層堡壘。" } },
+      close_call: { title: { EN: "Edge of the Abyss", ZH: "死裡逃生" }, desc: { EN: "Win a battle with 10 HP or less remaining.", ZH: "在生命低於 10 點時反殺強敵。" } },
+      scholar: { title: { EN: "Seasoned Commander", ZH: "百戰指揮官" }, desc: { EN: "Reach Commander Level 3.", ZH: "遠征軍指揮官等級晉升至 Lv.3。" } },
+      aurelia_savior: { title: { EN: "Savior of Aurelia", ZH: "奧瑞利亞解放者" }, desc: { EN: "Reclaim all 10 Strongholds and the Throne.", ZH: "攻克全部十座堡壘，重奪王座。" } }
+    };
+
+    const VIGNETTES = [
+      {
+        title: { EN: "Wounded Royal Scout", ZH: "重傷的王國斥候" },
+        text: {
+          EN: "A dying scout leans against the damp masonry, clutching a bloodstained parchment. 'Spare a ration... and I'll mark every trap waiting down here...'",
+          ZH: "一名重傷的王國斥候倚靠在潮濕石壁旁，手裡死死攥著半張羊皮紙：「分我一口乾糧……我幫你把這層暗箭的位置全標出來……」"
+        },
+        optA: { EN: "Share 1 Ration (Reveal all traps on this floor)", ZH: "分給他 1 份旅行乾糧（標記本層所有毒箭陷阱）" },
+        optB: { EN: "Search his satchel (+20 Gold, -15 Hunger)", ZH: "翻找他的行囊（獲得 20 金幣，飽食 -15）" }
+      },
+      {
+        title: { EN: "Forgotten Alchemical Brazier", ZH: "殘存的煉金火盆" },
+        text: {
+          EN: "Cold blue fire still smolders inside an ancient crucible. Bathing your blade in its heat will temper the edge—at a cost to your own flesh.",
+          ZH: "古老坩堝內仍燃著幽藍冷火。將兵刃探入其中能重新淬鋒，卻也會灼傷持刃者的肺腑。"
+        },
+        optA: { EN: "Temper Blade (+3 Permanent ATK, -18 HP)", ZH: "以藍火淬刃（永久 +3 攻擊，損失 18 生命）" },
+        optB: { EN: "Douse Flame & Salvage Ash (+30 Gold)", ZH: "熄滅火盆並收集煉金灰燼（獲得 30 金幣）" }
+      },
+      {
+        title: { EN: "Vanguard Supply Crate", ZH: "舊軍團封印軍需箱" },
+        text: {
+          EN: "Behind a collapsed barricade lies a sealed crate bearing the golden crest of Aurelia's First Legion.",
+          ZH: "倒塌的防線後方靜靜躺著一只漆有王室金徽的密封木箱，裡頭留有當年先鋒軍撤退時遺落的物資。"
+        },
+        optA: { EN: "Claim Emergency Rations (+40 Hunger & +15 HP)", ZH: "取用緊急乾糧與傷藥（飽食 +40、生命 +15）" },
+        optB: { EN: "Study Tactical Ledger (+65 EXP)", ZH: "研讀前人留下的作戰手札（獲得 65 經驗）" }
+      }
+    ];
+
+    const LEGEND_ITEMS = [
+      { code: "P", icon: "🛡️", bg: "rgba(57,197,207,0.22)", fg: "#39c5cf", label: { EN: "Commander", ZH: "指揮官" } },
+      { code: "H", icon: "🐺", bg: "rgba(248,81,73,0.22)", fg: "#f85149", label: { EN: "Stalker", ZH: "暗影獵手" } },
+      { code: "E", icon: "👺", bg: "rgba(210,153,34,0.2)", fg: "#f2cc60", label: { EN: "Goblin", ZH: "哥布林" } },
+      { code: "B", icon: "👑", bg: "rgba(188,140,255,0.22)", fg: "#bc8cff", label: { EN: "Warden", ZH: "守關領主" } },
+      { code: "C", icon: "🎁", bg: "rgba(210,153,34,0.24)", fg: "#f2cc60", label: { EN: "Chest", ZH: "古老寶箱" } },
+      { code: "^", icon: "⚠️", bg: "rgba(248,81,73,0.16)", fg: "#ff7b72", label: { EN: "Trap", ZH: "毒箭陷阱" } },
+      { code: "$", icon: "⚖️", bg: "rgba(63,185,80,0.22)", fg: "#3fb950", label: { EN: "Smuggler", ZH: "黑市商販" } },
+      { code: "D", icon: "🚪", bg: "rgba(63,185,80,0.28)", fg: "#7ee787", label: { EN: "Gate", ZH: "堡壘大門" } },
+      { code: "??", icon: "🌫️", bg: "#10141a", fg: "#6e7681", label: { EN: "Fog", ZH: "未知迷霧" } }
+    ];
 
     const I18N = {
       EN: {
-        title: "ASHES OF AURELIA: 10-STRONGHOLD RPG",
-        subtitle: "8-Bit Audio • Story Vignettes • Achievements • Fog of War & BFS Hunter",
-        ach: "Achievements", save: "Save", menu: "Menu", resume: "Resume Saved Run",
-        menuHeading: "Start New Permadeath Expedition",
-        menuDesc: "Conquer all 10 underground strongholds. Death purges your save file permanently.",
-        deploy: "Deploy Commander",
-        captured: "CAPTURED", contested: "CONTESTED",
-        hunger: "Hunger", stats: "Combat & Economy",
-        ctrlHint: "Keyboard [W/A/S/D] or Tap Controls",
-        heal: "Heal [H]", ration: "Ration [R]", tonic: "Tonic [T]", skills: "Talents",
-        bag: "Inventory", log: "Expedition Log",
-        blocked: "Blocked by a fortress wall!",
-        starveWarn: "WARNING: Starving! Eat a Ration [R] before HP drains!",
-        starveDmg: "STARVATION: Lost {dmg} HP from hunger!",
-        chestGold: "CHEST: Found an ancient coffer with {gold} Gold!",
-        chestItem: "CHEST: Obtained [{item}]!",
-        chestFull: "CHEST: Bag full! Converted loot into 20 Gold.",
-        chestTome: "CHEST: Discovered a Tome of War! (+1 Talent Point)",
-        trapHit: "TRAP: Triggered a concealed dart trap! Took {dmg} damage!",
-        hunterNear: "ALERT: Footsteps echo nearby... The BFS Elite Hunter is tracking you!",
-        bossWin: "{boss} defeated! Reach the Exit (D) to capture the Stronghold!",
-        exitLocked: "Stronghold Gate (D) is sealed! Defeat the Floor Boss (B) first!",
-        savedMsg: "Expedition saved to browser storage!",
-        healedMsg: "Used Potion! HP: {hp}/{maxHp}",
-        noHeal: "No Potion available or HP already full.",
-        ateMsg: "Ate Ration! Hunger: {hg}/{maxHg}",
-        noRation: "No Ration available or Hunger already full.",
-        tonicMsg: "Drank Power Tonic! Permanent ATK +5!",
-        noTonic: "No Power Tonic in bag.",
-        lvlUp: "LEVEL UP! Reached Lv.{lv}! (+10 Max HP, +2 ATK, +1 Talent Point)",
-        battleTitle: "TURN-BASED COMBAT: {enemy}",
-        attackBtn: "⚔️ Attack", runBtn: "🏃 Escape",
-        marketTitle: "BLACK MARKET (Inflation {inf}x)",
-        gambleBtn: "🎲 Abyssal Dice (Bet 25G: 50% win 55G)",
-        closeBtn: "Close",
-        campTitle: "STRONGHOLD CAPTURED: {name}",
-        marchBtn: "March to Next Stronghold ->",
-        permadeath: "PERMADEATH — EXPEDITION WIPED",
-        victory: "GRAND VICTORY: AURELIA LIBERATED!"
+        title: "ASHES OF AURELIA",
+        subtitle: "A century after the Rift devoured the realm, ten subterranean bastions stand in ruin. Lead the last expedition to reclaim Aurelia's throne.",
+        sfxOn: "🔊 Sound: ON", sfxOff: "🔇 Sound: OFF",
+        ach: "Chronicle", save: "Save", menu: "Title", resume: "Resume Expedition",
+        langBtn: "🌐 中文 / EN",
+        menuHeading: "Begin the Expedition",
+        menuDesc: "Reclaim all ten fallen bastions beneath Aurelia. Should you fall, your chronicle turns to ash.",
+        pickDiff: "Step 1 — Choose Difficulty",
+        pickClass: "Step 2 — Appoint Your Commander",
+        deploy: "March to the Rift",
+        captured: "RECLAIMED", contested: "CONTESTED",
+        hp: "HP", hunger: "Hunger", exp: "EXP", atk: "ATK", gold: "GOLD", tp: "TP",
+        turn: "Turn {n}", vision: "Vision: {v}", floorBanner: "FLOOR {f}/10 — {name}",
+        miasmaTag: "☠️ Cursed Miasma (-1 Vision)",
+        bloodlustTag: "🩸 Stalker Bloodlust (Moves Every Turn)",
+        ctrlHint: "Move with [W/A/S/D] or Tap Below",
+        heal: "Potion [H]", ration: "Ration [R]", tonic: "Tonic [T]", skills: "Talents",
+        bag: "Satchel", bagEmpty: "Empty", log: "Expedition Log", logReady: "The torch flickers. Your watch begins...",
+        blocked: "Solid fortress stone blocks your way.",
+        starveWarn: "Your rations are spent! Eat soon or starvation will claim your strength.",
+        starveDmg: "Gnawing hunger drains {dmg} HP!",
+        chestGold: "You pry open an iron coffer and recover {gold} Gold.",
+        chestItem: "Inside the chest lies [{item}].",
+        chestFull: "Your satchel is full—you trade the find for 20 Gold worth of coin.",
+        chestTome: "You uncover a weathered Tome of War! (+1 Talent Point)",
+        trapHit: "Poison darts snap from the wall! Lost {dmg} HP and dropped supplies (-{hLoss} Hunger).",
+        hunterNear: "Heavy footsteps echo just beyond the torchlight... the Shadow Stalker draws near!",
+        bossWin: "{boss} has fallen! Reach the Gate (D) to raise Aurelia's banner.",
+        exitLocked: "The bastion gate is sealed by dark iron. Slay the Floor Warden (B) first!",
+        miasmaEnter: "Abyssal miasma hangs thick across these halls—your sight shrinks by 1.",
+        descended: "You descend into Floor {f}: {name}.",
+        savedMsg: "Your progress has been recorded.",
+        healedMsg: "Drank a potion. HP restored to {hp}/{maxHp}.",
+        noHeal: "No potion left, or your wounds are already mended.",
+        ateMsg: "Ate a travel ration. Hunger restored to {hg}/{maxHg}.",
+        noRation: "No rations left, or you are already full.",
+        tonicMsg: "Drank a Power Tonic—your strikes grow permanently stronger (+5 ATK)!",
+        noTonic: "No Power Tonic in your satchel.",
+        lvlUp: "Rank Promoted! Reached Lv.{lv} (+10 Max HP, +2 ATK, +1 Talent Point).",
+        passiveVanguard: "Iron Will mends 10 HP after battle.",
+        talentBlood: "Bloodthirst restores 15 HP.",
+        talentScav: "Scavenger claims +12 extra Gold.",
+        battleTitle: "COMBAT — {enemy}",
+        heroStat: "Commander HP", enemyStat: "Foe HP",
+        attackBtn: "⚔️ Strike", combatHealBtn: "🧪 Drink Potion", runBtn: "🏃 Attempt Retreat ({rate}%)",
+        hitMsg: "You strike {enemy} for {dmg} damage.",
+        critMsg: "CRITICAL! You cleave {enemy} for {dmg} damage!",
+        enemyHitMsg: "{enemy} retaliates for {dmg} damage!",
+        frenzyHitMsg: "FRENZY BLOW! {enemy} slams you for {dmg} damage!",
+        escapeFailMsg: "Retreat blocked! {enemy} cuts off your path and strikes!",
+        escapeHunterMsg: "You break free from the Shadow Stalker, suffering {dmg} backstab damage!",
+        escapeNormalMsg: "You slip back into the shadows, escaping {enemy}.",
+        defeatEnemyMsg: "Vanquished {enemy} (+{gold} Gold).",
+        defeatHunterMsg: "Slew the Shadow Stalker! (+{gold} Gold bounty).",
+        marketTitle: "{loc} (Prices {inf}×)",
+        marketLocFloor: "Wandering Smuggler",
+        marketLocCamp: "Garrison Quartermaster",
+        marketQuota: "Supply Rationing: {left}/{max} purchases remaining on this floor",
+        quotaExhausted: "This bastion's supply quota is spent. Only the dice table remains open.",
+        buyRation: "🍖 Travel Ration (+45 Hunger) — {p} Gold",
+        buyPotion: "🧪 Health Potion (+30 HP) — {p} Gold",
+        buyTonic: "⚡ Power Tonic (+5 Permanent ATK) — {p} Gold",
+        gambleBtn: "🎲 Abyssal Dice (Wager 25 Gold: 50% to win 55 Gold)",
+        boughtMsg: "Acquired {item}.",
+        noGoldBag: "Not enough Gold, or your satchel is full.",
+        need25g: "You need at least 25 Gold to place a wager.",
+        gambleWin: "Fortune smiles! You pocket 55 Gold (+30 net gain).",
+        gambleLose: "The bones betray you—25 Gold vanishes into the dark.",
+        closeBtn: "Leave",
+        campTitle: "BASTION RECLAIMED — {name}",
+        campTax: "Garrison tribute secured: +{gold} Gold",
+        campTp: "Unspent Talent Points: {tp}",
+        campMarketBtn: "🏪 Visit Garrison Quartermaster",
+        campRestBtn: "🔥 Campfire Rest (Use Supplies)",
+        marchBtn: "Descend to the Next Bastion →",
+        upgradeBtn: "+1 Upgrade", maxBtn: "MAX",
+        noRationTag: " (No Ration)",
+        vigTrapMsg: "The scout marks every trap across the floor with trembling hands.",
+        vigPackMsg: "You salvage 20 Gold from the scout's pack, though guilt weighs on your steps.",
+        vigBladeMsg: "Blue fire tempers your weapon (+3 ATK), searing your lungs (-18 HP).",
+        vigAshMsg: "You quench the brazier and gather 30 Gold worth of alchemical ash.",
+        vigFoodMsg: "You recover untouched vanguard rations (+40 Hunger, +15 HP).",
+        vigExpMsg: "You study the fallen captain's tactical notes (+65 EXP).",
+        achTitle: "Expedition Chronicle",
+        achToast: "Chronicle Unlocked: {name}!",
+        permadeath: "EXPEDITION FALLEN",
+        victory: "AURELIA LIBERATED",
+        titleLabel: "Epithet",
+        pdLine: "{name} fell on Floor {floor}: {cause}",
+        pdStats: "Difficulty: {diff} • Bastions: {cap}/10 • Slain: {kills} • Crits: {crits} • Turns: {turns}",
+        pdPurge: "Your save record has turned to ash. A new commander must take up the banner.",
+        vicLine: "{name} reclaimed all ten bastions ({diff}) in {turns} turns!",
+        vicStats: "Final Rank: Lv.{lv} • Foes Slain: {kills} • Gold Remaining: {gold}",
+        returnTitleBtn: "Return to Title",
+        causeStarve: "Succumbed to starvation in the dark.",
+        causeTrap: "Felled by a poisoned dart trap.",
+        causeEnemy: "Slain in combat by {enemy}.",
+        causeBackstab: "Bled out from the Shadow Stalker's parting blow.",
+        goblinName: "Floor {f} Goblin",
+        bossName: "Floor {f} Warden",
+        hunterName: "Shadow Stalker"
       },
       ZH: {
-        title: "灰燼邊境：十重堡壘奪還戰 (WEB RPG)",
-        subtitle: "8-Bit 音效 • 劇情事件卡 • 成就圖鑑 • 戰爭迷霧與 BFS 獵殺者",
-        ach: "成就圖鑑", save: "存檔", menu: "主選單", resume: "讀取遠征存檔",
-        menuHeading: "開啟新遠征（永久死亡硬核模式）",
-        menuDesc: "逐層攻克十座淪陷堡壘；一旦陣亡，存檔將自動銷毀並必須從頭開始。",
-        deploy: "選擇此職業出征",
+        title: "灰燼邊境：十重堡壘",
+        subtitle: "裂隙吞噬王國百年，十座地下要塞淪為死域；你將率領最後的遠征軍，步步奪回奧瑞利亞王座。",
+        sfxOn: "🔊 音效：開", sfxOff: "🔇 音效：關",
+        ach: "戰績圖鑑", save: "存檔", menu: "返回標題", resume: "繼續上次遠征",
+        langBtn: "🌐 English / 中文",
+        menuHeading: "展開遠征",
+        menuDesc: "逐層收復十座淪陷的地下要塞。遠征途中一旦陣亡，紀錄將隨灰燼消散。",
+        pickDiff: "第一步：選擇遠征難度",
+        pickClass: "第二步：任命指揮官職業",
+        deploy: "率軍出征",
         captured: "已光復", contested: "交戰中",
-        hunger: "飽食度", stats: "戰鬥與經濟",
-        ctrlHint: "支援鍵盤 [W/A/S/D] 或點擊下方按鈕",
+        hp: "生命", hunger: "飽食", exp: "經驗", atk: "攻擊", gold: "金幣", tp: "天賦",
+        turn: "第 {n} 回合", vision: "視野：{v} 格", floorBanner: "第 {f}/10 層 — {name}",
+        miasmaTag: "☠️ 深淵瘴氣（視野 -1）",
+        bloodlustTag: "🩸 獵手狂熱（每步緊逼）",
+        ctrlHint: "使用鍵盤 [W/A/S/D] 或點擊下方方向鍵",
         heal: "喝藥水 [H]", ration: "吃乾糧 [R]", tonic: "力量藥劑 [T]", skills: "技能樹",
-        bag: "遠征背包", log: "遠征日誌",
-        blocked: "前方是堅固的堡壘牆壁，無法通行！",
-        starveWarn: "警告：飽食度已歸零！請立即食用乾糧 [R]，否則將開始扣血！",
-        starveDmg: "飢餓折磨：因缺乏糧食損失了 {dmg} 點生命值！",
-        chestGold: "發現寶箱：開啟古老鐵箱，獲得 {gold} 枚金幣！",
-        chestItem: "發現寶箱：獲得補給品 [{item}]！",
-        chestFull: "發現寶箱：背包已滿，戰利品自動折現為 20 金幣！",
-        chestTome: "發現寶箱：研讀《戰爭秘典》，獲得 +1 天賦點！",
-        trapHit: "觸發陷阱：踩中暗箭機關，受到 {dmg} 點傷害！",
-        hunterNear: "危險逼近：黑暗中傳來腳步聲……BFS 菁英獵殺者正在鎖定你！",
-        bossWin: "已擊敗 {boss}！前往出口 (D) 即可正式光復本座堡壘！",
-        exitLocked: "堡壘大門 (D) 仍被封印！必須先擊敗本層守關魔王 (B)！",
-        savedMsg: "遠征進度已成功保存至瀏覽器存檔！",
-        healedMsg: "飲用治療藥水！目前生命值：{hp}/{maxHp}",
-        noHeal: "沒有可用的治療藥水，或生命值已滿。",
-        ateMsg: "食用旅行乾糧！目前飽食度：{hg}/{maxHg}",
-        noRation: "沒有旅行乾糧，或飽食度已滿。",
-        tonicMsg: "飲用力量藥劑！基礎攻擊力永久 +5！",
-        noTonic: "背包裡沒有力量藥劑。",
-        lvlUp: "等級提升！晉升至 Lv.{lv}！（最大生命 +10、攻擊 +2、天賦點 +1）",
-        battleTitle: "回合制戰鬥：{enemy}",
-        attackBtn: "⚔️ 發動攻擊", runBtn: "🏃 嘗試撤退",
-        marketTitle: "深淵黑市商城（通膨倍率 {inf}x）",
-        gambleBtn: "🎲 深淵骰子博弈（押 25 金幣：50% 贏得 55 金幣）",
-        closeBtn: "關閉視窗",
-        campTitle: "堡壘光復成功：{name}",
-        marchBtn: "進軍下一座淪陷堡壘 ->",
-        permadeath: "永久死亡 — 遠征軍全軍覆沒",
-        victory: "史詩勝利：奧瑞利亞王國全境光復！"
+        bag: "行囊", bagEmpty: "空空如也", log: "遠征紀事", logReady: "火把微明，你踏入了沉寂的要塞走廊……",
+        blocked: "厚重的堡壘石牆擋住了去路。",
+        starveWarn: "口糧已見底！請儘快進食，否則飢餓將吞噬你的生命。",
+        starveDmg: "飢腸轆轆折磨著身體，損失 {dmg} 點生命！",
+        chestGold: "撬開塵封的古老鐵箱，尋獲 {gold} 枚金幣。",
+        chestItem: "在寶箱深處取得了【{item}】。",
+        chestFull: "行囊已滿，你將多餘戰利品折換為 20 枚金幣。",
+        chestTome: "從寶箱裡翻出殘缺的《戰爭秘典》！（天賦點 +1）",
+        trapHit: "石壁彈出毒箭機關！損失 {dmg} 點生命，並震落隨身糧食（飽食 -{hLoss}）。",
+        hunterNear: "火光之外傳來沉重腳步聲……暗影獵手正一步步逼近！",
+        bossWin: "已擊潰 {boss}！前往堡壘大門 (D) 即可重豎王國戰旗。",
+        exitLocked: "堡壘大門仍被黑鐵封印，必須先擊倒本層守關領主 (B)！",
+        miasmaEnter: "濃重瘴氣自深淵湧出，你的火把照耀範圍縮減了一格。",
+        descended: "遠征軍踏入第 {f} 層：{name}。",
+        savedMsg: "遠征進度已妥善寫入紀錄。",
+        healedMsg: "飲下治療藥水，生命回復至 {hp}/{maxHp}。",
+        noHeal: "行囊裡沒有藥水，或你的傷勢早已痊癒。",
+        ateMsg: "吃下旅行乾糧，飽食度回復至 {hg}/{maxHg}。",
+        noRation: "沒有剩餘的乾糧，或目前並不飢餓。",
+        tonicMsg: "飲下力量藥劑，體內湧現戰意（攻擊力永久 +5）！",
+        noTonic: "行囊裡沒有力量藥劑。",
+        lvlUp: "戰功晉升！達到 Lv.{lv}（最大生命 +10、攻擊 +2、天賦點 +1）。",
+        passiveVanguard: "鋼鐵意志發動，戰後回復 10 點生命。",
+        talentBlood: "嗜血斬汲取了 15 點生命。",
+        talentScav: "戰利品搜刮額外收穫 12 枚金幣。",
+        battleTitle: "狹路相逢 — {enemy}",
+        heroStat: "指揮官生命", enemyStat: "敵方生命",
+        attackBtn: "⚔️ 揮刃攻擊", combatHealBtn: "🧪 戰鬥喝藥水", runBtn: "🏃 嘗試撤退（{rate}%）",
+        hitMsg: "你揮刃擊中 {enemy}，造成 {dmg} 點傷害。",
+        critMsg: "致命暴擊！你重創 {enemy}，造成 {dmg} 點傷害！",
+        enemyHitMsg: "{enemy} 猛烈反擊，造成 {dmg} 點傷害！",
+        frenzyHitMsg: "狂暴重擊！{enemy} 爆發出沉重一擊，造成 {dmg} 點傷害！",
+        escapeFailMsg: "退路遭到封鎖！{enemy} 攔住去路並趁隙反擊！",
+        escapeHunterMsg: "你驚險甩開暗影獵手，但背部挨了一記背刺（損失 {dmg} 生命）！",
+        escapeNormalMsg: "你藉著陰影掩護，成功脫離與 {enemy} 的交戰。",
+        defeatEnemyMsg: "擊倒了 {enemy}（獲得 {gold} 金幣）。",
+        defeatHunterMsg: "成功反殺暗影獵手！（獲得 {gold} 金幣賞金）。",
+        marketTitle: "{loc}（物價倍率 {inf}×）",
+        marketLocFloor: "深淵黑市商販",
+        marketLocCamp: "駐軍軍需官",
+        marketQuota: "本座堡壘補給配給：剩餘可購買 {left}/{max} 件",
+        quotaExhausted: "本層補給配額已發放完畢，僅保留骰子賭桌。",
+        buyRation: "🍖 旅行乾糧（飽食 +45）— {p} 金幣",
+        buyPotion: "🧪 治療藥水（生命 +30）— {p} 金幣",
+        buyTonic: "⚡ 力量藥劑（攻擊永久 +5）— {p} 金幣",
+        gambleBtn: "🎲 深淵骰子賭局（押注 25 金幣：50% 贏得 55 金幣）",
+        boughtMsg: "已購入【{item}】。",
+        noGoldBag: "金幣不足，或行囊已達十格上限。",
+        need25g: "至少需要 25 枚金幣才能上桌下注。",
+        gambleWin: "骰運降臨！你收走 55 枚金幣（淨賺 30 金幣）。",
+        gambleLose: "點數背叛了你……25 枚金幣沉入深淵。",
+        closeBtn: "離開",
+        campTitle: "堡壘光復 — {name}",
+        campTax: "徵收要塞駐軍稅收：+{gold} 金幣",
+        campTp: "尚未分配的天賦點：{tp}",
+        campMarketBtn: "🏪 造訪駐軍軍需官",
+        campRestBtn: "🔥 營火休整（使用補給品）",
+        marchBtn: "進軍下一座淪陷堡壘 →",
+        upgradeBtn: "+1 強化", maxBtn: "已滿級",
+        noRationTag: "（行囊無乾糧）",
+        vigTrapMsg: "斥候顫抖著在羊皮紙上標出了本層所有毒箭位置。",
+        vigPackMsg: "你從行囊中翻出 20 枚金幣，沉默地收進腰包。",
+        vigBladeMsg: "幽藍火焰淬鍊了兵刃（攻擊 +3），但也灼傷了你的肺腑（生命 -18）。",
+        vigAshMsg: "你熄滅火盆，收集到價值 30 金幣的煉金灰燼。",
+        vigFoodMsg: "你分食了完好的軍團口糧與傷藥（飽食 +40、生命 +15）。",
+        vigExpMsg: "細讀前任指揮官留下的戰術手札，獲益良多（經驗 +65）。",
+        achTitle: "遠征戰績圖鑑",
+        achToast: "解鎖戰績：{name}！",
+        permadeath: "遠征覆滅",
+        victory: "奧瑞利亞光復",
+        titleLabel: "戰役稱號",
+        pdLine: "{name} 殞落於第 {floor} 層：{cause}",
+        pdStats: "難度：{diff} • 光復堡壘：{cap}/10 • 擊殺魔物：{kills} • 暴擊：{crits} • 回合：{turns}",
+        pdPurge: "遠征紀錄已隨灰燼消散，唯有後來者能再度舉起王國戰旗。",
+        vicLine: "{name} 在【{diff}】歷經 {turns} 回合，奪回了全部十座地下堡壘！",
+        vicStats: "最終階級：Lv.{lv} • 擊殺魔物：{kills} • 剩餘金幣：{gold}",
+        returnTitleBtn: "返回標題畫面",
+        causeStarve: "在黑暗走廊中耗盡體力餓死。",
+        causeTrap: "誤觸毒箭機關重傷身亡。",
+        causeEnemy: "力竭倒在 {enemy} 的兵刃之下。",
+        causeBackstab: "撤退時遭暗影獵手背刺，失血過多而亡。",
+        goblinName: "第 {f} 層哥布林",
+        bossName: "第 {f} 層守關領主",
+        hunterName: "暗影獵手"
       }
     };
 
-    /* Visual Color-Coded Legend Items */
-    const LEGEND_ITEMS = [
-      { code: "P", icon: "🛡️", bg: "rgba(57,197,207,0.22)", fg: "#39c5cf", label: { EN: "You", ZH: "玩家" } },
-      { code: "H", icon: "🐺", bg: "rgba(248,81,73,0.22)", fg: "#f85149", label: { EN: "Hunter", ZH: "追擊獵手" } },
-      { code: "E", icon: "👺", bg: "rgba(210,153,34,0.2)", fg: "#f2cc60", label: { EN: "Goblin", ZH: "哥布林" } },
-      { code: "B", icon: "👑", bg: "rgba(188,140,255,0.22)", fg: "#bc8cff", label: { EN: "Boss", ZH: "守關魔王" } },
-      { code: "C", icon: "🎁", bg: "rgba(210,153,34,0.24)", fg: "#f2cc60", label: { EN: "Chest", ZH: "古代寶箱" } },
-      { code: "^", icon: "⚠️", bg: "rgba(248,81,73,0.16)", fg: "#ff7b72", label: { EN: "Trap", ZH: "暗箭陷阱" } },
-      { code: "$", icon: "⚖️", bg: "rgba(63,185,80,0.22)", fg: "#3fb950", label: { EN: "Market", ZH: "黑市商人" } },
-      { code: "D", icon: "🚪", bg: "rgba(63,185,80,0.28)", fg: "#7ee787", label: { EN: "Exit", ZH: "堡壘出口" } },
-      { code: "??", icon: "🌫️", bg: "#10141a", fg: "#6e7681", label: { EN: "Fog", ZH: "戰爭迷霧" } }
-    ];
-
     let lang = "ZH";
+    let selectedDiff = "1";
     let gameState = null;
     let activeCombat = null;
+    let activeModal = null; // { type: "combat"|"market"|"camp"|"rest"|"vignette"|"achievements"|"ending", data: {} }
 
     function tr(key, vars = {}) {
       let s = (I18N[lang] && I18N[lang][key]) || I18N.EN[key] || key;
-      for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+      for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, v);
       return s;
+    }
+
+    function getDiffCfg(campaign = null) {
+      const k = campaign ? (campaign.diff_key || "1") : selectedDiff;
+      return DIFFICULTIES[k] || DIFFICULTIES["1"];
+    }
+
+    function effectiveVision(campaign) {
+      const cfg = getDiffCfg(campaign);
+      return Math.max(1, campaign.vision - (campaign.floor >= cfg.miasma_floor ? 1 : 0));
+    }
+
+    function isBloodlust(campaign) {
+      return campaign.floor >= getDiffCfg(campaign).hunter_frenzy_floor;
+    }
+
+    function getCommanderDisplayName(campaign) {
+      const cls = CLASSES[campaign.class_id].name[lang];
+      return lang === "ZH" ? `指揮官（${cls}）` : `Commander (${cls})`;
+    }
+
+    function getEnemyDisplayName(type, floor) {
+      if (type === "hunter") return tr("hunterName");
+      if (type === "boss") return tr("bossName", { f: floor });
+      return tr("goblinName", { f: floor });
     }
 
     function addLog(text, color = "") {
       if (!gameState) return;
       gameState.logs.unshift({ text, color });
-      if (gameState.logs.length > 30) gameState.logs.pop();
+      if (gameState.logs.length > 35) gameState.logs.pop();
     }
 
     function gainExp(amount) {
@@ -794,11 +989,66 @@
       lang = lang === "EN" ? "ZH" : "EN";
       if (gameState) gameState.campaign.lang = lang;
       renderAll();
-      if (activeCombat) renderCombatModal();
+      rerenderActiveModal();
     }
 
-    /* Procedural Dungeon Generation */
-    function generateFloor(floor) {
+    function selectDifficulty(key) {
+      SFX.step();
+      selectedDiff = key;
+      renderAll();
+    }
+
+    /* ==============================
+       ACHIEVEMENTS
+       ============================== */
+    function getUnlockedAchievements() {
+      try { return JSON.parse(localStorage.getItem(ACH_KEY) || "[]"); }
+      catch (_) { return []; }
+    }
+
+    function unlockAchievement(id) {
+      const unlocked = getUnlockedAchievements();
+      if (unlocked.includes(id)) return;
+      unlocked.push(id);
+      localStorage.setItem(ACH_KEY, JSON.stringify(unlocked));
+      document.getElementById("ach-count").textContent = unlocked.length;
+      SFX.levelUp();
+      const toast = document.getElementById("toast-box");
+      toast.textContent = `🏆 ${tr("achToast", { name: ACHIEVEMENTS[id].title[lang] })}`;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3200);
+    }
+
+    function openAchievementsModal() {
+      activeModal = { type: "achievements", data: {} };
+      const unlocked = getUnlockedAchievements();
+      const m = document.getElementById("modal-content");
+      const listHtml = Object.entries(ACHIEVEMENTS).map(([id, info]) => {
+        const done = unlocked.includes(id);
+        return `
+          <div class="modal-section" style="margin:0.45rem 0; border-color:${done ? "var(--yellow)" : "var(--border)"}; opacity:${done ? 1 : 0.55};">
+            <div style="font-weight:700; color:${done ? "var(--yellow)" : "var(--muted)"};">
+              ${done ? "🏆" : "🔒"} ${info.title[lang]}
+            </div>
+            <div style="font-size:0.82rem; color:var(--muted);">${info.desc[lang]}</div>
+          </div>
+        `;
+      }).join("");
+
+      m.innerHTML = `
+        <h2 style="color:var(--yellow);">🏆 ${tr("achTitle")} (${unlocked.length}/8)</h2>
+        ${listHtml}
+        <div class="modal-actions">
+          <button class="primary" onclick="closeModal()">${tr("closeBtn")}</button>
+        </div>
+      `;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+    }
+
+    /* ==============================
+       DUNGEON GENERATION & PATHFINDING
+       ============================== */
+    function generateFloor(floor, diffCfg) {
       const grid = Array.from({ length: MAP_SIZE }, () => Array(MAP_SIZE).fill("#"));
       let cx = 1, cy = 1;
       grid[cy][cx] = ".";
@@ -855,19 +1105,24 @@
       const chests = [];
       for (let i = 0; i < Math.min(rem.length, 2); i++) chests.push(rem.pop());
       const traps = [];
-      for (let i = 0; i < Math.min(rem.length, 1 + Math.floor(floor / 3)); i++) traps.push(rem.pop());
+      for (let i = 0; i < Math.min(rem.length, 1 + Math.floor(floor / 2)); i++) traps.push(rem.pop());
 
       let hunter = null;
       if (rem.length) {
         rem.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
         const [hx, hy] = rem.pop();
-        hunter = { x: hx, y: hy, hp: 45 + floor * 8 };
+        hunter = {
+          x: hx,
+          y: hy,
+          hp: Math.round((50 + floor * 10) * diffCfg.stat_mult),
+          atk: Math.round((12 + floor * 2) * diffCfg.stat_mult)
+        };
       }
 
       return { grid, entities: { merchant, chests, traps, hunter } };
     }
 
-    function bfsNextStep(grid, start, goal) {
+    function nextPursuitStep(grid, start, goal) {
       if (start[0] === goal[0] && start[1] === goal[1]) return start;
       const queue = [[start, []]];
       const visited = new Set([`${start[0]},${start[1]}`]);
@@ -888,14 +1143,16 @@
       return start;
     }
 
-    /* Start / Save / Load */
+    /* ==============================
+       START / SAVE / LOAD
+       ============================== */
     function startExpedition(classId) {
       SFX.chest();
       const cfg = CLASSES[classId];
-      const { grid, entities } = generateFloor(1);
+      const diffCfg = DIFFICULTIES[selectedDiff];
+      const { grid, entities } = generateFloor(1, diffCfg);
       gameState = {
         player: {
-          name: `Commander (${cfg.name.EN})`,
           hp: cfg.hp,
           max_hp: cfg.hp,
           atk: cfg.atk,
@@ -906,6 +1163,7 @@
         },
         campaign: {
           lang,
+          diff_key: selectedDiff,
           class_id: classId,
           class_name: cfg.name.EN,
           floor: 1,
@@ -923,6 +1181,7 @@
           crits: 0,
           gamble_wins: 0,
           gold_spent: 0,
+          shop_buys_left: diffCfg.shop_quota,
           explored: ["1,1"],
           ...entities
         },
@@ -947,6 +1206,7 @@
       SFX.chest();
       gameState = JSON.parse(raw);
       lang = gameState.campaign.lang || lang;
+      selectedDiff = gameState.campaign.diff_key || "1";
       renderAll();
     }
 
@@ -959,10 +1219,11 @@
 
     function updateExplored() {
       const { player, campaign } = gameState;
+      const vis = effectiveVision(campaign);
       const set = new Set(campaign.explored);
       for (let y = 0; y < MAP_SIZE; y++) {
         for (let x = 0; x < MAP_SIZE; x++) {
-          if (Math.abs(x - player.x) + Math.abs(y - player.y) <= campaign.vision) {
+          if (Math.abs(x - player.x) + Math.abs(y - player.y) <= vis) {
             set.add(`${x},${y}`);
           }
         }
@@ -970,10 +1231,13 @@
       campaign.explored = Array.from(set);
     }
 
-    /* Movement & Turn Progression */
+    /* ==============================
+       MOVEMENT & TURN LOOP
+       ============================== */
     function handleMove(dx, dy) {
-      if (!gameState || activeCombat || !document.getElementById("modal-backdrop").classList.contains("hidden")) return;
+      if (!gameState || activeCombat || activeModal) return;
       const { player, campaign, dungeon } = gameState;
+      const diffCfg = getDiffCfg(campaign);
       const nx = player.x + dx;
       const ny = player.y + dy;
 
@@ -999,7 +1263,7 @@
         player.hp -= dmg;
         SFX.hurt();
         addLog(tr("starveDmg", { dmg }), "log-red");
-        if (player.hp <= 0) return triggerPermadeath("Starved in the dark.");
+        if (player.hp <= 0) return triggerPermadeath("causeStarve");
       }
 
       // Overlay entities
@@ -1017,7 +1281,7 @@
           const item = items[Math.floor(Math.random() * items.length)];
           if (player.inventory.length < 10) {
             player.inventory.push(item);
-            addLog(tr("chestItem", { item }), "log-yellow");
+            addLog(tr("chestItem", { item: itemName(item) }), "log-yellow");
           } else {
             player.gold += 20;
             addLog(tr("chestFull"), "log-yellow");
@@ -1032,10 +1296,12 @@
       if (trapIdx !== -1) {
         SFX.hurt();
         campaign.traps.splice(trapIdx, 1);
-        const dmg = 8 + campaign.floor * 2;
+        const dmg = diffCfg.trap_base + campaign.floor * diffCfg.trap_scale;
+        const hLoss = diffCfg.trap_hunger;
         player.hp -= dmg;
-        addLog(tr("trapHit", { dmg }), "log-red");
-        if (player.hp <= 0) return triggerPermadeath("Killed by a dart trap.");
+        campaign.hunger = Math.max(0, campaign.hunger - hLoss);
+        addLog(tr("trapHit", { dmg, hLoss }), "log-red");
+        if (player.hp <= 0) return triggerPermadeath("causeTrap");
       }
 
       if (campaign.merchant && campaign.merchant[0] === nx && campaign.merchant[1] === ny) {
@@ -1045,8 +1311,17 @@
       }
 
       const tile = dungeon[ny][nx];
-      if (tile === "E") return startCombatModal("Goblin", 30, 8, false, false);
-      if (tile === "B") return startCombatModal(`Floor ${campaign.floor} Warden`, 100, 20, true, false);
+      const fl = campaign.floor;
+      if (tile === "E") {
+        const gHp = Math.round((28 + fl * 7) * diffCfg.stat_mult);
+        const gAtk = Math.round((7 + fl * 2) * diffCfg.stat_mult);
+        return startCombatModal("goblin", gHp, gAtk);
+      }
+      if (tile === "B") {
+        const bHp = Math.round((95 + fl * 18) * diffCfg.stat_mult);
+        const bAtk = Math.round((16 + fl * 3) * diffCfg.stat_mult);
+        return startCombatModal("boss", bHp, bAtk);
+      }
       if (tile === "D") {
         if (!campaign.boss_defeated) {
           SFX.wall();
@@ -1069,48 +1344,53 @@
       const h = campaign.hunter;
       if (!h) return;
 
-      if ((h.x !== player.x || h.y !== player.y) && campaign.turns % 2 === 0) {
-        const [nx, ny] = bfsNextStep(dungeon, [h.x, h.y], [player.x, player.y]);
+      const shouldMove = isBloodlust(campaign) || (campaign.turns % 2 === 0);
+      if ((h.x !== player.x || h.y !== player.y) && shouldMove) {
+        const [nx, ny] = nextPursuitStep(dungeon, [h.x, h.y], [player.x, player.y]);
         h.x = nx;
         h.y = ny;
-        if (Math.abs(nx - player.x) + Math.abs(ny - player.y) <= campaign.vision + 1) {
+        if (Math.abs(nx - player.x) + Math.abs(ny - player.y) <= effectiveVision(campaign) + 1) {
           addLog(tr("hunterNear"), "log-red");
         }
       }
 
       if (h.x === player.x && h.y === player.y) {
-        startCombatModal("BFS Elite Hunter", h.hp, 14 + campaign.floor, false, true);
+        startCombatModal("hunter", h.hp, h.atk);
       }
     }
 
-    /* Quick Item Actions */
-    function useHealAction() {
-      if (!gameState) return;
+    /* ==============================
+       QUICK SUPPLY ACTIONS
+       ============================== */
+    function drinkPotionInternal() {
       const { player, campaign } = gameState;
-      if (player.hp >= player.max_hp) {
-        addLog(tr("noHeal"), "log-yellow");
-        return renderAll();
-      }
+      if (player.hp >= player.max_hp) return false;
       let idx = player.inventory.indexOf("Health Potion");
       let heal = 30;
       if (idx === -1) {
         idx = player.inventory.indexOf("Greater Potion");
         heal = 60;
       }
-      if (idx === -1) {
-        addLog(tr("noHeal"), "log-yellow");
-        return renderAll();
-      }
+      if (idx === -1) return false;
       SFX.heal();
       player.inventory.splice(idx, 1);
       if (campaign.class_name === "Alchemist") heal = Math.floor(heal * 1.5);
       player.hp = Math.min(player.max_hp, player.hp + heal);
-      addLog(tr("healedMsg", { hp: player.hp, maxHp: player.max_hp }), "log-green");
+      return true;
+    }
+
+    function useHealAction() {
+      if (!gameState || activeCombat) return;
+      if (drinkPotionInternal()) {
+        addLog(tr("healedMsg", { hp: gameState.player.hp, maxHp: gameState.player.max_hp }), "log-green");
+      } else {
+        addLog(tr("noHeal"), "log-yellow");
+      }
       renderAll();
     }
 
     function useRationAction() {
-      if (!gameState) return;
+      if (!gameState || activeCombat) return;
       const { player, campaign } = gameState;
       const idx = player.inventory.indexOf("Ration");
       if (idx === -1 || campaign.hunger >= campaign.max_hunger) {
@@ -1125,7 +1405,7 @@
     }
 
     function useTonicAction() {
-      if (!gameState) return;
+      if (!gameState || activeCombat) return;
       const { player } = gameState;
       const idx = player.inventory.indexOf("Power Tonic");
       if (idx === -1) {
@@ -1139,17 +1419,55 @@
       renderAll();
     }
 
-    /* Turn-Based Combat Modal with Shake & Floating Damage */
-    function startCombatModal(name, enemyHp, enemyAtk, isBoss, isHunter) {
+    /* ==============================
+       HARDCORE COMBAT MODAL
+       ============================== */
+    function startCombatModal(type, enemyHp, enemyAtk) {
       SFX.hurt();
-      activeCombat = { name, enemyHp, maxEnemyHp: enemyHp, enemyAtk, isBoss, isHunter, battleLogs: [], lastFloat: null };
+      activeCombat = {
+        type,
+        floor: gameState.campaign.floor,
+        enemyHp,
+        maxEnemyHp: enemyHp,
+        enemyAtk,
+        isBoss: type === "boss",
+        isHunter: type === "hunter",
+        battleLogs: [],
+        lastFloat: null
+      };
+      activeModal = { type: "combat", data: {} };
       renderCombatModal();
       renderAll();
+    }
+
+    function enemyCounterattack() {
+      const { player, campaign } = gameState;
+      const eName = getEnemyDisplayName(activeCombat.type, activeCombat.floor);
+      let eDmg = Math.max(1, activeCombat.enemyAtk + Math.floor(Math.random() * 5) - 2);
+      if (activeCombat.isBoss && campaign.floor >= 4 && Math.random() < 0.30) {
+        eDmg = Math.round(eDmg * 1.5);
+        SFX.hurt();
+        activeCombat.battleLogs.unshift({ text: tr("frenzyHitMsg", { enemy: eName, dmg: eDmg }), cls: "log-magenta" });
+      } else {
+        activeCombat.battleLogs.unshift({ text: tr("enemyHitMsg", { enemy: eName, dmg: eDmg }), cls: "log-red" });
+      }
+      player.hp -= eDmg;
+      if (player.hp <= 0) {
+        player.hp = 0;
+        const killerType = activeCombat.type;
+        const killerFloor = activeCombat.floor;
+        activeCombat = null;
+        triggerPermadeath("causeEnemy", { enemyType: killerType, enemyFloor: killerFloor });
+        return false;
+      }
+      return true;
     }
 
     function combatAttack() {
       if (!activeCombat) return;
       const { player, campaign, dungeon } = gameState;
+      const eName = getEnemyDisplayName(activeCombat.type, activeCombat.floor);
+
       let dmg = Math.max(1, player.atk + Math.floor(Math.random() * 6) - 2);
       let isCrit = false;
       if (Math.random() < 0.2) {
@@ -1160,18 +1478,36 @@
       } else {
         SFX.hit();
       }
+
       activeCombat.enemyHp -= dmg;
-      activeCombat.lastFloat = { text: isCrit ? `-${dmg} CRIT!` : `-${dmg}`, color: isCrit ? "#f2cc60" : "#f85149", target: "enemy" };
-      activeCombat.battleLogs.unshift(`You hit ${activeCombat.name} for ${dmg} DMG${isCrit ? " (CRITICAL x2!)" : ""}`);
+      activeCombat.lastFloat = {
+        text: isCrit ? `-${dmg} ${lang === "ZH" ? "暴擊!" : "CRIT!"}` : `-${dmg}`,
+        color: isCrit ? "#f2cc60" : "#f85149"
+      };
+      activeCombat.battleLogs.unshift({
+        text: isCrit ? tr("critMsg", { enemy: eName, dmg }) : tr("hitMsg", { enemy: eName, dmg }),
+        cls: isCrit ? "log-yellow" : "log-cyan"
+      });
 
       if (activeCombat.enemyHp <= 0) {
-        player.gold += 10;
+        const rewardGold = 10 + campaign.floor * 2;
+        player.gold += rewardGold;
         campaign.kills += 1;
         unlockAchievement("first_blood");
         if (player.hp <= 10) unlockAchievement("close_call");
-        if (campaign.class_name === "Vanguard") player.hp = Math.min(player.max_hp, player.hp + 10);
-        if (campaign.talents["1"] >= 2) player.hp = Math.min(player.max_hp, player.hp + 15);
-        if (campaign.talents["3"] >= 1) player.gold += 12;
+
+        if (campaign.class_name === "Vanguard") {
+          player.hp = Math.min(player.max_hp, player.hp + 10);
+          addLog(tr("passiveVanguard"), "log-green");
+        }
+        if (campaign.talents["1"] >= 2) {
+          player.hp = Math.min(player.max_hp, player.hp + 15);
+          addLog(tr("talentBlood"), "log-green");
+        }
+        if (campaign.talents["3"] >= 1) {
+          player.gold += 12;
+          addLog(tr("talentScav"), "log-yellow");
+        }
 
         gainExp(activeCombat.isBoss ? 100 : 45);
 
@@ -1179,14 +1515,14 @@
           campaign.hunter = null;
           player.gold += 35;
           unlockAchievement("hunter_slayer");
-          addLog(`Defeated BFS Elite Hunter! (+45 Gold)`, "log-yellow");
+          addLog(tr("defeatHunterMsg", { gold: rewardGold + 35 }), "log-yellow");
         } else {
           dungeon[player.y][player.x] = ".";
           if (activeCombat.isBoss) {
             campaign.boss_defeated = true;
-            addLog(tr("bossWin", { boss: activeCombat.name }), "log-green");
+            addLog(tr("bossWin", { boss: eName }), "log-green");
           } else {
-            addLog(`Defeated ${activeCombat.name}! (+10 Gold)`, "log-green");
+            addLog(tr("defeatEnemyMsg", { enemy: eName, gold: rewardGold }), "log-green");
           }
         }
 
@@ -1198,63 +1534,104 @@
         return;
       }
 
-      const eDmg = Math.max(1, activeCombat.enemyAtk + Math.floor(Math.random() * 4) - 1);
-      player.hp -= eDmg;
-      activeCombat.battleLogs.unshift(`${activeCombat.name} dealt ${eDmg} DMG to you!`);
-
-      if (player.hp <= 0) {
-        const killer = activeCombat.name;
-        activeCombat = null;
-        return triggerPermadeath(`Slain by ${killer}.`);
+      if (enemyCounterattack()) {
+        renderCombatModal(true);
+        renderAll();
       }
-      renderCombatModal(true);
-      renderAll();
+    }
+
+    function combatHeal() {
+      if (!activeCombat) return;
+      if (!drinkPotionInternal()) {
+        activeCombat.battleLogs.unshift({ text: tr("noHeal"), cls: "log-yellow" });
+        return renderCombatModal(false);
+      }
+      activeCombat.lastFloat = null;
+      activeCombat.battleLogs.unshift({
+        text: tr("healedMsg", { hp: gameState.player.hp, maxHp: gameState.player.max_hp }),
+        cls: "log-green"
+      });
+      if (enemyCounterattack()) {
+        renderCombatModal(true);
+        renderAll();
+      }
     }
 
     function combatEscape() {
       if (!activeCombat) return;
-      SFX.step();
       const { player, campaign, dungeon } = gameState;
-      if (activeCombat.isHunter && campaign.hunter) {
-        const floors = [];
-        for (let y = 1; y < MAP_SIZE - 1; y++) {
-          for (let x = 1; x < MAP_SIZE - 1; x++) {
-            if (dungeon[y][x] === "." && (x !== player.x || y !== player.y)) floors.push([x, y]);
+      const diffCfg = getDiffCfg(campaign);
+      const rate = activeCombat.isHunter ? diffCfg.escape_hunter : diffCfg.escape_normal;
+      const eName = getEnemyDisplayName(activeCombat.type, activeCombat.floor);
+
+      if (Math.random() < rate) {
+        SFX.step();
+        if (activeCombat.isHunter && campaign.hunter) {
+          const backstab = Math.max(1, Math.round(player.max_hp * 0.15));
+          player.hp -= backstab;
+          if (player.hp <= 0) {
+            player.hp = 0;
+            activeCombat = null;
+            return triggerPermadeath("causeBackstab");
           }
+          const floors = [];
+          for (let y = 1; y < MAP_SIZE - 1; y++) {
+            for (let x = 1; x < MAP_SIZE - 1; x++) {
+              if (dungeon[y][x] === "." && (x !== player.x || y !== player.y)) floors.push([x, y]);
+            }
+          }
+          floors.sort(
+            (a, b) =>
+              (Math.abs(b[0] - player.x) + Math.abs(b[1] - player.y)) -
+              (Math.abs(a[0] - player.x) + Math.abs(a[1] - player.y))
+          );
+          if (floors.length) {
+            campaign.hunter.x = floors[0][0];
+            campaign.hunter.y = floors[0][1];
+          }
+          SFX.hurt();
+          addLog(tr("escapeHunterMsg", { dmg: backstab }), "log-red");
+        } else {
+          addLog(tr("escapeNormalMsg", { enemy: eName }), "log-cyan");
         }
-        floors.sort(
-          (a, b) =>
-            (Math.abs(b[0] - player.x) + Math.abs(b[1] - player.y)) -
-            (Math.abs(a[0] - player.x) + Math.abs(a[1] - player.y))
-        );
-        if (floors.length) {
-          campaign.hunter.x = floors[0][0];
-          campaign.hunter.y = floors[0][1];
+        activeCombat = null;
+        closeModal();
+        renderAll();
+      } else {
+        SFX.hurt();
+        activeCombat.lastFloat = null;
+        activeCombat.battleLogs.unshift({ text: tr("escapeFailMsg", { enemy: eName }), cls: "log-red" });
+        if (enemyCounterattack()) {
+          renderCombatModal(true);
+          renderAll();
         }
       }
-      addLog(`Escaped from ${activeCombat.name}!`, "log-cyan");
-      activeCombat = null;
-      closeModal();
-      renderAll();
     }
 
     function renderCombatModal(triggerShake = false) {
+      if (!activeCombat) return;
       const m = document.getElementById("modal-content");
-      const { player } = gameState;
+      const { player, campaign } = gameState;
+      const diffCfg = getDiffCfg(campaign);
+      const rate = Math.round((activeCombat.isHunter ? diffCfg.escape_hunter : diffCfg.escape_normal) * 100);
+      const eName = getEnemyDisplayName(activeCombat.type, activeCombat.floor);
       const f = activeCombat.lastFloat;
+      const hasPotion = player.inventory.includes("Health Potion") || player.inventory.includes("Greater Potion");
+
       m.innerHTML = `
-        <h2 style="color:var(--red);">${tr("battleTitle", { enemy: activeCombat.name })}</h2>
+        <h2 style="color:var(--red);">${tr("battleTitle", { enemy: eName })}</h2>
         <div class="modal-section mono">
           ${f ? `<div class="float-dmg" style="color:${f.color};">${f.text}</div>` : ""}
-          <div>Hero HP: <strong style="color:var(--green);">${player.hp}/${player.max_hp}</strong> | ATK: ${player.atk}</div>
-          <div style="margin-top:0.35rem;">Enemy HP: <strong style="color:var(--red);">${activeCombat.enemyHp}/${activeCombat.maxEnemyHp}</strong> | ATK: ${activeCombat.enemyAtk}</div>
+          <div>${tr("heroStat")}: <strong style="color:var(--green);">${player.hp}/${player.max_hp}</strong> | ${tr("atk")}: ${player.atk}</div>
+          <div style="margin-top:0.35rem;">${tr("enemyStat")}: <strong style="color:var(--red);">${activeCombat.enemyHp}/${activeCombat.maxEnemyHp}</strong> | ${tr("atk")}: ${activeCombat.enemyAtk}</div>
         </div>
-        <div class="log-box" style="height:115px;">
-          ${activeCombat.battleLogs.map(l => `<div class="log-item">${l}</div>`).join("")}
+        <div class="log-box" style="height:120px;">
+          ${activeCombat.battleLogs.map(l => `<div class="log-item ${l.cls || ""}">${l.text}</div>`).join("")}
         </div>
         <div class="modal-actions">
           <button class="danger" onclick="combatAttack()">${tr("attackBtn")}</button>
-          <button onclick="combatEscape()">${tr("runBtn")}</button>
+          <button class="success" ${!hasPotion || player.hp >= player.max_hp ? "disabled" : ""} onclick="combatHeal()">${tr("combatHealBtn")}</button>
+          <button onclick="combatEscape()">${tr("runBtn", { rate })}</button>
         </div>
       `;
       if (triggerShake) {
@@ -1265,24 +1642,34 @@
       document.getElementById("modal-backdrop").classList.remove("hidden");
     }
 
-    /* Inflation Black Market Modal */
-    function openMarketModal(fromCamp, note = "") {
+    /* ==============================
+       RATIONED INFLATION MARKET
+       ============================== */
+    function openMarketModal(fromCamp, noteKey = "", noteVars = {}) {
+      activeModal = { type: "market", data: { fromCamp, noteKey, noteVars } };
       const { player, campaign } = gameState;
-      const inflation = 1.0 + Math.floor(campaign.turns / 12) * 0.15;
+      const diffCfg = getDiffCfg(campaign);
+      const inflation = 1.0 + Math.floor(campaign.turns / 8) * 0.20;
       const discount = campaign.class_name === "Alchemist" ? 0.8 : 1.0;
       const pRation = Math.max(5, Math.round(15 * inflation * discount));
       const pPotion = Math.max(5, Math.round(25 * inflation * discount));
       const pTonic = Math.max(5, Math.round(45 * inflation * discount));
+      const left = campaign.shop_buys_left;
+      const loc = fromCamp ? tr("marketLocCamp") : tr("marketLocFloor");
+      const noteText = noteKey ? tr(noteKey, noteVars) : "";
 
       const m = document.getElementById("modal-content");
       m.innerHTML = `
-        <h2 style="color:var(--green);">${tr("marketTitle", { inf: inflation.toFixed(2) })}</h2>
-        <div style="font-size:0.9rem; color:var(--yellow); font-weight:700;">🪙 GOLD: ${player.gold} | 🎒 ${player.inventory.length}/10</div>
-        ${note ? `<div class="modal-section" style="color:var(--cyan);">${note}</div>` : ""}
+        <h2 style="color:var(--green);">${tr("marketTitle", { loc, inf: inflation.toFixed(2) })}</h2>
+        <div style="font-size:0.9rem; color:var(--yellow); font-weight:700;">🪙 ${tr("gold")}: ${player.gold} | 🎒 ${player.inventory.length}/10</div>
+        <div style="font-size:0.83rem; margin-top:0.25rem; color:${left > 0 ? "var(--cyan)" : "var(--red)"};">
+          ${tr("marketQuota", { left, max: diffCfg.shop_quota })}
+        </div>
+        ${noteText ? `<div class="modal-section" style="color:var(--cyan);">${noteText}</div>` : ""}
         <div class="modal-actions">
-          <button onclick="buyItem('Ration', ${pRation}, ${fromCamp})">🍖 Travel Ration (+45 Hunger) — ${pRation}G</button>
-          <button onclick="buyItem('Health Potion', ${pPotion}, ${fromCamp})">🧪 Health Potion (+30 HP) — ${pPotion}G</button>
-          <button onclick="buyItem('Power Tonic', ${pTonic}, ${fromCamp})">⚡ Power Tonic (+5 ATK) — ${pTonic}G</button>
+          <button ${left <= 0 ? "disabled" : ""} onclick="buyItem('Ration', ${pRation}, ${fromCamp})">${tr("buyRation", { p: pRation })}</button>
+          <button ${left <= 0 ? "disabled" : ""} onclick="buyItem('Health Potion', ${pPotion}, ${fromCamp})">${tr("buyPotion", { p: pPotion })}</button>
+          <button ${left <= 0 ? "disabled" : ""} onclick="buyItem('Power Tonic', ${pTonic}, ${fromCamp})">${tr("buyTonic", { p: pTonic })}</button>
           <button class="gold" onclick="gambleDice(${fromCamp})">${tr("gambleBtn")}</button>
           <button class="primary" onclick="${fromCamp ? "openCampModal(false)" : "closeModal()"}">${tr("closeBtn")}</button>
         </div>
@@ -1290,25 +1677,30 @@
       document.getElementById("modal-backdrop").classList.remove("hidden");
     }
 
-    function buyItem(item, cost, fromCamp) {
+    function buyItem(itemId, cost, fromCamp) {
       const { player, campaign } = gameState;
+      if (campaign.shop_buys_left <= 0) {
+        SFX.wall();
+        return openMarketModal(fromCamp, "quotaExhausted");
+      }
       if (player.gold < cost || player.inventory.length >= 10) {
         SFX.wall();
-        return openMarketModal(fromCamp, "Not enough Gold or Bag is full!");
+        return openMarketModal(fromCamp, "noGoldBag");
       }
       SFX.chest();
       player.gold -= cost;
       campaign.gold_spent += cost;
-      player.inventory.push(item);
+      campaign.shop_buys_left -= 1;
+      player.inventory.push(itemId);
       renderAll();
-      openMarketModal(fromCamp, `Purchased ${item}!`);
+      openMarketModal(fromCamp, "boughtMsg", { item: itemName(itemId) });
     }
 
     function gambleDice(fromCamp) {
       const { player, campaign } = gameState;
       if (player.gold < 25) {
         SFX.wall();
-        return openMarketModal(fromCamp, "Need at least 25 Gold!");
+        return openMarketModal(fromCamp, "need25g");
       }
       player.gold -= 25;
       campaign.gold_spent += 25;
@@ -1318,15 +1710,17 @@
         campaign.gamble_wins += 1;
         if (campaign.gamble_wins >= 3) unlockAchievement("high_roller");
         renderAll();
-        openMarketModal(fromCamp, "WIN! Rolled lucky dice and won 55 Gold (+30 Net)!");
+        openMarketModal(fromCamp, "gambleWin");
       } else {
         SFX.hurt();
         renderAll();
-        openMarketModal(fromCamp, "LOSE! The abyss swallowed your 25 Gold...");
+        openMarketModal(fromCamp, "gambleLose");
       }
     }
 
-    /* Stronghold Capture, Story Vignettes & Skill Tree */
+    /* ==============================
+       CAMP, SKILL TREE & VIGNETTES
+       ============================== */
     function captureAndOpenCamp() {
       SFX.levelUp();
       const { player, campaign } = gameState;
@@ -1338,11 +1732,12 @@
       let tribute = 35 + floor * 10;
       if (campaign.talents["3"] >= 2) tribute *= 2;
       player.gold += tribute;
-      addLog(`Captured ${STRONGHOLDS[floor][lang]}! (+${tribute} Gold tax)`, "log-yellow");
+      addLog(`${tr("campTitle", { name: STRONGHOLDS[floor][lang] })} (+${tribute} ${tr("gold")})`, "log-yellow");
       openCampModal(false, tribute);
     }
 
     function openCampModal(viewOnlySkill, tribute = 0) {
+      activeModal = { type: "camp", data: { viewOnlySkill, tribute } };
       const { campaign } = gameState;
       const sName = STRONGHOLDS[campaign.floor][lang];
       const m = document.getElementById("modal-content");
@@ -1353,8 +1748,8 @@
           <div class="modal-section" style="margin:0.45rem 0;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong>${info.branch[lang]} (Lv.${lv}/2)</strong>
-              <button ${campaign.talent_points <= 0 || lv >= 2 ? "disabled" : ""} onclick="upgradeTalent('${id}', ${viewOnlySkill})">
-                ${lv >= 2 ? "MAX" : "+1 Upgrade"}
+              <button ${campaign.talent_points <= 0 || lv >= 2 ? "disabled" : ""} onclick="upgradeTalent('${id}', ${viewOnlySkill}, ${tribute})">
+                ${lv >= 2 ? tr("maxBtn") : tr("upgradeBtn")}
               </button>
             </div>
             <div style="font-size:0.8rem; color:var(--muted); margin-top:0.25rem;">
@@ -1366,13 +1761,14 @@
 
       m.innerHTML = `
         <h2 style="color:var(--yellow);">${viewOnlySkill ? tr("skills") : tr("campTitle", { name: sName })}</h2>
-        ${tribute ? `<div style="color:var(--green); font-size:0.9rem;">Garrison Tax Collected: +${tribute} Gold</div>` : ""}
-        <div style="font-size:0.88rem; margin-top:0.35rem;">Unspent Talent Points (TP): <strong style="color:var(--cyan);">${campaign.talent_points}</strong></div>
+        ${tribute ? `<div style="color:var(--green); font-size:0.9rem;">${tr("campTax", { gold: tribute })}</div>` : ""}
+        <div style="font-size:0.88rem; margin-top:0.35rem;">${tr("campTp", { tp: `<strong style="color:var(--cyan);">${campaign.talent_points}</strong>` })}</div>
         ${talentHtml}
         <div class="modal-actions">
           ${viewOnlySkill
             ? `<button class="primary" onclick="closeModal()">${tr("closeBtn")}</button>`
-            : `<button class="gold" onclick="openMarketModal(true)">🏪 Garrison Quartermaster (Market)</button>
+            : `<button class="gold" onclick="openMarketModal(true)">${tr("campMarketBtn")}</button>
+               <button class="primary" onclick="openCampRestModal(${tribute})">${tr("campRestBtn")}</button>
                <button class="success" onclick="advanceNextFloor()">${tr("marchBtn")}</button>`
           }
         </div>
@@ -1380,7 +1776,58 @@
       document.getElementById("modal-backdrop").classList.remove("hidden");
     }
 
-    function upgradeTalent(id, viewOnlySkill) {
+    function openCampRestModal(tribute = 0, note = "") {
+      activeModal = { type: "rest", data: { tribute, note } };
+      const { player, campaign } = gameState;
+      const m = document.getElementById("modal-content");
+      m.innerHTML = `
+        <h2 style="color:var(--cyan);">${tr("campRestBtn")}</h2>
+        <div class="modal-section mono" style="font-size:0.86rem;">
+          ${tr("hp")}: ${player.hp}/${player.max_hp} | ${tr("hunger")}: ${campaign.hunger}/${campaign.max_hunger} | ${tr("atk")}: ${player.atk}
+        </div>
+        ${note ? `<div style="color:var(--green); font-size:0.86rem; margin-bottom:0.5rem;">${note}</div>` : ""}
+        <div class="modal-actions">
+          <button class="success" onclick="campUseSupply('H', ${tribute})">🧪 ${tr("heal")}</button>
+          <button class="gold" onclick="campUseSupply('R', ${tribute})">🍖 ${tr("ration")}</button>
+          <button class="primary" onclick="campUseSupply('T', ${tribute})">⚡ ${tr("tonic")}</button>
+          <button onclick="openCampModal(false, ${tribute})">${tr("closeBtn")}</button>
+        </div>
+      `;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+    }
+
+    function campUseSupply(kind, tribute) {
+      let msg = "";
+      if (kind === "H") {
+        msg = drinkPotionInternal()
+          ? tr("healedMsg", { hp: gameState.player.hp, maxHp: gameState.player.max_hp })
+          : tr("noHeal");
+      } else if (kind === "R") {
+        const idx = gameState.player.inventory.indexOf("Ration");
+        if (idx !== -1 && gameState.campaign.hunger < gameState.campaign.max_hunger) {
+          SFX.heal();
+          gameState.player.inventory.splice(idx, 1);
+          gameState.campaign.hunger = Math.min(gameState.campaign.max_hunger, gameState.campaign.hunger + 45);
+          msg = tr("ateMsg", { hg: gameState.campaign.hunger, maxHg: gameState.campaign.max_hunger });
+        } else {
+          msg = tr("noRation");
+        }
+      } else if (kind === "T") {
+        const idx = gameState.player.inventory.indexOf("Power Tonic");
+        if (idx !== -1) {
+          SFX.chest();
+          gameState.player.inventory.splice(idx, 1);
+          gameState.player.atk += 5;
+          msg = tr("tonicMsg");
+        } else {
+          msg = tr("noTonic");
+        }
+      }
+      renderAll();
+      openCampRestModal(tribute, msg);
+    }
+
+    function upgradeTalent(id, viewOnlySkill, tribute = 0) {
       const { player, campaign } = gameState;
       if (campaign.talent_points <= 0 || campaign.talents[id] >= 2) return;
       SFX.chest();
@@ -1392,28 +1839,33 @@
         player.hp += 25;
       }
       renderAll();
-      openCampModal(viewOnlySkill);
+      openCampModal(viewOnlySkill, tribute);
     }
 
     function advanceNextFloor() {
       const { player, campaign } = gameState;
+      const diffCfg = getDiffCfg(campaign);
       campaign.floor += 1;
       campaign.boss_defeated = false;
+      campaign.shop_buys_left = diffCfg.shop_quota;
       player.x = 1;
       player.y = 1;
       campaign.explored = ["1,1"];
-      const { grid, entities } = generateFloor(campaign.floor);
+      const { grid, entities } = generateFloor(campaign.floor, diffCfg);
       gameState.dungeon = grid;
       Object.assign(campaign, entities);
       updateExplored();
-      addLog(`Descended into Floor ${campaign.floor}: ${STRONGHOLDS[campaign.floor][lang]}!`, "log-cyan");
+      addLog(tr("descended", { f: campaign.floor, name: STRONGHOLDS[campaign.floor][lang] }), "log-cyan");
+      if (campaign.floor === diffCfg.miasma_floor) {
+        addLog(tr("miasmaEnter"), "log-magenta");
+      }
       renderAll();
       openVignetteModal();
     }
 
-    /* Story Vignette Event Card between floors */
     function openVignetteModal() {
       const vIdx = (gameState.campaign.floor - 2) % VIGNETTES.length;
+      activeModal = { type: "vignette", data: { vIdx } };
       const v = VIGNETTES[Math.max(0, vIdx)];
       const needsRation = vIdx === 0 && !gameState.player.inventory.includes("Ration");
       const m = document.getElementById("modal-content");
@@ -1424,7 +1876,7 @@
         </div>
         <div class="modal-actions">
           <button class="primary" ${needsRation ? "disabled" : ""} onclick="resolveVignette(${vIdx}, 'A')">
-            ${v.optA[lang]}${needsRation ? (lang === "ZH" ? "（背包無乾糧）" : " (No Ration)") : ""}
+            ${v.optA[lang]}${needsRation ? tr("noRationTag") : ""}
           </button>
           <button class="gold" onclick="resolveVignette(${vIdx}, 'B')">${v.optB[lang]}</button>
         </div>
@@ -1441,28 +1893,28 @@
           campaign.traps.forEach(([tx, ty]) => {
             if (!campaign.explored.includes(`${tx},${ty}`)) campaign.explored.push(`${tx},${ty}`);
           });
-          addLog("Scout revealed all traps on this floor!", "log-cyan");
+          addLog(tr("vigTrapMsg"), "log-cyan");
         } else {
           player.gold += 20;
           campaign.hunger = Math.max(0, campaign.hunger - 15);
-          addLog("Salvaged 20 Gold from the scout's pack.", "log-yellow");
+          addLog(tr("vigPackMsg"), "log-yellow");
         }
       } else if (vIdx === 1) {
         if (choice === "A") {
           player.atk += 3;
           player.hp = Math.max(1, player.hp - 18);
-          addLog("Tempered blade in blue flame (+3 ATK, -18 HP)!", "log-cyan");
+          addLog(tr("vigBladeMsg"), "log-cyan");
         } else {
           player.gold += 30;
-          addLog("Salvaged alchemical ash for 30 Gold.", "log-yellow");
+          addLog(tr("vigAshMsg"), "log-yellow");
         }
       } else {
         if (choice === "A") {
           campaign.hunger = Math.min(campaign.max_hunger, campaign.hunger + 40);
           player.hp = Math.min(player.max_hp, player.hp + 15);
-          addLog("Consumed vanguard rations (+40 Hunger, +15 HP).", "log-green");
+          addLog(tr("vigFoodMsg"), "log-green");
         } else {
-          addLog("Studied ancient war ledger (+65 EXP).", "log-cyan");
+          addLog(tr("vigExpMsg"), "log-cyan");
           gainExp(65);
         }
       }
@@ -1470,67 +1922,99 @@
       renderAll();
     }
 
-    /* Diagnostic Post-Run Report Card */
+    /* ==============================
+       DIAGNOSTIC ENDINGS
+       ============================== */
     function getRunTitle(campaign, isVictory) {
       if (isVictory) return lang === "ZH" ? "奧瑞利亞傳奇解放者" : "Legendary Liberator of Aurelia";
       if (campaign.gamble_wins >= 2) return lang === "ZH" ? "深淵賭徒" : "Abyssal High-Roller";
       if (campaign.crits >= 4) return lang === "ZH" ? "嗜血狂戰士" : "Relentless Berserker";
-      if (campaign.hunger === 0) return lang === "ZH" ? "迷失的飢餓旅人" : "Starved Wayfarer";
+      if (campaign.hunger === 0) return lang === "ZH" ? "迷途的飢餓旅人" : "Starved Wayfarer";
       return lang === "ZH" ? "無畏遠征先鋒" : "Fearless Vanguard";
     }
 
-    function triggerPermadeath(cause) {
+    function triggerPermadeath(causeKey, causeMeta = {}) {
       SFX.death();
       localStorage.removeItem(SAVE_KEY);
-      const { player, campaign } = gameState;
-      const epithet = getRunTitle(campaign, false);
-      const m = document.getElementById("modal-content");
-      m.innerHTML = `
-        <h2 style="color:var(--red);">${tr("permadeath")}</h2>
-        <div class="modal-section">
-          <div style="color:var(--yellow); font-weight:700; margin-bottom:0.35rem;">🎖️ ${lang === "ZH" ? "戰役診斷稱號" : "Commander Title"}: ${epithet}</div>
-          <p><strong>${player.name}</strong> fell on Floor ${campaign.floor}: ${cause}</p>
-          <p style="margin-top:0.4rem; color:var(--muted); font-size:0.85rem;">
-            Strongholds: ${campaign.captured_floors.length}/10 • Kills: ${campaign.kills} • Crits: ${campaign.crits} • Turns: ${campaign.turns}
-          </p>
-          <p style="margin-top:0.45rem; color:var(--red); font-size:0.84rem;">Save file purged. Expedition must begin anew.</p>
-        </div>
-        <div class="modal-actions">
-          <button class="danger" onclick="returnToMenu()">Return to Title Menu</button>
-        </div>
-      `;
-      document.getElementById("modal-backdrop").classList.remove("hidden");
+      activeModal = { type: "ending", data: { isVictory: false, causeKey, causeMeta } };
+      renderEndingModal();
     }
 
     function triggerVictory() {
       SFX.levelUp();
       localStorage.removeItem(SAVE_KEY);
+      activeModal = { type: "ending", data: { isVictory: true } };
+      renderEndingModal();
+    }
+
+    function renderEndingModal() {
+      if (!activeModal || activeModal.type !== "ending") return;
+      const { isVictory, causeKey, causeMeta } = activeModal.data;
       const { player, campaign } = gameState;
-      const epithet = getRunTitle(campaign, true);
+      const diffName = getDiffCfg(campaign).name[lang];
+      const cmdName = getCommanderDisplayName(campaign);
+      const epithet = getRunTitle(campaign, isVictory);
       const m = document.getElementById("modal-content");
-      m.innerHTML = `
-        <h2 style="color:var(--yellow);">${tr("victory")}</h2>
-        <div class="modal-section">
-          <div style="color:var(--cyan); font-weight:700; margin-bottom:0.35rem;">🎖️ ${lang === "ZH" ? "戰役診斷稱號" : "Commander Title"}: ${epithet}</div>
-          <p><strong>${player.name}</strong> conquered all 10 Strongholds in <strong>${campaign.turns}</strong> turns!</p>
-          <p style="margin-top:0.4rem; font-size:0.85rem;">Final Level: Lv.${campaign.level} • Kills: ${campaign.kills} • Gold Remaining: ${player.gold}</p>
-        </div>
-        <div class="modal-actions">
-          <button class="success" onclick="returnToMenu()">Return to Title Menu</button>
-        </div>
-      `;
+
+      if (isVictory) {
+        m.innerHTML = `
+          <h2 style="color:var(--yellow);">${tr("victory")}</h2>
+          <div class="modal-section">
+            <div style="color:var(--cyan); font-weight:700; margin-bottom:0.35rem;">🎖️ ${tr("titleLabel")}：${epithet}</div>
+            <p>${tr("vicLine", { name: `<strong>${cmdName}</strong>`, diff: diffName, turns: campaign.turns })}</p>
+            <p style="margin-top:0.4rem; font-size:0.85rem;">${tr("vicStats", { lv: campaign.level, kills: campaign.kills, gold: player.gold })}</p>
+          </div>
+          <div class="modal-actions">
+            <button class="success" onclick="returnToMenu()">${tr("returnTitleBtn")}</button>
+          </div>
+        `;
+      } else {
+        const causeTxt = causeKey === "causeEnemy"
+          ? tr("causeEnemy", { enemy: getEnemyDisplayName(causeMeta.enemyType, causeMeta.enemyFloor) })
+          : tr(causeKey);
+        m.innerHTML = `
+          <h2 style="color:var(--red);">${tr("permadeath")}</h2>
+          <div class="modal-section">
+            <div style="color:var(--yellow); font-weight:700; margin-bottom:0.35rem;">🎖️ ${tr("titleLabel")}：${epithet}</div>
+            <p>${tr("pdLine", { name: `<strong>${cmdName}</strong>`, floor: campaign.floor, cause: causeTxt })}</p>
+            <p style="margin-top:0.4rem; color:var(--muted); font-size:0.85rem;">
+              ${tr("pdStats", { diff: diffName, cap: campaign.captured_floors.length, kills: campaign.kills, crits: campaign.crits, turns: campaign.turns })}
+            </p>
+            <p style="margin-top:0.45rem; color:var(--red); font-size:0.84rem;">${tr("pdPurge")}</p>
+          </div>
+          <div class="modal-actions">
+            <button class="danger" onclick="returnToMenu()">${tr("returnTitleBtn")}</button>
+          </div>
+        `;
+      }
       document.getElementById("modal-backdrop").classList.remove("hidden");
     }
 
+    function rerenderActiveModal() {
+      if (!activeModal) return;
+      if (activeModal.type === "combat") renderCombatModal(false);
+      else if (activeModal.type === "market") openMarketModal(activeModal.data.fromCamp, activeModal.data.noteKey, activeModal.data.noteVars);
+      else if (activeModal.type === "camp") openCampModal(activeModal.data.viewOnlySkill, activeModal.data.tribute);
+      else if (activeModal.type === "rest") openCampRestModal(activeModal.data.tribute, activeModal.data.note);
+      else if (activeModal.type === "vignette") openVignetteModal();
+      else if (activeModal.type === "achievements") openAchievementsModal();
+      else if (activeModal.type === "ending") renderEndingModal();
+    }
+
     function closeModal() {
+      activeModal = null;
       document.getElementById("modal-backdrop").classList.add("hidden");
     }
 
-    /* Main Render Pipeline */
+    /* ==============================
+       MAIN RENDER PIPELINE
+       ============================== */
     function renderAll() {
-      updateAchCounter();
+      document.getElementById("ach-count").textContent = getUnlockedAchievements().length;
       document.getElementById("ui-title").textContent = tr("title");
       document.getElementById("ui-subtitle").textContent = tr("subtitle");
+      document.getElementById("btn-sound").textContent = soundEnabled ? tr("sfxOn") : tr("sfxOff");
+      document.getElementById("btn-lang").textContent = tr("langBtn");
       document.getElementById("lbl-ach").textContent = tr("ach");
       document.getElementById("lbl-save").textContent = tr("save");
       document.getElementById("lbl-menu").textContent = tr("menu");
@@ -1549,17 +2033,32 @@
 
         document.getElementById("menu-heading").textContent = tr("menuHeading");
         document.getElementById("menu-desc").textContent = tr("menuDesc");
+        document.getElementById("lbl-pick-diff").textContent = tr("pickDiff");
+        document.getElementById("lbl-pick-class").textContent = tr("pickClass");
         document.getElementById("btn-resume").classList.toggle("hidden", !localStorage.getItem(SAVE_KEY));
+
+        document.getElementById("diff-grid").innerHTML = Object.entries(DIFFICULTIES).map(([k, d]) => {
+          const activeCls = selectedDiff === k ? (k === "1" ? "active-hardcore" : "active-nightmare") : "";
+          const col = k === "1" ? "var(--yellow)" : "var(--red)";
+          return `
+            <div class="diff-card ${activeCls}" onclick="selectDifficulty('${k}')">
+              <div style="font-weight:800; color:${col}; font-size:0.98rem;">
+                ${selectedDiff === k ? "● " : "○ "}${d.name[lang]}
+              </div>
+              <p style="font-size:0.81rem; color:var(--muted); margin-top:0.35rem;">${d.desc[lang]}</p>
+            </div>
+          `;
+        }).join("");
 
         document.getElementById("class-grid").innerHTML = Object.entries(CLASSES).map(([id, cfg]) => `
           <div class="class-card">
             <div>
               <h3 style="color:var(--cyan); margin-bottom:0.4rem;">${cfg.name[lang]}</h3>
               <div class="stat-badges mono">
-                <span class="badge">HP ${cfg.hp}</span>
-                <span class="badge">ATK ${cfg.atk}</span>
-                <span class="badge">GOLD ${cfg.gold}</span>
-                <span class="badge">VIS ${cfg.vision}</span>
+                <span class="badge">${tr("hp")} ${cfg.hp}</span>
+                <span class="badge">${tr("atk")} ${cfg.atk}</span>
+                <span class="badge">${tr("gold")} ${cfg.gold}</span>
+                <span class="badge">${tr("vision", { v: cfg.vision })}</span>
               </div>
               <p style="font-size:0.84rem; color:var(--muted); margin-top:0.6rem;">${cfg.passive[lang]}</p>
             </div>
@@ -1575,12 +2074,16 @@
       btnMenu.classList.remove("hidden");
 
       const { player, campaign, dungeon, logs } = gameState;
+      const diffCfg = getDiffCfg(campaign);
       const clsName = CLASSES[campaign.class_id].name[lang];
+      const vis = effectiveVision(campaign);
+
       document.getElementById("hud-class").textContent = `Lv.${campaign.level} ${clsName}`;
       const statusEl = document.getElementById("hud-floor-status");
       statusEl.textContent = campaign.boss_defeated ? tr("captured") : tr("contested");
       statusEl.style.color = campaign.boss_defeated ? "var(--green)" : "var(--yellow)";
 
+      document.getElementById("lbl-hp").textContent = tr("hp");
       document.getElementById("hud-hp-txt").textContent = `${player.hp}/${player.max_hp}`;
       const hpPct = Math.max(0, Math.min(100, (player.hp / player.max_hp) * 100));
       const barHp = document.getElementById("bar-hp");
@@ -1594,17 +2097,37 @@
       barHg.style.width = `${hgPct}%`;
       barHg.style.background = hgPct <= 20 ? "var(--red)" : "var(--yellow)";
 
+      document.getElementById("lbl-exp").textContent = tr("exp");
       document.getElementById("hud-exp-txt").textContent = `${campaign.exp}/100`;
       document.getElementById("bar-exp").style.width = `${campaign.exp}%`;
 
-      document.getElementById("lbl-stats").textContent = tr("stats");
-      document.getElementById("hud-turn").textContent = `Turn ${campaign.turns}`;
+      const diffBadge = document.getElementById("hud-diff-badge");
+      diffBadge.textContent = diffCfg.name[lang];
+      diffBadge.style.color = diffCfg.id === "NIGHTMARE" ? "var(--red)" : "var(--yellow)";
+      diffBadge.style.fontWeight = "700";
+
+      document.getElementById("hud-turn").textContent = tr("turn", { n: campaign.turns });
+      document.getElementById("lbl-atk").textContent = tr("atk");
+      document.getElementById("lbl-gold").textContent = tr("gold");
+      document.getElementById("lbl-tp").textContent = tr("tp");
       document.getElementById("hud-atk").textContent = player.atk;
       document.getElementById("hud-gold").textContent = player.gold;
       document.getElementById("hud-tp").textContent = campaign.talent_points;
 
-      document.getElementById("floor-title").textContent = `FLOOR ${campaign.floor}/10: ${STRONGHOLDS[campaign.floor][lang].toUpperCase()}`;
-      document.getElementById("vision-info").textContent = `Vision: ${campaign.vision}`;
+      document.getElementById("floor-title").textContent = tr("floorBanner", {
+        f: campaign.floor,
+        name: STRONGHOLDS[campaign.floor][lang]
+      });
+      document.getElementById("vision-info").textContent = tr("vision", { v: vis });
+
+      // Floor Hazards (Miasma / Bloodlust)
+      const hazardRow = document.getElementById("hazard-row");
+      const hazards = [];
+      if (vis < campaign.vision) hazards.push(`<span class="hazard-tag hazard-miasma">${tr("miasmaTag")}</span>`);
+      if (isBloodlust(campaign) && campaign.hunter) hazards.push(`<span class="hazard-tag hazard-bloodlust">${tr("bloodlustTag")}</span>`);
+      hazardRow.innerHTML = hazards.join("");
+      hazardRow.classList.toggle("hidden", hazards.length === 0);
+
       document.getElementById("ctrl-hint").textContent = tr("ctrlHint");
       document.getElementById("btn-heal").textContent = tr("heal");
       document.getElementById("btn-ration").textContent = tr("ration");
@@ -1613,7 +2136,7 @@
       document.getElementById("lbl-bag").textContent = tr("bag");
       document.getElementById("lbl-log").textContent = tr("log");
 
-      // Color-Coded Legend Pills
+      // Color-Coded Legend
       document.getElementById("legend-grid").innerHTML = LEGEND_ITEMS.map(item => `
         <div class="legend-pill">
           <span class="legend-code" style="background:${item.bg}; color:${item.fg};">${item.code}</span>
@@ -1621,7 +2144,7 @@
         </div>
       `).join("");
 
-      // High-Clarity 10x10 Grid
+      // 10x10 Grid
       const exploredSet = new Set(campaign.explored);
       const chestSet = new Set(campaign.chests.map(c => `${c[0]},${c[1]}`));
       const trapSet = new Set(campaign.traps.map(t => `${t[0]},${t[1]}`));
@@ -1637,7 +2160,7 @@
 
           if (x === player.x && y === player.y) {
             cls = "tile tile-player"; icon = "🛡️"; code = "P";
-          } else if (dist <= campaign.vision) {
+          } else if (dist <= vis) {
             if (h && h.x === x && h.y === y) { cls = "tile tile-hunter"; icon = "🐺"; code = "H"; }
             else if (merchKey === key) { cls = "tile tile-market"; icon = "⚖️"; code = "$"; }
             else if (chestSet.has(key)) { cls = "tile tile-chest"; icon = "🎁"; code = "C"; }
@@ -1665,18 +2188,18 @@
 
       document.getElementById("bag-count").textContent = player.inventory.length;
       document.getElementById("bag-list").innerHTML = player.inventory.length
-        ? player.inventory.map(item => `<span class="bag-item">${item}</span>`).join("")
-        : `<span style="color:var(--muted); font-size:0.8rem;">Empty</span>`;
+        ? player.inventory.map(id => `<span class="bag-item">${itemName(id)}</span>`).join("")
+        : `<span style="color:var(--muted); font-size:0.8rem;">${tr("bagEmpty")}</span>`;
 
       document.getElementById("log-box").innerHTML = logs.length
         ? logs.map(l => `<div class="log-item ${l.color}">${l.text}</div>`).join("")
-        : `<div class="log-item" style="color:var(--muted);">Ready...</div>`;
+        : `<div class="log-item" style="color:var(--muted);">${tr("logReady")}</div>`;
     }
 
     window.addEventListener("keydown", (e) => {
       const k = e.key.toUpperCase();
       if (k === "L") toggleLang();
-      if (!gameState) return;
+      if (!gameState || activeModal) return;
       if (k === "W" || e.key === "ArrowUp") handleMove(0, -1);
       else if (k === "S" || e.key === "ArrowDown") handleMove(0, 1);
       else if (k === "A" || e.key === "ArrowLeft") handleMove(-1, 0);
