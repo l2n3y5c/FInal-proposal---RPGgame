@@ -1727,3 +1727,57 @@ body.hp-blind-critical::after {
   .dpad { grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 44px); }
   .toast-container { left: 12px; right: 12px; bottom: 12px; max-width: none; }
 }
+
+/* Companion System & Puzzle Hint Styles */
+.tile-ally {
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.28) 0%, rgba(16, 185, 129, 0.14) 100%);
+  border-color: var(--teal);
+  color: #99f6e4;
+  box-shadow: 0 0 10px rgba(45, 212, 191, 0.35);
+}
+
+.ally-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.ally-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.58rem;
+  border-radius: 8px;
+  background: rgba(45, 212, 191, 0.08);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  font-size: 0.78rem;
+}
+
+.ally-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.light-cell.hint {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 16px rgba(242, 204, 96, 0.85) !important;
+  animation: pulseHint 1s infinite alternate;
+}
+
+@keyframes pulseHint {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.puzzle-pay-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--border);
+}
