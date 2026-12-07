@@ -409,9 +409,20 @@
       return pick;
     };
 
-    // Rune Lever (placed away from top-right vault)
+    // 1. Optional Side-Vault Rune Lever (opens top-right secret treasure vault)
     const leverPos = takeTile(false);
     const lever = leverPos ? { x: leverPos[0], y: leverPos[1], pulled: false } : null;
+
+    // 2. Upgraded Tactical Seal Lever(s) (Floor 3+: 1 lever; Floor 6+: 2 levers with timed sync!)
+    const sealLevers = [];
+    if (floor >= 3) {
+      const s1 = takeTile(false);
+      if (s1) sealLevers.push({ id: 1, x: s1[0], y: s1[1], pulled: false });
+      if (floor >= 6) {
+        const s2 = takeTile(false);
+        if (s2) sealLevers.push({ id: 2, x: s2[0], y: s2[1], pulled: false });
+      }
+    }
 
     // Extraction Portal
     const portal = takeTile(false);
@@ -552,6 +563,9 @@
       grid,
       entities: {
         lever,
+        sealLevers,
+        sealSyncTimer: 0,
+        wardenWeakened: false,
         lockedDoor: doorPos,
         portal,
         merchant,
@@ -764,6 +778,14 @@
       campaign.decoy.turns -= 1;
       if (campaign.decoy.turns <= 0) campaign.decoy = null;
     }
+    if (campaign.sealSyncTimer > 0 && !campaign.wardenWeakened) {
+      campaign.sealSyncTimer -= 1;
+      if (campaign.sealSyncTimer <= 0 && campaign.sealLevers) {
+        campaign.sealLevers.forEach(sl => { sl.pulled = false; });
+        SFX.wall();
+        addLog(tr("leverSealReset"), "log-red");
+      }
+    }
   }
 
   function handleWait() {
@@ -896,14 +918,38 @@
     if (!isWait) {
       const px = player.x, py = player.y;
 
-      // Rune Lever
+      // 1. Optional Side-Vault Lever
       if (campaign.lever && !campaign.lever.pulled && campaign.lever.x === px && campaign.lever.y === py) {
         campaign.lever.pulled = true;
         if (campaign.lockedDoor) {
           dungeon[campaign.lockedDoor[1]][campaign.lockedDoor[0]] = ".";
         }
         SFX.lever();
-        addLog(tr("leverPull"), "log-cyan");
+        addLog(tr("leverVaultPull"), "log-cyan");
+      }
+
+      // 2. Upgraded Tactical Seal Lever(s)
+      if (campaign.sealLevers && !campaign.wardenWeakened) {
+        const hitSeal = campaign.sealLevers.find(sl => !sl.pulled && sl.x === px && sl.y === py);
+        if (hitSeal) {
+          hitSeal.pulled = true;
+          SFX.lever();
+          const allPulled = campaign.sealLevers.every(sl => sl.pulled);
+          if (allPulled) {
+            campaign.wardenWeakened = true;
+            campaign.sealSyncTimer = 0;
+            // Disarm half of remaining traps on this floor
+            campaign.traps.splice(0, Math.ceil(campaign.traps.length / 2));
+            addStress(-10);
+            const msg = campaign.sealLevers.length >= 2 ? tr("leverSealSyncDone") : tr("leverSealPullSingle");
+            addLog(msg, "log-yellow");
+            showToast(msg, "toast-lore");
+          } else {
+            const syncLimit = Math.max(12, campaign.mapSize + 2);
+            campaign.sealSyncTimer = syncLimit;
+            addLog(tr("leverSealFirst", { turns: syncLimit }), "log-yellow");
+          }
+        }
       }
 
       // Traps
@@ -972,8 +1018,9 @@
       if (dungeon[py][px] === "B") {
         const fl = campaign.floor;
         const mult = diffCfg.stat_mult;
-        const bHp = Math.round((105 + fl * 20) * mult);
-        const bAtk = Math.round((17 + fl * 3.2) * mult);
+        const debuff = campaign.wardenWeakened ? (campaign.sealLevers && campaign.sealLevers.length >= 2 ? 0.70 : 0.75) : 1.0;
+        const bHp = Math.round((105 + fl * 20) * mult * debuff);
+        const bAtk = Math.round((17 + fl * 3.2) * mult * debuff);
         startCombat("boss", { hp: bHp, maxHp: bHp, atk: bAtk, floor: fl }, campaign.stealthTurns > 0);
         return;
       }
@@ -1163,16 +1210,27 @@
       }
 
       if (nx !== m.x || ny !== m.y) {
-        if (!campaign.roamers.some(o => o.hp > 0 && o.x === nx && o.y === ny) && !(nx === player.x && ny === player.y)) {
+        if (!campaign.roamers.some(o => o.hp > 0 && o.x === nx && o.y === ny)) {
           m.lastDx = nx - m.x;
           m.lastDy = ny - m.y;
           m.x = nx;
           m.y = ny;
+          if (m.x === player.x && m.y === player.y) {
+            campaign.roamers = campaign.roamers.filter(mob => mob.hp > 0);
+            startCombat("roamer", m, false);
+            return;
+          }
         }
       }
     }
     // Remove slain roamers from infighting
     campaign.roamers = campaign.roamers.filter(m => m.hp > 0);
+
+    const overlapMob = campaign.roamers.find(m => m.x === player.x && m.y === player.y);
+    if (overlapMob) {
+      startCombat("roamer", overlapMob, false);
+      return;
+    }
 
     // 2. FOE Visualized Fixed-Loop Patrol
     if (campaign.foe) {
@@ -1531,13 +1589,17 @@
       enemyWeaken: 0,
       sheepTurns: 0,
       isGoldenSlime: false,
+      rounds: 0,
+      dmgDealt: 0,
+      dmgTaken: 0,
+      battleCrits: 0,
       battleLogs: [],
       lastFloat: null,
       ambushed: !!isAmbush
     };
     activeModal = { type: "combat", data: {} };
 
-    // Ambush Opening Strike (1.35x tactical first strike instead of instant one-shot)
+    // Tactical Ambush Opening Strike (1.35x so combat still engages cleanly)
     if (isAmbush) {
       SFX.crit();
       const eName = getCombatEnemyName(activeCombat);
@@ -1546,6 +1608,9 @@
       if (scavLv === 1) dmg = Math.round(dmg * 1.2);
       else if (scavLv >= 2) dmg = Math.round(dmg * 1.4);
       activeCombat.enemyHp -= dmg;
+      activeCombat.rounds += 1;
+      activeCombat.dmgDealt += dmg;
+      activeCombat.battleCrits += 1;
       gameState.campaign.crits += 1;
       activeCombat.lastFloat = { text: `-${dmg} ${lang === "ZH" ? "伏擊!" : "AMBUSH!"}`, color: "#2dd4bf" };
       activeCombat.battleLogs.unshift({ text: tr("ambushNotice"), cls: "log-teal" });
@@ -1604,6 +1669,7 @@
       const lv = getSkillLv("v_shield");
       campaign.cooldowns.v_shield = 3;
       activeCombat.shieldTurns = 2;
+      activeCombat.rounds += 1;
       SFX.lever();
       activeCombat.battleLogs.unshift({
         text: lang === "ZH" ? `🛡️ 發動【誓約盾牆 Lv.${lv}】！減傷並準備反彈傷害！` : `🛡️ Raised Shield Wall Lv.${lv}!`,
@@ -1637,6 +1703,9 @@
     if (isCrit) SFX.crit(); else SFX.hit();
 
     activeCombat.enemyHp -= dmg;
+    activeCombat.rounds += 1;
+    activeCombat.dmgDealt += dmg;
+    if (isCrit) activeCombat.battleCrits += 1;
     activeCombat.lastFloat = {
       text: isCrit ? `-${dmg} ${lang === "ZH" ? "暴擊!" : "CRIT!"}` : `-${dmg}`,
       color: isCrit ? "#f2cc60" : "#f85149"
@@ -1692,7 +1761,9 @@
       const reflected = Math.max(1, Math.round(raw * refPct));
       activeCombat.shieldTurns -= 1;
       player.hp -= reduced;
+      activeCombat.dmgTaken += reduced;
       activeCombat.enemyHp -= reflected;
+      activeCombat.dmgDealt += reflected;
       SFX.hit();
       activeCombat.battleLogs.unshift({ text: tr("shieldReflectMsg", { dmg: reduced, ref: reflected }), cls: "log-cyan" });
       if (activeCombat.enemyHp <= 0 && player.hp > 0) {
@@ -1701,6 +1772,7 @@
       }
     } else {
       player.hp -= raw;
+      activeCombat.dmgTaken += raw;
       SFX.hurt();
       activeCombat.battleLogs.unshift({
         text: isFrenzy ? tr("frenzyHitMsg", { enemy: eName, dmg: raw }) : tr("enemyHitMsg", { enemy: eName, dmg: raw }),
@@ -1845,6 +1917,10 @@
     const { player, campaign, dungeon } = gameState;
     const cb = activeCombat;
     const eName = getCombatEnemyName(cb);
+    const levelBefore = campaign.level;
+    const hpBefore = player.hp;
+    const stressBefore = campaign.stress;
+
     campaign.kills += 1;
     unlockAchievement("first_blood");
 
@@ -1854,73 +1930,97 @@
     if (resLv === 1) addStress(-6);
     else if (resLv >= 2) { addStress(-10); player.hp = Math.min(player.max_hp, player.hp + 12); }
 
+    const hpRecovered = Math.max(0, player.hp - hpBefore);
+    const stressReduced = Math.max(0, stressBefore - campaign.stress);
+
     const scavLv = getSkillLv("r_scav");
     let bonusGold = scavLv === 1 ? 15 : (scavLv >= 2 ? 25 : 0);
 
+    let totalGold = 0;
+    let totalExp = 0;
+    const drops = []; // { type: "relic"|"reclaim"|"item"|"lore"|"ui"|"boss", id?, text? }
+
     if (cb.kind === "roamer") {
       campaign.roamers = campaign.roamers.filter(m => m !== cb.ref);
-      const g = gainGold((cb.ref.gold || 14) + bonusGold);
-      gainExp(42);
-      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: g }), "log-green");
+      totalGold = gainGold((cb.ref.gold || 14) + bonusGold);
+      totalExp = 42;
+      gainExp(totalExp);
+      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: totalGold }), "log-green");
     } else if (cb.kind === "stalker") {
       campaign.stalkers = campaign.stalkers.filter(s => s !== cb.ref);
-      const g = gainGold(40 + campaign.floor * 5 + bonusGold);
-      gainExp(65);
-      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: g }), "log-yellow");
+      totalGold = gainGold(40 + campaign.floor * 5 + bonusGold);
+      totalExp = 65;
+      gainExp(totalExp);
+      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: totalGold }), "log-yellow");
     } else if (cb.kind === "mimic") {
       unlockAchievement("mimic_slayer");
-      const g = gainGold(45 + campaign.floor * 6 + bonusGold);
-      gainExp(65);
+      totalGold = gainGold(45 + campaign.floor * 6 + bonusGold);
+      totalExp = 65;
+      gainExp(totalExp);
       const unowned = Object.keys(DATA.LEGENDARY_GEAR).filter(id => !player.gear.includes(id));
       if (unowned.length && Math.random() < 0.35) {
         const gId = unowned[Math.floor(Math.random() * unowned.length)];
         equipLegendaryGear(gId);
+        drops.push({ type: "relic", id: gId });
         addLog(tr("chestRelic", { gear: HELPERS.getItemName(gId, lang) }), "log-yellow");
       } else {
-        addToBag("Greater Potion");
+        if (addToBag("Greater Potion")) drops.push({ type: "item", id: "Greater Potion" });
       }
-      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: g }), "log-yellow");
+      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: totalGold }), "log-yellow");
     } else if (cb.kind === "foe") {
       campaign.foe = null;
       unlockAchievement("foe_breaker");
-      const g = gainGold(110 + campaign.floor * 15 + bonusGold);
-      gainExp(140);
+      totalGold = gainGold(110 + campaign.floor * 15 + bonusGold);
+      totalExp = 140;
+      gainExp(totalExp);
       const shard = pickRandomUnownedLore();
-      if (shard) unlockLoreShard(shard.id);
-      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: g }), "log-yellow");
+      if (shard) {
+        unlockLoreShard(shard.id);
+        drops.push({ type: "lore", id: shard.id });
+      }
+      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: totalGold }), "log-yellow");
     } else if (cb.kind === "nemesis") {
       const nem = cb.ref;
       campaign.nemesis = null;
       meta.nemeses = meta.nemeses.filter(n => n.id !== nem.id);
       saveMeta();
       unlockAchievement("blood_debt");
-      const g = gainGold(75 + campaign.floor * 10 + bonusGold);
-      gainExp(100);
+      totalGold = gainGold(75 + campaign.floor * 10 + bonusGold);
+      totalExp = 100;
+      gainExp(totalExp);
       if (nem.stolenGear) {
         equipLegendaryGear(nem.stolenGear);
-        addLog(tr("nemesisReclaimMsg", { name: eName, gear: HELPERS.getItemName(nem.stolenGear, lang), gold: g }), "log-yellow");
+        drops.push({ type: "reclaim", id: nem.stolenGear });
+        addLog(tr("nemesisReclaimMsg", { name: eName, gear: HELPERS.getItemName(nem.stolenGear, lang), gold: totalGold }), "log-yellow");
       } else {
-        addLog(tr("defeatEnemyMsg", { enemy: eName, gold: g }), "log-yellow");
+        addLog(tr("defeatEnemyMsg", { enemy: eName, gold: totalGold }), "log-yellow");
       }
       const shard = pickRandomUnownedLore();
-      if (shard) unlockLoreShard(shard.id);
+      if (shard) {
+        unlockLoreShard(shard.id);
+        drops.push({ type: "lore", id: shard.id });
+      }
     } else if (cb.kind === "boss") {
       dungeon[player.y][player.x] = ".";
       campaign.boss_defeated = true;
       if (campaign.affliction && campaign.stress >= 100) unlockAchievement("mad_king");
-      const g = gainGold(45 + campaign.floor * 10 + bonusGold);
-      gainExp(100);
+      totalGold = gainGold(45 + campaign.floor * 10 + bonusGold);
+      totalExp = 100;
+      gainExp(totalExp);
       const shard = pickRandomUnownedLore();
       if (shard) {
         unlockLoreShard(shard.id);
+        drops.push({ type: "lore", id: shard.id });
         addLog(tr("chestLore", { title: shard.title[lang] }), "log-cyan");
       }
+      drops.push({ type: "boss" });
       addLog(tr("bossWin", { boss: eName }), "log-green");
     }
 
     // Bonus gold if foe was transmuted into Giant Golden Slime
     if (cb.isGoldenSlime) {
       const slimeBonus = gainGold(65 + campaign.floor * 12);
+      totalGold += slimeBonus;
       addLog(`✨ ${tr("slimeName")} (+${slimeBonus} ${tr("gold")})!`, "log-yellow");
     }
 
@@ -1929,16 +2029,108 @@
       if (campaign.uiDevoured.devouredBy === cb.enemyUid || ["boss", "foe", "nemesis"].includes(cb.kind)) {
         campaign.uiDevoured = { map: false, hp: false, devouredBy: null };
         const restoreMsg = tr("devourRestored", { enemy: eName });
+        drops.push({ type: "ui" });
         addLog(restoreMsg, "log-cyan");
         showToast(restoreMsg, "toast-lore");
       }
     }
 
+    const summary = {
+      cbSnapshot: { kind: cb.kind, ref: cb.ref, isGoldenSlime: cb.isGoldenSlime },
+      ambushed: cb.ambushed,
+      rounds: Math.max(1, cb.rounds),
+      dmgDealt: cb.dmgDealt,
+      dmgTaken: cb.dmgTaken,
+      battleCrits: cb.battleCrits,
+      goldEarned: totalGold,
+      expEarned: totalExp,
+      leveledUp: campaign.level > levelBefore,
+      newLevel: campaign.level,
+      hpRecovered,
+      stressReduced,
+      drops
+    };
+
     clearIncantTimer();
     incantState = null;
     activeCombat = null;
-    closeModal();
+    SFX.chest();
     renderAll();
+    openBattleSummaryModal(summary);
+  }
+
+  function openBattleSummaryModal(summary) {
+    activeModal = { type: "battleSummary", data: summary };
+    const { campaign } = gameState;
+    const eName = getCombatEnemyName(summary.cbSnapshot);
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-gold";
+
+    const tags = [];
+    if (summary.ambushed) tags.push(`<span class="victory-badge teal">${tr("victoryTagAmbush")}</span>`);
+    if (summary.cbSnapshot.isGoldenSlime) tags.push(`<span class="victory-badge">${tr("victoryTagSlime")}</span>`);
+    if (summary.cbSnapshot.kind === "boss") tags.push(`<span class="victory-badge purple">${tr("victoryTagBoss")}</span>`);
+    if (summary.cbSnapshot.kind === "foe") tags.push(`<span class="victory-badge">${tr("victoryTagFoe")}</span>`);
+    if (summary.cbSnapshot.kind === "nemesis") tags.push(`<span class="victory-badge">${tr("victoryTagNemesis")}</span>`);
+
+    const lootRows = [
+      `<div class="victory-loot-item">${tr("victoryGold", { gold: summary.goldEarned })}</div>`,
+      `<div class="victory-loot-item cyan">${tr("victoryExp", { exp: summary.expEarned, cur: campaign.exp })}</div>`
+    ];
+    if (summary.hpRecovered > 0) {
+      lootRows.push(`<div class="victory-loot-item green">${tr("victoryPassiveHeal", { hp: summary.hpRecovered })}</div>`);
+    }
+    if (summary.stressReduced > 0) {
+      lootRows.push(`<div class="victory-loot-item teal">${tr("victoryPassiveStress", { st: summary.stressReduced })}</div>`);
+    }
+    for (const d of summary.drops) {
+      if (d.type === "relic") lootRows.push(`<div class="victory-loot-item">${tr("victoryLootRelic", { gear: HELPERS.getItemName(d.id, lang) })}</div>`);
+      else if (d.type === "reclaim") lootRows.push(`<div class="victory-loot-item">${tr("victoryLootReclaim", { gear: HELPERS.getItemName(d.id, lang) })}</div>`);
+      else if (d.type === "item") lootRows.push(`<div class="victory-loot-item green">${tr("victoryLootItem", { item: HELPERS.getItemName(d.id, lang) })}</div>`);
+      else if (d.type === "lore") {
+        const sh = DATA.LORE_SHARDS.find(s => s.id === d.id);
+        if (sh) lootRows.push(`<div class="victory-loot-item cyan">${tr("victoryLootLore", { title: sh.title[lang] })}</div>`);
+      } else if (d.type === "ui") {
+        lootRows.push(`<div class="victory-loot-item cyan">${tr("devourRestored", { enemy: eName })}</div>`);
+      } else if (d.type === "boss") {
+        lootRows.push(`<div class="victory-loot-item green">${tr("victoryBossGate")}</div>`);
+      }
+    }
+
+    const hasPts = campaign.attr_points > 0 || campaign.talent_points > 0;
+
+    m.innerHTML = `
+      <h2 class="text-gold">⚔️ ${tr("victoryTitle", { enemy: eName })}</h2>
+      ${tags.length ? `<div class="victory-badge-row">${tags.join("")}</div>` : ""}
+      <div class="victory-stats-grid mono">
+        <div class="victory-stat-card">
+          <span class="victory-stat-label">${tr("victoryRounds")}</span>
+          <span class="victory-stat-val text-cyan">${summary.rounds}</span>
+        </div>
+        <div class="victory-stat-card">
+          <span class="victory-stat-label">${tr("victoryDmgDealt")}</span>
+          <span class="victory-stat-val text-gold">${summary.dmgDealt}</span>
+        </div>
+        <div class="victory-stat-card">
+          <span class="victory-stat-label">${tr("victoryDmgTaken")}</span>
+          <span class="victory-stat-val text-red">${summary.dmgTaken}</span>
+        </div>
+        <div class="victory-stat-card">
+          <span class="victory-stat-label">${tr("victoryCrits")}</span>
+          <span class="victory-stat-val text-magenta">${summary.battleCrits}</span>
+        </div>
+      </div>
+      ${summary.leveledUp ? `<div class="victory-levelup-banner">${tr("victoryLevelUp", { lv: summary.newLevel })}</div>` : ""}
+      <div class="modal-section">
+        <div style="font-size:0.78rem; color:var(--muted); font-weight:700;">${tr("victoryRewardsHeader")}</div>
+        <div class="victory-loot-list">${lootRows.join("")}</div>
+      </div>
+      <div class="modal-actions">
+        ${hasPts ? `<button class="purple" onclick="window.AOA.openBuildModal('attrs', false)">${tr("victoryBuildBtn", { ap: campaign.attr_points, tp: campaign.talent_points })}</button>` : ""}
+        <button class="success" onclick="window.AOA.closeModal()">${tr("victoryContinueBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
   }
 
   /* ==============================
@@ -2115,6 +2307,9 @@
     const intMult = 1 + player.int * 0.035;
     const { dmg, isCrit } = calcPlayerDamage(spell.dmgMult * intMult, spell.ignoreArmor, false);
     activeCombat.enemyHp -= dmg;
+    activeCombat.rounds += 1;
+    activeCombat.dmgDealt += dmg;
+    if (isCrit) activeCombat.battleCrits += 1;
     activeCombat.lastFloat = {
       text: `-${dmg} ✨${isCrit ? "!" : ""}`,
       color: "#39c5cf"
@@ -2184,6 +2379,8 @@
       SFX.boom();
       const selfDmg = Math.max(1, Math.round(player.max_hp * 0.15));
       player.hp -= selfDmg;
+      activeCombat.dmgTaken += selfDmg;
+      activeCombat.rounds += 1;
       addStress(12);
       activeCombat.lastFloat = { text: `-${selfDmg} 💥`, color: "#f85149" };
       if (player.hp <= 0) {
@@ -2208,6 +2405,7 @@
     if (!activeCombat) return;
     SFX.sheep();
     activeCombat.sheepTurns = Math.max(0, activeCombat.sheepTurns - 1);
+    activeCombat.rounds += 1;
     activeCombat.lastFloat = { text: "🐑 BAAA!", color: "#f2cc60" };
     activeCombat.battleLogs.unshift({ text: tr("sheepBaaLog"), cls: "log-yellow" });
     if (enemyCounterattack()) {
@@ -3116,6 +3314,52 @@
     document.getElementById("modal-backdrop").classList.remove("hidden");
   }
 
+  function openCodexModal(tab = "all") {
+    activeModal = { type: "codex", data: { tab } };
+    const m = document.getElementById("modal-content");
+    m.className = "modal";
+
+    let bodyHtml = "";
+    if (tab === "rules") {
+      bodyHtml = DATA.GUIDE_CARDS.map(g => `
+        <div class="guide-card ${g.cls}" style="margin:0.5rem 0;">
+          <h3>${g.title[lang]}</h3>
+          <p>${g.body[lang]}</p>
+        </div>
+      `).join("");
+    } else {
+      const items = DATA.LEGEND_ITEMS.filter(it => {
+        if (tab === "monsters") return it.cat === "monster";
+        if (tab === "objects") return it.cat !== "monster";
+        return true;
+      });
+      bodyHtml = `<div class="codex-grid">${items.map(it => `
+        <div class="codex-card">
+          <div class="codex-head">
+            <span class="legend-code" style="background:${it.bg}; color:${it.fg};">${it.code}</span>
+            <span>${it.icon} ${it.label[lang]}</span>
+          </div>
+          <div class="codex-desc">${it.detail ? it.detail[lang] : ""}</div>
+        </div>
+      `).join("")}</div>`;
+    }
+
+    m.innerHTML = `
+      <h2 class="text-cyan">📖 ${tr("codexTitle")}</h2>
+      <div class="modal-tabs">
+        <button class="modal-tab ${tab === "all" ? "active" : ""}" onclick="window.AOA.openCodexModal('all')">${tr("codexTabAll")}</button>
+        <button class="modal-tab ${tab === "monsters" ? "active" : ""}" onclick="window.AOA.openCodexModal('monsters')">${tr("codexTabMonsters")}</button>
+        <button class="modal-tab ${tab === "objects" ? "active" : ""}" onclick="window.AOA.openCodexModal('objects')">${tr("codexTabObjects")}</button>
+        <button class="modal-tab ${tab === "rules" ? "active" : ""}" onclick="window.AOA.openCodexModal('rules')">${tr("codexTabRules")}</button>
+      </div>
+      ${bodyHtml}
+      <div class="modal-actions">
+        <button class="primary" onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
   function rerenderActiveModal() {
     if (!activeModal) return;
     const { type, data } = activeModal;
@@ -3134,6 +3378,8 @@
     else if (type === "archive") openArchiveModal(data.cat);
     else if (type === "nemesis") openNemesisModal();
     else if (type === "achievements") openAchievementsModal();
+    else if (type === "codex") openCodexModal(data.tab);
+    else if (type === "battleSummary") openBattleSummaryModal(data);
   }
 
   function closeModal() {
@@ -3169,6 +3415,7 @@
     $("lbl-nemesis").textContent = tr("nemesisBtn");
     $("nemesis-count").textContent = meta.nemeses.length;
     $("lbl-ach").textContent = tr("achBtn");
+    if ($("lbl-codex")) $("lbl-codex").textContent = tr("codexBtn");
     $("ach-count").textContent = `${meta.achievements.length}/${Object.keys(DATA.ACHIEVEMENTS).length}`;
     $("btn-lang").textContent = tr("langBtn");
     $("lbl-save").textContent = tr("saveBtn");
@@ -3356,6 +3603,19 @@
     if (uiDev.hp) {
       hazards.push(`<span class="hazard-tag hazard-ui-devour">${tr("devourHpTag")}</span>`);
     }
+    if (campaign.lever) {
+      const st = campaign.lever.pulled ? (lang === "ZH" ? "已開啟密室" : "Vault Open") : (lang === "ZH" ? "未啟動" : "Locked");
+      hazards.push(`<span class="hazard-tag hazard-lever">${tr("leverVaultTag", { status: st })}</span>`);
+    }
+    if (campaign.sealLevers && campaign.sealLevers.length) {
+      const done = campaign.sealLevers.filter(s => s.pulled).length;
+      const tot = campaign.sealLevers.length;
+      const st = campaign.wardenWeakened ? (lang === "ZH" ? "已共鳴削弱領主" : "Warden Weakened") : `${done}/${tot}`;
+      hazards.push(`<span class="hazard-tag hazard-lever">${tr("leverSealTag", { status: st })}</span>`);
+      if (campaign.sealSyncTimer > 0 && !campaign.wardenWeakened) {
+        hazards.push(`<span class="hazard-tag hazard-lever-urgent">${tr("leverSyncTag", { turns: campaign.sealSyncTimer })}</span>`);
+      }
+    }
     $("hazard-row").innerHTML = hazards.join("");
     $("hazard-row").classList.toggle("hidden", !hazards.length);
 
@@ -3420,6 +3680,10 @@
           } else if (campaign.lever && campaign.lever.x === x && campaign.lever.y === y) {
             cls = campaign.lever.pulled ? "tile tile-lever-on" : "tile tile-lever";
             icon = "⚙️"; code = campaign.lever.pulled ? "ON" : "⚙";
+          } else if (campaign.sealLevers && campaign.sealLevers.some(sl => sl.x === x && sl.y === y)) {
+            const sl = campaign.sealLevers.find(s => s.x === x && s.y === y);
+            cls = sl.pulled ? "tile tile-lever-on" : "tile tile-lever-seal";
+            icon = "🔮"; code = sl.pulled ? "ON" : `S${sl.id}`;
           } else if (campaign.shrine && !campaign.shrine.used && campaign.shrine.x === x && campaign.shrine.y === y) {
             cls = "tile tile-shrine"; icon = "🪦"; code = "🪦";
           } else if (campaign.altar && campaign.altar.x === x && campaign.altar.y === y) {
@@ -3445,11 +3709,13 @@
           const trap = (blindSeer || isMem) && campaign.traps.find(t => t.x === x && t.y === y && (t.revealed || blindSeer));
           const isPortal = (blindSeer || isMem) && campaign.portal && campaign.portal[0] === x && campaign.portal[1] === y;
           const isLever = (blindSeer || isMem) && campaign.lever && campaign.lever.x === x && campaign.lever.y === y;
+          const sealTile = (blindSeer || isMem) && campaign.sealLevers && campaign.sealLevers.find(sl => sl.x === x && sl.y === y);
 
           if (chest) { cls = "tile tile-chest"; icon = "🎁"; code = "C"; }
           else if (trap) { cls = "tile tile-trap-revealed"; icon = "⚠️"; code = "^"; }
           else if (isPortal) { cls = "tile tile-portal"; icon = "🌀"; code = "🌀"; }
           else if (isLever) { cls = campaign.lever.pulled ? "tile tile-lever-on" : "tile tile-lever"; icon = "⚙️"; code = "⚙"; }
+          else if (sealTile) { cls = sealTile.pulled ? "tile tile-lever-on" : "tile tile-lever-seal"; icon = "🔮"; code = `S${sealTile.id}`; }
           else if (isMem) {
             const t = dungeon[y][x];
             if (t === "#") { cls = "tile tile-wall"; icon = "🧱"; code = ""; }
@@ -3550,7 +3816,13 @@
       else if (!activeModal) openBuildModal("attrs", false);
       return;
     }
-    if (activeModal) return;
+    if (activeModal) {
+      if (activeModal.type === "battleSummary" && (e.key === "Enter" || e.code === "Space" || e.key === "Escape")) {
+        e.preventDefault();
+        closeModal();
+      }
+      return;
+    }
     if (k === "W" || e.key === "ArrowUp") { e.preventDefault(); handleMove(0, -1); }
     else if (k === "S" || e.key === "ArrowDown") { e.preventDefault(); handleMove(0, 1); }
     else if (k === "A" || e.key === "ArrowLeft") { e.preventDefault(); handleMove(-1, 0); }
@@ -3628,6 +3900,7 @@
     openArchiveModal,
     openNemesisModal,
     openAchievementsModal,
+    openCodexModal,
     closeModal,
     init() {
       renderAll();
