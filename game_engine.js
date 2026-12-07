@@ -1,0 +1,3637 @@
+/* ==========================================================================
+   Ashes of Aurelia — Core Tactical Engine, Ecosystem AI, Typing Incantations & Meta UI Curses (game_engine.js)
+   Requires: game_data.js (window.GAME_DATA, window.GAME_HELPERS)
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  const DATA = window.GAME_DATA;
+  const HELPERS = window.GAME_HELPERS;
+  const CFG = DATA.CONFIG;
+
+  /* ==============================
+     RUNTIME & META STATE
+     ============================== */
+  let lang = "ZH";
+  let selectedDiff = "1";
+  let guideOpen = false;
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  let gameState = null;
+  let activeCombat = null;
+  let activeModal = null; // { type, data }
+  let trapFlashTimer = null;
+  let incantState = null; // { mode: "pick"|"typing", spell, typed, endTime, totalMs, timerId }
+
+  function clearIncantTimer() {
+    if (incantState && incantState.timerId) {
+      clearInterval(incantState.timerId);
+      incantState.timerId = null;
+    }
+  }
+
+  /* ==============================
+     8-BIT WEB AUDIO SYNTHESIZER
+     ============================== */
+  function playTone(freq, duration = 0.08, type = "square", delay = 0, vol = 0.055) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    } catch (_) {}
+  }
+
+  const SFX = {
+    step: () => playTone(200, 0.035, "triangle", 0, 0.038),
+    wall: () => playTone(105, 0.075, "sawtooth", 0, 0.045),
+    hit: () => { playTone(310, 0.06, "square", 0); playTone(175, 0.085, "sawtooth", 0.04); },
+    crit: () => { playTone(520, 0.07, "square", 0); playTone(790, 0.12, "square", 0.05); playTone(140, 0.16, "sawtooth", 0.08, 0.075); },
+    hurt: () => { playTone(165, 0.11, "sawtooth", 0, 0.065); playTone(110, 0.14, "sawtooth", 0.06, 0.065); },
+    dodge: () => { playTone(480, 0.05, "sine", 0); playTone(640, 0.06, "sine", 0.04); },
+    chest: () => { playTone(523, 0.07, "triangle", 0); playTone(659, 0.07, "triangle", 0.07); playTone(784, 0.14, "triangle", 0.14); },
+    heal: () => { playTone(440, 0.08, "sine", 0); playTone(660, 0.13, "sine", 0.07); },
+    levelUp: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.095, "square", i * 0.075)); },
+    boom: () => { playTone(120, 0.22, "sawtooth", 0, 0.09); playTone(68, 0.28, "square", 0.05, 0.08); },
+    stealth: () => { playTone(380, 0.09, "sine", 0, 0.04); playTone(260, 0.12, "sine", 0.06, 0.04); },
+    lever: () => { playTone(280, 0.07, "square", 0); playTone(420, 0.11, "square", 0.08); },
+    afflict: () => { [220, 196, 175, 130].forEach((f, i) => playTone(f, 0.15, "sawtooth", i * 0.1, 0.07)); },
+    portal: () => { [330, 440, 660, 880].forEach((f, i) => playTone(f, 0.1, "sine", i * 0.07, 0.06)); },
+    trapPing: () => playTone(880, 0.05, "sine", 0, 0.03),
+    chantOk: () => { [440, 554, 659, 880].forEach((f, i) => playTone(f, 0.08, "triangle", i * 0.05, 0.06)); },
+    sheep: () => { playTone(520, 0.14, "sawtooth", 0, 0.06); playTone(460, 0.18, "sawtooth", 0.14, 0.06); },
+    glitch: () => { playTone(95, 0.1, "sawtooth", 0, 0.07); playTone(620, 0.06, "square", 0.05, 0.05); playTone(120, 0.14, "sawtooth", 0.1, 0.07); },
+    heartbeat: () => { playTone(72, 0.12, "sine", 0, 0.09); playTone(64, 0.14, "sine", 0.16, 0.07); },
+    death: () => { [290, 230, 170, 110].forEach((f, i) => playTone(f, 0.2, "sawtooth", i * 0.16, 0.075)); }
+  };
+
+  /* ==============================
+     META PERSISTENCE (VAULT, LORE, NEMESIS, GRAVES, ACHIEVEMENTS)
+     ============================== */
+  function defaultMeta() {
+    return {
+      lang: "ZH",
+      vault: { gold: 0, gear: [] },
+      lore: [],
+      achievements: [],
+      equippedTitle: "novice",
+      nemeses: [],
+      graves: [],
+      endings: [],
+      deepestFloor: 0
+    };
+  }
+
+  function loadMeta() {
+    try {
+      const raw = localStorage.getItem(CFG.META_KEY);
+      if (!raw) return defaultMeta();
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultMeta(), parsed, {
+        vault: Object.assign({ gold: 0, gear: [] }, parsed.vault || {})
+      });
+    } catch (_) {
+      return defaultMeta();
+    }
+  }
+
+  let meta = loadMeta();
+  lang = meta.lang || "ZH";
+
+  function saveMeta() {
+    meta.lang = lang;
+    try { localStorage.setItem(CFG.META_KEY, JSON.stringify(meta)); } catch (_) {}
+  }
+
+  /* ==============================
+     TRANSLATION & TOAST HELPERS
+     ============================== */
+  function tr(key, vars = {}) {
+    let s = (DATA.I18N[lang] && DATA.I18N[lang][key]) || DATA.I18N.EN[key] || key;
+    for (const [k, v] of Object.entries(vars)) {
+      s = s.replaceAll(`{${k}}`, String(v));
+    }
+    return s;
+  }
+
+  function showToast(text, cls = "") {
+    const box = document.getElementById("toast-container");
+    if (!box) return;
+    const el = document.createElement("div");
+    el.className = `toast ${cls}`.trim();
+    el.textContent = text;
+    box.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transition = "opacity 0.25s ease";
+      setTimeout(() => el.remove(), 260);
+    }, 3200);
+  }
+
+  function addLog(text, color = "") {
+    if (!gameState) return;
+    gameState.logs.unshift({ text, color });
+    if (gameState.logs.length > 45) gameState.logs.pop();
+  }
+
+  function unlockAchievement(id) {
+    if (!DATA.ACHIEVEMENTS[id]) return;
+    if (meta.achievements.includes(id)) return;
+    meta.achievements.push(id);
+    saveMeta();
+    SFX.levelUp();
+    const title = DATA.ACHIEVEMENTS[id].title[lang];
+    showToast(`🏆 ${lang === "ZH" ? "解鎖成就" : "Achievement"}: ${title}`, "");
+  }
+
+  function unlockLoreShard(shardId) {
+    const shard = DATA.LORE_SHARDS.find(s => s.id === shardId);
+    if (!shard) return false;
+    if (!meta.lore.includes(shardId)) {
+      meta.lore.push(shardId);
+      saveMeta();
+      showToast(`📜 ${lang === "ZH" ? "收錄故事碎片" : "Lore Shard"}: ${shard.title[lang]}`, "toast-lore");
+      if (meta.lore.length >= 6) unlockAchievement("lore_collector");
+      return true;
+    }
+    return false;
+  }
+
+  function pickRandomUnownedLore() {
+    const missing = DATA.LORE_SHARDS.filter(s => !meta.lore.includes(s.id));
+    if (!missing.length) return null;
+    return missing[Math.floor(Math.random() * missing.length)];
+  }
+
+  function countLoreByCat(cat) {
+    return DATA.LORE_SHARDS.filter(s => s.cat === cat && meta.lore.includes(s.id)).length;
+  }
+
+  /* ==============================
+     STAT & BUILD CALCULATORS
+     ============================== */
+  function getDiffCfg(c = null) {
+    const k = c ? (c.diff_key || "1") : selectedDiff;
+    return DATA.DIFFICULTIES[k] || DATA.DIFFICULTIES["1"];
+  }
+
+  function getSkillLv(skillId) {
+    if (!gameState) return 0;
+    return gameState.campaign.skills[skillId] || 0;
+  }
+
+  function hasGear(gearId) {
+    return !!(gameState && gameState.player.gear.includes(gearId));
+  }
+
+  function hasPact(pactId) {
+    return !!(gameState && gameState.campaign.pacts.includes(pactId));
+  }
+
+  function getPlayerAtk() {
+    const { player, campaign } = gameState;
+    let atk = player.atk + player.str * 2;
+    if (hasPact("blood_chalice")) atk = Math.round(atk * 1.65);
+    if (campaign.affliction === "fearful") atk = Math.round(atk * 0.85);
+    if (campaign.affliction === "frenzied") atk = Math.round(atk * 1.30);
+    return Math.max(1, atk);
+  }
+
+  function getPlayerDodge() {
+    const { player } = gameState;
+    let dodge = Math.min(0.45, player.agi * 0.02);
+    const keen = getSkillLv("r_keen");
+    if (keen === 1) dodge += 0.10;
+    else if (keen >= 2) dodge += 0.18;
+    return Math.min(0.60, dodge);
+  }
+
+  function getPlayerCritChance() {
+    return Math.min(0.65, 0.14 + gameState.player.agi * 0.02);
+  }
+
+  function getPlayerCritMult() {
+    let mult = 1.85 + gameState.player.str * 0.04;
+    if (meta.equippedTitle === "madking" && gameState.campaign.stress >= 60) {
+      mult += 0.20;
+    }
+    return mult;
+  }
+
+  function getEffectiveVision(c = gameState.campaign) {
+    if (c.pacts.includes("blind_prophet")) return 1;
+    const cfg = getDiffCfg(c);
+    let vis = c.vision;
+    if (c.skills && (c.skills.r_keen || 0) >= 2) vis += 1;
+    if (gameState && hasGear("eternal_torch")) {
+      vis += 2;
+      return vis; // Everflame Torch dispels miasma
+    }
+    if (c.floor >= cfg.miasma_floor) vis -= 1;
+    return Math.max(1, vis);
+  }
+
+  function isBloodlust(c = gameState.campaign) {
+    return c.floor >= getDiffCfg(c).hunter_frenzy_floor;
+  }
+
+  function getShopQuotaMax(c = gameState.campaign) {
+    let q = getDiffCfg(c).shop_quota;
+    if ((c.skills && c.skills.a_transmute >= 1)) q += 1;
+    return q;
+  }
+
+  function getCommanderName(c = gameState.campaign) {
+    const cls = DATA.CLASSES[c.class_id].name[lang];
+    return lang === "ZH" ? `指揮官（${cls}）` : `Commander (${cls})`;
+  }
+
+  function addStress(rawAmt) {
+    if (!gameState || rawAmt === 0) return;
+    const { player, campaign } = gameState;
+    if (rawAmt > 0) {
+      let mult = getDiffCfg(campaign).stress_mult;
+      mult *= Math.max(0.55, 1 - player.int * 0.02);
+      const ward = getSkillLv("a_ward");
+      if (ward === 1) mult *= 0.75;
+      else if (ward >= 2) mult *= 0.60;
+      if (meta.equippedTitle === "chronicler") mult *= 0.85;
+      if (countLoreByCat("pact") >= 4) mult *= 0.85;
+      const finalAmt = Math.max(1, Math.round(rawAmt * mult));
+      campaign.stress = Math.min(CFG.STRESS_MAX, campaign.stress + finalAmt);
+      if (campaign.stress >= CFG.STRESS_MAX && !campaign.affliction) {
+        const keys = Object.keys(DATA.AFFLICTIONS);
+        const pick = keys[Math.floor(Math.random() * keys.length)];
+        campaign.affliction = pick;
+        SFX.afflict();
+        addLog(tr("afflictTrigger", { aff: DATA.AFFLICTIONS[pick].name[lang] }), "log-magenta");
+        showToast(`🧠 ${DATA.AFFLICTIONS[pick].name[lang]}!`, "toast-purple");
+      }
+    } else {
+      campaign.stress = Math.max(0, campaign.stress + rawAmt);
+      if (campaign.affliction && campaign.stress < 70) {
+        const old = DATA.AFFLICTIONS[campaign.affliction].name[lang];
+        campaign.affliction = null;
+        addLog(tr("afflictCure", { aff: old }), "log-teal");
+      }
+    }
+  }
+
+  function gainGold(rawAmt) {
+    const mult = hasPact("gilded_burden") ? 2 : 1;
+    const gained = Math.round(rawAmt * mult);
+    gameState.player.gold += gained;
+    return gained;
+  }
+
+  function gainExp(amount) {
+    const { player, campaign } = gameState;
+    campaign.exp += amount;
+    while (campaign.exp >= 100) {
+      campaign.exp -= 100;
+      campaign.level += 1;
+      campaign.talent_points += 1;
+      campaign.attr_points += 2;
+      player.max_hp += 10;
+      player.hp = Math.min(player.max_hp, player.hp + 20);
+      player.atk += 2;
+      SFX.levelUp();
+      addLog(tr("lvlUp", { lv: campaign.level }), "log-cyan");
+    }
+  }
+
+  function addToBag(itemId) {
+    const { player } = gameState;
+    if (player.inventory.length >= CFG.BAG_LIMIT) return false;
+    player.inventory.push(itemId);
+    return true;
+  }
+
+  /* ==============================
+     PROCEDURAL DUNGEON GENERATOR (10x10 -> 14x14)
+     ============================== */
+  function generateFloor(floor, diffCfg) {
+    const size = HELPERS.getMapSizeForFloor(floor);
+    const grid = Array.from({ length: size }, () => Array(size).fill("#"));
+    const maxC = size - 2;
+
+    // 1. Primary winding spine from (1,1) to (maxC, maxC)
+    let cx = 1, cy = 1;
+    grid[cy][cx] = ".";
+    while (cx !== maxC || cy !== maxC) {
+      const moves = [];
+      if (cx < maxC) moves.push([1, 0]);
+      if (cy < maxC) moves.push([0, 1]);
+      if (cx > 1 && Math.random() < 0.28) moves.push([-1, 0]);
+      if (cy > 1 && Math.random() < 0.28) moves.push([0, -1]);
+      const [dx, dy] = moves[Math.floor(Math.random() * moves.length)];
+      cx = Math.max(1, Math.min(maxC, cx + dx));
+      cy = Math.max(1, Math.min(maxC, cy + dy));
+      grid[cy][cx] = ".";
+    }
+
+    // 2. Carve interconnected rooms & tactical corridors for kiting/flanking
+    const roomCount = 4 + Math.floor(size / 3);
+    for (let r = 0; r < roomCount; r++) {
+      const rw = 2 + Math.floor(Math.random() * 2);
+      const rh = 2 + Math.floor(Math.random() * 2);
+      const rx = 1 + Math.floor(Math.random() * (size - rw - 2));
+      const ry = 1 + Math.floor(Math.random() * (size - rh - 2));
+      for (let y = ry; y < ry + rh; y++) {
+        for (let x = rx; x < rx + rw; x++) grid[y][x] = ".";
+      }
+      // Connect room center to (1,1) or spine via L-corridor
+      let tx = rx, ty = ry;
+      const targetX = Math.max(1, Math.min(maxC, Math.floor(size / 2)));
+      const targetY = Math.max(1, Math.min(maxC, Math.floor(size / 2)));
+      while (tx !== targetX) { tx += tx < targetX ? 1 : -1; grid[ty][tx] = "."; }
+      while (ty !== targetY) { ty += ty < targetY ? 1 : -1; grid[ty][tx] = "."; }
+    }
+
+    // 3. Carve a central rectangular patrol loop (for FOE from Floor 2+)
+    const loopMin = 3;
+    const loopMax = size - 4;
+    const foeLoop = [];
+    for (let x = loopMin; x <= loopMax; x++) { grid[loopMin][x] = "."; foeLoop.push([x, loopMin]); }
+    for (let y = loopMin + 1; y <= loopMax; y++) { grid[y][loopMax] = "."; foeLoop.push([loopMax, y]); }
+    for (let x = loopMax - 1; x >= loopMin; x--) { grid[loopMax][x] = "."; foeLoop.push([x, loopMax]); }
+    for (let y = loopMax - 1; y > loopMin; y--) { grid[y][loopMin] = "."; foeLoop.push([loopMin, y]); }
+
+    // 4. Carve a Spatial Puzzle Vault alcove in top-right corner: locked door + treasure tile
+    const doorPos = [maxC - 1, 1];
+    const vaultPos = [maxC, 1];
+    grid[1][maxC - 2] = ".";
+    grid[2][maxC - 2] = ".";
+    grid[doorPos[1]][doorPos[0]] = "L"; // Sealed stone door until lever is pulled
+    grid[vaultPos[1]][vaultPos[0]] = ".";
+    grid[2][maxC] = "#";
+    grid[2][maxC - 1] = "#";
+    // Ensure corridor connects to (maxC-2, 1)
+    let bx = maxC - 2, by = 1;
+    while (by < loopMin) { by += 1; grid[by][bx] = "."; }
+    while (bx > loopMin) { bx -= 1; grid[by][bx] = "."; }
+
+    // Gather walkable tiles excluding start, vault alcove, and door
+    const excluded = new Set([`1,1`, `${doorPos[0]},${doorPos[1]}`, `${vaultPos[0]},${vaultPos[1]}`]);
+    const open = [];
+    for (let y = 1; y <= maxC; y++) {
+      for (let x = 1; x <= maxC; x++) {
+        if (grid[y][x] === "." && !excluded.has(`${x},${y}`)) open.push([x, y]);
+      }
+    }
+    open.sort(() => Math.random() - 0.5);
+
+    // Place Exit & Boss far from (1,1)
+    const far = [...open].sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]));
+    const exitPos = far[0];
+    const bossPos = far[1];
+    grid[exitPos[1]][exitPos[0]] = "D";
+    grid[bossPos[1]][bossPos[0]] = "B";
+
+    const used = new Set([`1,1`, `${exitPos[0]},${exitPos[1]}`, `${bossPos[0]},${bossPos[1]}`, `${doorPos[0]},${doorPos[1]}`, `${vaultPos[0]},${vaultPos[1]}`]);
+    const takeTile = (preferFar = false) => {
+      const avail = open.filter(p => !used.has(`${p[0]},${p[1]}`));
+      if (!avail.length) return null;
+      if (preferFar) avail.sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]));
+      const pick = avail[0];
+      used.add(`${pick[0]},${pick[1]}`);
+      return pick;
+    };
+
+    // Rune Lever (placed away from top-right vault)
+    const leverPos = takeTile(false);
+    const lever = leverPos ? { x: leverPos[0], y: leverPos[1], pulled: false } : null;
+
+    // Extraction Portal
+    const portal = takeTile(false);
+
+    // Black Market Smuggler
+    const merchant = takeTile(false);
+
+    // Blood Altar (Floors 2, 5, 8, 11 or 40% in Endless)
+    let altar = null;
+    if ([2, 5, 8, 11].includes(floor) || (floor >= 13 && Math.random() < 0.4)) {
+      const ap = takeTile(false);
+      if (ap) altar = { x: ap[0], y: ap[1] };
+    }
+
+    // Ancestral Gravestone (uses fallen grave if available, else veteran grave on floors 3, 6, 9)
+    let shrine = null;
+    const matchGrave = meta.graves.find(g => g.floor === floor) || meta.graves[0];
+    if (matchGrave && (matchGrave.floor === floor || floor % 2 === 1)) {
+      const sp = takeTile(false);
+      if (sp) shrine = { x: sp[0], y: sp[1], used: false, grave: matchGrave };
+    } else if (floor >= 3 && floor % 3 === 0) {
+      const sp = takeTile(false);
+      if (sp) {
+        shrine = {
+          x: sp[0], y: sp[1], used: false,
+          grave: {
+            nameEN: "Unknown First-Legion Captain",
+            nameZH: "無名先鋒軍百夫長",
+            floor,
+            causeKey: "causeStarve"
+          }
+        };
+      }
+    }
+
+    // Chests (1 guaranteed high-tier chest inside locked vault + 2 normal chests with 18% Mimic chance)
+    const chests = [{ x: vaultPos[0], y: vaultPos[1], isMimic: false, isVault: true }];
+    for (let i = 0; i < 2; i++) {
+      const cp = takeTile(false);
+      if (cp) chests.push({ x: cp[0], y: cp[1], isMimic: Math.random() < 0.18, isVault: false });
+    }
+
+    // Powder Barrels (2-3 per floor)
+    const barrels = [];
+    const barrelCount = 2 + (size >= 12 ? 1 : 0);
+    for (let i = 0; i < barrelCount; i++) {
+      const bp = takeTile(false);
+      if (bp) barrels.push({ x: bp[0], y: bp[1] });
+    }
+
+    // Flashing Vanishing Traps
+    const traps = [];
+    const trapCount = 2 + Math.floor(floor / 2);
+    for (let i = 0; i < trapCount; i++) {
+      const tp = takeTile(false);
+      if (tp) traps.push({ x: tp[0], y: tp[1], flashed: false, flashUntil: 0, revealed: false });
+    }
+
+    // Roaming Multi-Faction Monsters (autonomous roaming + infighting)
+    const pool = Object.values(DATA.MONSTERS).filter(m => floor >= m.minFloor);
+    const roamers = [];
+    const roamerCount = 4 + Math.floor(floor * 0.6);
+    const mult = diffCfg.stat_mult;
+    for (let i = 0; i < roamerCount; i++) {
+      const mp = takeTile(false);
+      if (!mp) break;
+      // Ensure mix of factions for infighting!
+      const proto = i === 0
+        ? DATA.MONSTERS.goblin_raider
+        : (i === 1 ? DATA.MONSTERS.skeleton_knight : pool[Math.floor(Math.random() * pool.length)]);
+      const hp = Math.round((proto.hpBase + floor * proto.hpScale) * mult);
+      const atk = Math.round((proto.atkBase + floor * proto.atkScale) * mult);
+      roamers.push({
+        uid: `mob_${floor}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+        monsterId: proto.id,
+        faction: proto.faction,
+        x: mp[0],
+        y: mp[1],
+        hp,
+        maxHp: hp,
+        atk,
+        armor: proto.armor || 0,
+        stressAtk: proto.stressAtk || 2,
+        gold: proto.gold + floor * 2,
+        lastDx: 0,
+        lastDy: 1
+      });
+    }
+
+    // Multiple Shadow Stalkers (1 on F1-3, 2 on F4-7, 3 on F8+)
+    const stalkerCount = floor >= 8 ? 3 : (floor >= 4 ? 2 : 1);
+    const stalkers = [];
+    for (let i = 0; i < stalkerCount; i++) {
+      const hpPos = takeTile(true);
+      if (!hpPos) break;
+      const shHp = Math.round((52 + floor * 11) * mult);
+      const shAtk = Math.round((13 + floor * 2.4) * mult);
+      stalkers.push({
+        uid: `stalker_${floor}_${i}`,
+        x: hpPos[0],
+        y: hpPos[1],
+        hp: shHp,
+        maxHp: shHp,
+        atk: shAtk
+      });
+    }
+
+    // FOE Visualized Patrolling Super-Enemy (from Floor 2+)
+    let foe = null;
+    if (floor >= 2 && foeLoop.length >= 8) {
+      const startIdx = Math.floor(foeLoop.length / 2);
+      const [fx, fy] = foeLoop[startIdx];
+      const fHp = Math.round((210 + floor * 48) * mult);
+      const fAtk = Math.round((28 + floor * 5.5) * mult);
+      foe = {
+        x: fx,
+        y: fy,
+        hp: fHp,
+        maxHp: fHp,
+        atk: fAtk,
+        path: foeLoop,
+        pathIdx: startIdx
+      };
+    }
+
+    // Nemesis Spawn (check meta.nemeses for matching floor or oldest active on floor >= 2)
+    let nemesis = null;
+    const nemRecord = meta.nemeses.find(n => n.floor === floor) || (floor >= 2 ? meta.nemeses[0] : null);
+    if (nemRecord) {
+      const np = takeTile(true);
+      if (np) {
+        nemesis = Object.assign({}, nemRecord, { x: np[0], y: np[1] });
+      }
+    }
+
+    return {
+      size,
+      grid,
+      entities: {
+        lever,
+        lockedDoor: doorPos,
+        portal,
+        merchant,
+        altar,
+        shrine,
+        chests,
+        barrels,
+        traps,
+        roamers,
+        stalkers,
+        foe,
+        nemesis,
+        decoy: null
+      }
+    };
+  }
+
+  function bfsNextStep(grid, size, start, goal) {
+    if (start[0] === goal[0] && start[1] === goal[1]) return start;
+    const queue = [[start, []]];
+    const visited = new Set([`${start[0]},${start[1]}`]);
+    const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+    while (queue.length) {
+      const [[cx, cy], path] = queue.shift();
+      for (const [dx, dy] of dirs) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx === goal[0] && ny === goal[1]) return path.length ? path[0] : goal;
+        const key = `${nx},${ny}`;
+        if (ny >= 0 && ny < size && nx >= 0 && nx < size && !visited.has(key)) {
+          const cell = grid[ny][nx];
+          if (cell !== "#" && cell !== "L") {
+            visited.add(key);
+            queue.push([[nx, ny], [...path, [nx, ny]]]);
+          }
+        }
+      }
+    }
+    return start;
+  }
+
+  function buildVialMapping() {
+    const effects = Object.keys(DATA.MYSTERY_EFFECTS).sort(() => Math.random() - 0.5);
+    const map = {};
+    DATA.MYSTERY_VIALS.forEach((v, idx) => { map[v.id] = effects[idx % effects.length]; });
+    return map;
+  }
+
+  /* ==============================
+     START, SAVE, LOAD, MENU
+     ============================== */
+  function startExpedition(classId) {
+    SFX.chest();
+    const cfg = DATA.CLASSES[classId];
+    const diffCfg = DATA.DIFFICULTIES[selectedDiff];
+    const { size, grid, entities } = generateFloor(1, diffCfg);
+
+    let maxHp = cfg.hp;
+    let str = cfg.str;
+    const inv = [...cfg.items];
+
+    // Permanent Lore Category Bonus (5/5 Empire -> +15 Max HP)
+    if (countLoreByCat("empire") >= 5) maxHp += 15;
+    // Equipped Title Perks
+    if (meta.equippedTitle === "foebreaker") { maxHp += 15; str += 2; }
+    if (meta.equippedTitle === "headstrong") { maxHp += 10; }
+    if (meta.equippedTitle === "tactician") { inv.push("Decoy Stone"); }
+
+    gameState = {
+      player: {
+        hp: maxHp,
+        max_hp: maxHp,
+        atk: cfg.atk,
+        str,
+        agi: cfg.agi,
+        int: cfg.int,
+        gold: cfg.gold,
+        x: 1,
+        y: 1,
+        inventory: inv,
+        gear: []
+      },
+      campaign: {
+        lang,
+        diff_key: selectedDiff,
+        class_id: classId,
+        class_name: cfg.name.EN,
+        floor: 1,
+        mapSize: size,
+        turns: 0,
+        hunger: cfg.hunger,
+        max_hunger: cfg.hunger,
+        stress: 0,
+        affliction: null,
+        vision: cfg.vision,
+        exp: 0,
+        level: 1,
+        talent_points: 1, // Start with 1 TP so player can test Class Skill immediately!
+        attr_points: 0,
+        skills: {},
+        cooldowns: {},
+        stealthTurns: 0,
+        pacts: [],
+        order: 0,
+        compassion: 0,
+        abyss: 0,
+        boss_defeated: false,
+        campRested: false,
+        captured_floors: [],
+        dilemmasDone: [],
+        vialMap: buildVialMapping(),
+        identifiedVials: [],
+        kills: 0,
+        crits: 0,
+        wallBonks: 0,
+        uiDevoured: { map: false, hp: false, devouredBy: null },
+        shop_buys_left: diffCfg.shop_quota,
+        explored: ["1,1"],
+        ...entities
+      },
+      dungeon: grid,
+      logs: []
+    };
+
+    if (1 > meta.deepestFloor) { meta.deepestFloor = 1; saveMeta(); }
+    updateExplored();
+    addLog(tr("descended", { f: 1, name: HELPERS.getStrongholdName(1, lang), size }), "log-cyan");
+    renderAll();
+  }
+
+  function saveRun() {
+    if (!gameState) return;
+    SFX.heal();
+    try { localStorage.setItem(CFG.SAVE_KEY, JSON.stringify(gameState)); } catch (_) {}
+    addLog(tr("savedMsg"), "log-green");
+    renderAll();
+  }
+
+  function resumeRun() {
+    const raw = localStorage.getItem(CFG.SAVE_KEY);
+    if (!raw) return;
+    SFX.chest();
+    gameState = JSON.parse(raw);
+    if (!gameState.campaign.uiDevoured) {
+      gameState.campaign.uiDevoured = { map: false, hp: false, devouredBy: null };
+    }
+    lang = gameState.campaign.lang || lang;
+    selectedDiff = gameState.campaign.diff_key || "1";
+    renderAll();
+  }
+
+  function returnToMenu() {
+    clearIncantTimer();
+    incantState = null;
+    gameState = null;
+    activeCombat = null;
+    closeModal();
+    document.body.classList.remove("stress-high", "afflicted", "stealth-active", "hp-blind-critical");
+    renderAll();
+  }
+
+  function updateExplored() {
+    const { player, campaign } = gameState;
+    const size = campaign.mapSize;
+    const vis = getEffectiveVision(campaign);
+    const set = new Set(campaign.explored);
+    const now = Date.now();
+    const flashDur = (campaign.class_id === "2" || getSkillLv("r_keen") >= 1) ? 2300 : 1500;
+    let newlyFlashed = false;
+
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (Math.abs(x - player.x) + Math.abs(y - player.y) <= vis) {
+          set.add(`${x},${y}`);
+        }
+      }
+    }
+    campaign.explored = Array.from(set);
+
+    // Trigger Flashing Traps when entering vision!
+    for (const trap of campaign.traps) {
+      if (trap.revealed || hasPact("blind_prophet")) continue;
+      const dist = Math.abs(trap.x - player.x) + Math.abs(trap.y - player.y);
+      if (dist <= vis && !trap.flashed) {
+        trap.flashed = true;
+        trap.flashUntil = now + flashDur;
+        newlyFlashed = true;
+      }
+    }
+
+    if (newlyFlashed) {
+      SFX.trapPing();
+      addLog(tr("trapFlash"), "log-red");
+      if (trapFlashTimer) clearTimeout(trapFlashTimer);
+      trapFlashTimer = setTimeout(() => {
+        if (gameState && !activeModal) renderAll();
+      }, flashDur + 80);
+    }
+  }
+
+  /* ==============================
+     MOVEMENT, INTERACTIONS & WORLD TURN
+     ============================== */
+  function tickCooldownsAndEffects() {
+    const { campaign } = gameState;
+    for (const k of Object.keys(campaign.cooldowns)) {
+      if (campaign.cooldowns[k] > 0) campaign.cooldowns[k] -= 1;
+    }
+    if (campaign.stealthTurns > 0) campaign.stealthTurns -= 1;
+    if (campaign.decoy) {
+      campaign.decoy.turns -= 1;
+      if (campaign.decoy.turns <= 0) campaign.decoy = null;
+    }
+  }
+
+  function handleWait() {
+    if (!gameState || activeCombat || activeModal) return;
+    SFX.step();
+    advanceWorldTurn(0, 0, true);
+  }
+
+  function handleMove(dx, dy) {
+    if (!gameState || activeCombat || activeModal) return;
+    const { player, campaign, dungeon } = gameState;
+    const size = campaign.mapSize;
+
+    // Affliction: Fearful -> 22% chance to recoil backward!
+    if (campaign.affliction === "fearful" && Math.random() < 0.22) {
+      const rx = player.x - dx;
+      const ry = player.y - dy;
+      if (rx >= 0 && rx < size && ry >= 0 && ry < size && dungeon[ry][rx] !== "#" && dungeon[ry][rx] !== "L") {
+        dx = -dx;
+        dy = -dy;
+        addLog(tr("fearfulFlee"), "log-magenta");
+      }
+    }
+
+    const nx = player.x + dx;
+    const ny = player.y + dy;
+
+    if (nx < 0 || nx >= size || ny < 0 || ny >= size || dungeon[ny][nx] === "#") {
+      SFX.wall();
+      campaign.wallBonks = (campaign.wallBonks || 0) + 1;
+      if (campaign.wallBonks >= 10) {
+        unlockAchievement("wall_bonk");
+      } else if (campaign.wallBonks >= 5) {
+        addLog(tr("wallBonkHint", { n: campaign.wallBonks }), "log-yellow");
+      } else {
+        addLog(tr("blocked"), "log-yellow");
+      }
+      renderAll();
+      return;
+    }
+
+    if (dungeon[ny][nx] === "L") {
+      SFX.wall();
+      addLog(tr("doorLocked"), "log-magenta");
+      renderAll();
+      return;
+    }
+
+    // Check Powder Barrel detonation on bump!
+    const barrelIdx = campaign.barrels.findIndex(b => b.x === nx && b.y === ny);
+    if (barrelIdx !== -1) {
+      campaign.barrels.splice(barrelIdx, 1);
+      detonateBarrel(nx, ny);
+      advanceWorldTurn(0, 0, true);
+      return;
+    }
+
+    // Check moving directly onto an Enemy -> initiate combat (with Ambush detection!)
+    const hitRoamer = campaign.roamers.find(m => m.x === nx && m.y === ny);
+    if (hitRoamer) {
+      const isFlank = (campaign.stealthTurns > 0) || !(dx === -hitRoamer.lastDx && dy === -hitRoamer.lastDy);
+      player.x = nx; player.y = ny;
+      updateExplored();
+      startCombatFromRoamer(hitRoamer, isFlank);
+      return;
+    }
+
+    const hitStalker = campaign.stalkers.find(s => s.x === nx && s.y === ny);
+    if (hitStalker) {
+      const isAmbush = campaign.stealthTurns > 0;
+      player.x = nx; player.y = ny;
+      updateExplored();
+      startCombat("stalker", hitStalker, isAmbush);
+      return;
+    }
+
+    if (campaign.nemesis && campaign.nemesis.x === nx && campaign.nemesis.y === ny) {
+      const isAmbush = campaign.stealthTurns > 0;
+      player.x = nx; player.y = ny;
+      updateExplored();
+      startCombat("nemesis", campaign.nemesis, isAmbush);
+      return;
+    }
+
+    if (campaign.foe && campaign.foe.x === nx && campaign.foe.y === ny) {
+      const isAmbush = campaign.stealthTurns > 0;
+      player.x = nx; player.y = ny;
+      updateExplored();
+      startCombat("foe", campaign.foe, isAmbush);
+      return;
+    }
+
+    SFX.step();
+    player.x = nx;
+    player.y = ny;
+    updateExplored();
+    advanceWorldTurn(dx, dy, false);
+  }
+
+  function advanceWorldTurn(dx, dy, isWait) {
+    const { player, campaign, dungeon } = gameState;
+    const diffCfg = getDiffCfg(campaign);
+
+    campaign.turns += 1;
+    tickCooldownsAndEffects();
+
+    // Hunger drain
+    const drain = campaign.class_name === "Shadow Ranger" ? 1 : 2;
+    if (campaign.hunger > 0) {
+      campaign.hunger = Math.max(0, campaign.hunger - drain);
+      if (campaign.hunger === 0) addLog(tr("starveWarn"), "log-red");
+    } else {
+      const starveDmg = 4;
+      player.hp -= starveDmg;
+      SFX.hurt();
+      addLog(tr("starveDmg", { dmg: starveDmg }), "log-red");
+      if (player.hp <= 0) return triggerPermadeath("causeStarve");
+    }
+
+    // Darkness & Pact Stress
+    if (campaign.turns % 3 === 0) {
+      const darkStress = hasGear("eternal_torch") ? 1 : 2;
+      addStress(darkStress);
+    }
+    if (hasPact("gilded_burden") && player.gold > 150 && campaign.turns % 4 === 0) {
+      addStress(3);
+    }
+
+    // Tile Interactions (if moved)
+    if (!isWait) {
+      const px = player.x, py = player.y;
+
+      // Rune Lever
+      if (campaign.lever && !campaign.lever.pulled && campaign.lever.x === px && campaign.lever.y === py) {
+        campaign.lever.pulled = true;
+        if (campaign.lockedDoor) {
+          dungeon[campaign.lockedDoor[1]][campaign.lockedDoor[0]] = ".";
+        }
+        SFX.lever();
+        addLog(tr("leverPull"), "log-cyan");
+      }
+
+      // Traps
+      const trapIdx = campaign.traps.findIndex(t => t.x === px && t.y === py);
+      if (trapIdx !== -1) {
+        campaign.traps.splice(trapIdx, 1);
+        SFX.hurt();
+        let dmg = diffCfg.trap_base + campaign.floor * diffCfg.trap_scale;
+        if (getSkillLv("v_fortitude") >= 2) dmg = Math.round(dmg * 0.65);
+        const hLoss = diffCfg.trap_hunger;
+        player.hp -= dmg;
+        campaign.hunger = Math.max(0, campaign.hunger - hLoss);
+        addStress(10);
+        addLog(tr("trapHit", { dmg, hLoss, st: 10 }), "log-red");
+        if (player.hp <= 0) return triggerPermadeath("causeTrap");
+      }
+
+      // Chests & Mimics
+      const chestIdx = campaign.chests.findIndex(c => c.x === px && c.y === py);
+      if (chestIdx !== -1) {
+        const chest = campaign.chests.splice(chestIdx, 1)[0];
+        if (chest.isMimic) {
+          SFX.hurt();
+          addStress(18);
+          addLog(tr("mimicAmbush"), "log-red");
+          const mult = diffCfg.stat_mult;
+          startCombat("mimic", {
+            hp: Math.round((46 + campaign.floor * 11) * mult),
+            maxHp: Math.round((46 + campaign.floor * 11) * mult),
+            atk: Math.round((13 + campaign.floor * 2.5) * mult)
+          }, false);
+          return;
+        }
+        openChestReward(chest.isVault);
+      }
+
+      // Extraction Portal
+      if (campaign.portal && campaign.portal[0] === px && campaign.portal[1] === py) {
+        openPortalModal();
+        renderAll();
+        return;
+      }
+
+      // Ancestral Gravestone
+      if (campaign.shrine && !campaign.shrine.used && campaign.shrine.x === px && campaign.shrine.y === py) {
+        openShrineModal();
+        renderAll();
+        return;
+      }
+
+      // Blood Altar
+      if (campaign.altar && campaign.altar.x === px && campaign.altar.y === py) {
+        openAltarModal();
+        renderAll();
+        return;
+      }
+
+      // Black Market Smuggler
+      if (campaign.merchant && campaign.merchant[0] === px && campaign.merchant[1] === py) {
+        openMarketModal(false, "supplies");
+        renderAll();
+        return;
+      }
+
+      // Boss Tile
+      if (dungeon[py][px] === "B") {
+        const fl = campaign.floor;
+        const mult = diffCfg.stat_mult;
+        const bHp = Math.round((105 + fl * 20) * mult);
+        const bAtk = Math.round((17 + fl * 3.2) * mult);
+        startCombat("boss", { hp: bHp, maxHp: bHp, atk: bAtk, floor: fl }, campaign.stealthTurns > 0);
+        return;
+      }
+
+      // Exit Gate
+      if (dungeon[py][px] === "D") {
+        if (!campaign.boss_defeated) {
+          SFX.wall();
+          addLog(tr("exitLocked"), "log-yellow");
+        } else if (campaign.floor === CFG.MAIN_FLOORS) {
+          openEndingChoiceModal();
+          renderAll();
+          return;
+        } else {
+          captureAndOpenCamp();
+          return;
+        }
+      }
+    }
+
+    // Ecosystem AI Phase: Roamers & Faction Infighting -> FOE Patrol -> Stalkers -> Nemesis
+    updateEcosystemAI();
+    renderAll();
+  }
+
+  function openChestReward(isVault) {
+    SFX.chest();
+    const { campaign, player } = gameState;
+    const roll = Math.random();
+
+    if (isVault) {
+      // Secret Lever Vault guarantees high-value reward!
+      const unownedGear = Object.keys(DATA.LEGENDARY_GEAR).filter(id => !player.gear.includes(id));
+      if (unownedGear.length && roll < 0.45) {
+        const gId = unownedGear[Math.floor(Math.random() * unownedGear.length)];
+        equipLegendaryGear(gId);
+        addLog(tr("chestRelic", { gear: HELPERS.getItemName(gId, lang) }), "log-yellow");
+        return;
+      }
+      const shard = pickRandomUnownedLore();
+      if (shard && roll < 0.80) {
+        unlockLoreShard(shard.id);
+        addLog(tr("chestLore", { title: shard.title[lang] }), "log-cyan");
+        gainGold(40 + campaign.floor * 8);
+        return;
+      }
+      campaign.talent_points += 1;
+      campaign.attr_points += 1;
+      addLog(tr("chestTome"), "log-cyan");
+      return;
+    }
+
+    // Varied Normal Chest Loot Table (No more gold-only chests!)
+    if (roll < 0.22) {
+      const g = gainGold(30 + campaign.floor * 7);
+      addLog(tr("chestGold", { gold: g }), "log-yellow");
+    } else if (roll < 0.44) {
+      const pool = ["Health Potion", "Ration", "Calming Incense", "Decoy Stone", "Flare Scroll", "Blink Scroll", "Power Tonic"];
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      if (addToBag(item)) addLog(tr("chestItem", { item: HELPERS.getItemName(item, lang) }), "log-yellow");
+      else { gainGold(25); addLog(tr("chestFull"), "log-yellow"); }
+    } else if (roll < 0.66) {
+      const vial = DATA.MYSTERY_VIALS[Math.floor(Math.random() * DATA.MYSTERY_VIALS.length)];
+      if (addToBag(vial.id)) {
+        if (getSkillLv("a_transmute") >= 1 && !campaign.identifiedVials.includes(vial.id)) {
+          campaign.identifiedVials.push(vial.id);
+        }
+        addLog(tr("chestVial", { vial: vial.name[lang] }), "log-magenta");
+      } else { gainGold(25); addLog(tr("chestFull"), "log-yellow"); }
+    } else if (roll < 0.84) {
+      const shard = pickRandomUnownedLore();
+      if (shard) {
+        unlockLoreShard(shard.id);
+        addLog(tr("chestLore", { title: shard.title[lang] }), "log-cyan");
+      } else {
+        campaign.talent_points += 1;
+        campaign.attr_points += 1;
+        addLog(tr("chestTome"), "log-cyan");
+      }
+    } else {
+      campaign.talent_points += 1;
+      campaign.attr_points += 1;
+      addLog(tr("chestTome"), "log-cyan");
+    }
+  }
+
+  function detonateBarrel(bx, by) {
+    SFX.boom();
+    const { campaign } = gameState;
+    const dmg = 38 + campaign.floor * 11;
+    let hits = 0;
+
+    for (let i = campaign.roamers.length - 1; i >= 0; i--) {
+      const m = campaign.roamers[i];
+      if (Math.abs(m.x - bx) + Math.abs(m.y - by) <= 2) {
+        m.hp -= dmg;
+        hits++;
+        if (m.hp <= 0) {
+          campaign.roamers.splice(i, 1);
+          campaign.kills += 1;
+          gainGold(m.gold);
+          gainExp(30);
+        }
+      }
+    }
+    for (let i = campaign.stalkers.length - 1; i >= 0; i--) {
+      const s = campaign.stalkers[i];
+      if (Math.abs(s.x - bx) + Math.abs(s.y - by) <= 2) {
+        s.hp -= dmg;
+        hits++;
+        if (s.hp <= 0) {
+          campaign.stalkers.splice(i, 1);
+          campaign.kills += 1;
+          gainGold(35);
+          gainExp(45);
+        }
+      }
+    }
+    if (campaign.foe && Math.abs(campaign.foe.x - bx) + Math.abs(campaign.foe.y - by) <= 2) {
+      campaign.foe.hp = Math.max(1, campaign.foe.hp - dmg);
+      hits++;
+    }
+    if (campaign.nemesis && Math.abs(campaign.nemesis.x - bx) + Math.abs(campaign.nemesis.y - by) <= 2) {
+      campaign.nemesis.hp = Math.max(1, campaign.nemesis.hp - dmg);
+      hits++;
+    }
+
+    if (hits > 0) {
+      unlockAchievement("barrel_boom");
+      addLog(tr("barrelBoom", { count: hits, dmg }), "log-amber");
+    } else {
+      addLog(tr("barrelEmpty"), "log-yellow");
+    }
+  }
+
+  /* ==============================
+     DYNAMIC AI: ROAMING, FACTION INFIGHTING, FOE PATROL, STALKERS, NEMESIS
+     ============================== */
+  function updateEcosystemAI() {
+    if (!gameState || activeCombat) return;
+    const { player, campaign, dungeon } = gameState;
+    const size = campaign.mapSize;
+    const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+    const decoyRange = countLoreByCat("underfolk") >= 5 ? 7 : 5;
+
+    // 1. Autonomous Roaming Monsters + Hostile Faction Infighting
+    for (let i = campaign.roamers.length - 1; i >= 0; i--) {
+      const m = campaign.roamers[i];
+      if (!m || m.hp <= 0) continue;
+
+      // Check adjacent hostile faction monster first!
+      const rival = campaign.roamers.find(
+        other => other !== m && other.hp > 0 &&
+          HELPERS.areFactionsHostile(m.faction, other.faction) &&
+          (Math.abs(other.x - m.x) + Math.abs(other.y - m.y) === 1)
+      );
+      if (rival) {
+        const dmg = Math.max(2, m.atk - (rival.armor || 0) + Math.floor(Math.random() * 5) - 2);
+        rival.hp -= dmg;
+        const mName = DATA.MONSTERS[m.monsterId].name[lang];
+        const rName = DATA.MONSTERS[rival.monsterId].name[lang];
+        if (rival.hp <= 0) {
+          addLog(tr("infightKill", { a: mName, b: rName }), "log-amber");
+          unlockAchievement("infight_watch");
+        } else {
+          addLog(tr("infightHit", { a: mName, b: rName, dmg }), "log-amber");
+        }
+        continue;
+      }
+
+      // Move toward active Decoy Stone if within hearing range, else wander autonomously (NOT chasing player!)
+      let nx = m.x, ny = m.y;
+      if (campaign.decoy && (Math.abs(m.x - campaign.decoy.x) + Math.abs(m.y - campaign.decoy.y) <= decoyRange)) {
+        [nx, ny] = bfsNextStep(dungeon, size, [m.x, m.y], [campaign.decoy.x, campaign.decoy.y]);
+      } else if (Math.random() < 0.72) {
+        const shuffled = [...dirs].sort(() => Math.random() - 0.5);
+        for (const [dx, dy] of shuffled) {
+          const tx = m.x + dx, ty = m.y + dy;
+          if (tx <= 0 || tx >= size - 1 || ty <= 0 || ty >= size - 1) continue;
+          const cell = dungeon[ty][tx];
+          if (cell === "#" || cell === "L" || cell === "B" || cell === "D") continue;
+          if (tx === player.x && ty === player.y) continue; // Roamers don't actively charge player
+          if (campaign.roamers.some(o => o.hp > 0 && o.x === tx && o.y === ty)) continue;
+          nx = tx; ny = ty;
+          break;
+        }
+      }
+
+      if (nx !== m.x || ny !== m.y) {
+        if (!campaign.roamers.some(o => o.hp > 0 && o.x === nx && o.y === ny) && !(nx === player.x && ny === player.y)) {
+          m.lastDx = nx - m.x;
+          m.lastDy = ny - m.y;
+          m.x = nx;
+          m.y = ny;
+        }
+      }
+    }
+    // Remove slain roamers from infighting
+    campaign.roamers = campaign.roamers.filter(m => m.hp > 0);
+
+    // 2. FOE Visualized Fixed-Loop Patrol
+    if (campaign.foe) {
+      const f = campaign.foe;
+      f.pathIdx = (f.pathIdx + 1) % f.path.length;
+      const [fx, fy] = f.path[f.pathIdx];
+      f.x = fx;
+      f.y = fy;
+
+      // Crushes any weaker roamer standing on its patrol tile!
+      const crushedIdx = campaign.roamers.findIndex(m => m.x === fx && m.y === fy);
+      if (crushedIdx !== -1) {
+        const crushed = campaign.roamers.splice(crushedIdx, 1)[0];
+        addLog(tr("foeCrush", { name: DATA.MONSTERS[crushed.monsterId].name[lang] }), "log-red");
+      }
+
+      // Dread stress if standing adjacent to FOE
+      if (Math.abs(fx - player.x) + Math.abs(fy - player.y) === 1) {
+        addStress(4);
+      }
+
+      if (fx === player.x && fy === player.y && campaign.stealthTurns <= 0) {
+        startCombat("foe", f, false);
+        return;
+      }
+    }
+
+    // 3. Multiple Shadow Stalkers (BFS pursuit unless Stealthed)
+    const stalkerMoves = isBloodlust(campaign) || (campaign.turns % 2 === 0);
+    if (stalkerMoves) {
+      for (const s of campaign.stalkers) {
+        const target = campaign.decoy
+          ? [campaign.decoy.x, campaign.decoy.y]
+          : (campaign.stealthTurns > 0 ? null : [player.x, player.y]);
+        if (target && (s.x !== target[0] || s.y !== target[1])) {
+          const [nx, ny] = bfsNextStep(dungeon, size, [s.x, s.y], target);
+          if (!campaign.stalkers.some(o => o !== s && o.x === nx && o.y === ny)) {
+            s.x = nx; s.y = ny;
+          }
+          if (!campaign.decoy && Math.abs(s.x - player.x) + Math.abs(s.y - player.y) <= getEffectiveVision(campaign) + 1) {
+            addLog(tr("hunterNear"), "log-red");
+          }
+        }
+        if (s.x === player.x && s.y === player.y && campaign.stealthTurns <= 0) {
+          startCombat("stalker", s, false);
+          return;
+        }
+      }
+    }
+
+    // 4. Nemesis Pursuit (moves every 2 turns toward player unless Stealthed)
+    if (campaign.nemesis && campaign.turns % 2 === 0 && campaign.stealthTurns <= 0) {
+      const n = campaign.nemesis;
+      if (n.x !== player.x || n.y !== player.y) {
+        const [nx, ny] = bfsNextStep(dungeon, size, [n.x, n.y], [player.x, player.y]);
+        n.x = nx; n.y = ny;
+      }
+      if (n.x === player.x && n.y === player.y) {
+        startCombat("nemesis", n, false);
+        return;
+      }
+    }
+  }
+
+  /* ==============================
+     ITEMS, MYSTERY VIALS, SKILLS & LEGENDARY RELICS
+     ============================== */
+  function equipLegendaryGear(gearId) {
+    const { player } = gameState;
+    if (player.gear.includes(gearId)) return false;
+    player.gear.push(gearId);
+    if (gearId === "oath_aegis") {
+      player.max_hp += 40;
+      player.hp += 40;
+    }
+    return true;
+  }
+
+  function drinkPotionInternal(inCombat = false) {
+    const { player, campaign } = gameState;
+    if (player.hp >= player.max_hp) return { ok: false, reason: "noHeal" };
+
+    // Affliction: Paranoid 35% chance to refuse
+    if (campaign.affliction === "paranoid" && Math.random() < 0.35) {
+      SFX.afflict();
+      return { ok: false, reason: "paranoidRefuse" };
+    }
+
+    let idx = player.inventory.indexOf("Health Potion");
+    let itemId = "Health Potion";
+    let baseHeal = 35;
+    if (idx === -1) {
+      idx = player.inventory.indexOf("Greater Potion");
+      itemId = "Greater Potion";
+      baseHeal = 70;
+    }
+    if (idx === -1) return { ok: false, reason: "noHeal" };
+
+    SFX.heal();
+    player.inventory.splice(idx, 1);
+    let heal = baseHeal + player.int * 3;
+    if (campaign.class_id === "3") heal = Math.round(heal * 1.40);
+    if (getSkillLv("a_transmute") >= 2) heal = Math.round(heal * 1.15);
+    if (hasPact("blood_chalice")) heal = Math.round(heal * 0.50);
+    player.hp = Math.min(player.max_hp, player.hp + Math.max(1, heal));
+    return { ok: true, itemId };
+  }
+
+  function useHealAction() {
+    if (!gameState || activeCombat || activeModal) return;
+    const res = drinkPotionInternal(false);
+    if (res.ok) addLog(tr("healedMsg", { item: HELPERS.getItemName(res.itemId, lang), hp: gameState.player.hp, maxHp: gameState.player.max_hp }), "log-green");
+    else addLog(tr(res.reason), res.reason === "paranoidRefuse" ? "log-magenta" : "log-yellow");
+    renderAll();
+  }
+
+  function useRationAction() {
+    if (!gameState || activeCombat || activeModal) return;
+    const { player, campaign } = gameState;
+    const idx = player.inventory.indexOf("Ration");
+    if (idx === -1 || campaign.hunger >= campaign.max_hunger) {
+      addLog(tr("noRation"), "log-yellow");
+      return renderAll();
+    }
+    if (campaign.affliction === "paranoid" && Math.random() < 0.35) {
+      SFX.afflict();
+      addLog(tr("paranoidRefuse"), "log-magenta");
+      return renderAll();
+    }
+    SFX.heal();
+    player.inventory.splice(idx, 1);
+    campaign.hunger = Math.min(campaign.max_hunger, campaign.hunger + 45);
+    addLog(tr("ateMsg", { hg: campaign.hunger, maxHg: campaign.max_hunger }), "log-green");
+    renderAll();
+  }
+
+  function useIncenseAction() {
+    if (!gameState || activeCombat || activeModal) return;
+    const { player, campaign } = gameState;
+    const idx = player.inventory.indexOf("Calming Incense");
+    if (idx === -1 || campaign.stress <= 0) {
+      addLog(tr("noIncense"), "log-yellow");
+      return renderAll();
+    }
+    SFX.heal();
+    player.inventory.splice(idx, 1);
+    let calm = 32 + player.int * 2;
+    if (campaign.class_id === "3") calm = Math.round(calm * 1.40);
+    addStress(-calm);
+    addLog(tr("incenseMsg", { st: campaign.stress }), "log-teal");
+    renderAll();
+  }
+
+  function useBagItem(index) {
+    if (!gameState || activeCombat || activeModal) return;
+    const { player, campaign, dungeon } = gameState;
+    const itemId = player.inventory[index];
+    if (!itemId) return;
+
+    if (itemId === "Health Potion" || itemId === "Greater Potion") return useHealAction();
+    if (itemId === "Ration") return useRationAction();
+    if (itemId === "Calming Incense") return useIncenseAction();
+
+    if (itemId === "Power Tonic") {
+      SFX.chest();
+      player.inventory.splice(index, 1);
+      player.atk += 4;
+      addLog(tr("tonicMsg"), "log-cyan");
+      return renderAll();
+    }
+
+    if (itemId === "Decoy Stone") {
+      SFX.lever();
+      player.inventory.splice(index, 1);
+      campaign.decoy = { x: player.x, y: player.y, turns: 4 };
+      addLog(tr("decoyDrop"), "log-yellow");
+      return renderAll();
+    }
+
+    if (itemId === "Flare Scroll") {
+      SFX.portal();
+      player.inventory.splice(index, 1);
+      const size = campaign.mapSize;
+      const all = [];
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) all.push(`${x},${y}`);
+      campaign.explored = all;
+      campaign.traps.forEach(t => { t.revealed = true; });
+      addLog(tr("flareUse"), "log-cyan");
+      return renderAll();
+    }
+
+    if (itemId === "Blink Scroll") {
+      SFX.portal();
+      player.inventory.splice(index, 1);
+      const size = campaign.mapSize;
+      const safe = [];
+      for (let y = 1; y < size - 1; y++) {
+        for (let x = 1; x < size - 1; x++) {
+          if (dungeon[y][x] === "." && !(x === player.x && y === player.y)) {
+            if (!campaign.foe || (campaign.foe.x !== x || campaign.foe.y !== y)) safe.push([x, y]);
+          }
+        }
+      }
+      safe.sort((a, b) => (Math.abs(b[0] - player.x) + Math.abs(b[1] - player.y)) - (Math.abs(a[0] - player.x) + Math.abs(a[1] - player.y)));
+      if (safe.length) {
+        player.x = safe[0][0];
+        player.y = safe[0][1];
+        updateExplored();
+      }
+      addLog(tr("blinkUse"), "log-cyan");
+      return renderAll();
+    }
+
+    // Mystery Vial!
+    const vialObj = DATA.MYSTERY_VIALS.find(v => v.id === itemId);
+    if (vialObj) {
+      player.inventory.splice(index, 1);
+      const effKey = campaign.vialMap[itemId] || "miracle_heal";
+      if (!campaign.identifiedVials.includes(itemId)) campaign.identifiedVials.push(itemId);
+      const eff = DATA.MYSTERY_EFFECTS[effKey];
+      addLog(tr("mysteryDrink", { vial: vialObj.name[lang], eff: eff.name[lang], desc: eff.desc[lang] }), effKey === "abyssal_bile" ? "log-red" : "log-magenta");
+
+      if (effKey === "miracle_heal") {
+        SFX.heal();
+        player.hp = Math.min(player.max_hp, player.hp + Math.round(player.max_hp * 0.85));
+        campaign.hunger = Math.min(campaign.max_hunger, campaign.hunger + 30);
+      } else if (effKey === "essence_surge") {
+        SFX.levelUp();
+        player.str += 2; player.agi += 2; player.int += 2;
+      } else if (effKey === "tranquil_draught") {
+        SFX.heal();
+        addStress(-55);
+      } else if (effKey === "abyssal_bile") {
+        SFX.hurt();
+        player.hp -= 18;
+        addStress(22);
+        if (player.hp <= 0) return triggerPermadeath("causeVial");
+      }
+      renderAll();
+    }
+  }
+
+  function useExploreClassSkill() {
+    if (!gameState || activeCombat || activeModal) return;
+    const { player, campaign } = gameState;
+    if (campaign.class_id === "2") {
+      const lv = getSkillLv("r_smoke");
+      if (lv <= 0) { addLog(tr("skillNotUnlocked"), "log-yellow"); return renderAll(); }
+      const cd = campaign.cooldowns.r_smoke || 0;
+      if (cd > 0) { addLog(tr("skillOnCd", { cd }), "log-yellow"); return renderAll(); }
+      SFX.stealth();
+      const dur = lv >= 2 ? 3 : 2;
+      campaign.stealthTurns = Math.max(campaign.stealthTurns, dur);
+      campaign.cooldowns.r_smoke = 4;
+      addLog(tr("smokeVeilUse", { t: dur }), "log-teal");
+      renderAll();
+    } else if (campaign.class_id === "3") {
+      const lv = getSkillLv("a_incense");
+      if (lv <= 0) { addLog(tr("skillNotUnlocked"), "log-yellow"); return renderAll(); }
+      const cd = campaign.cooldowns.a_incense || 0;
+      if (cd > 0) { addLog(tr("skillOnCd", { cd }), "log-yellow"); return renderAll(); }
+      SFX.heal();
+      const amt = (lv >= 2 ? 48 : 32) + player.int * 2;
+      addStress(-amt);
+      campaign.cooldowns.a_incense = 4;
+      addLog(tr("censerUse", { amt }), "log-teal");
+      renderAll();
+    } else {
+      openBuildModal("skills");
+    }
+  }
+
+  function useLegendaryActive(gearId) {
+    if (!gameState || activeCombat || activeModal) return;
+    const { player, campaign } = gameState;
+    const gear = DATA.LEGENDARY_GEAR[gearId];
+    if (!gear || gear.type !== "active" || !hasGear(gearId)) return;
+    const cd = campaign.cooldowns[gearId] || 0;
+    if (cd > 0) { addLog(tr("skillOnCd", { cd }), "log-yellow"); return renderAll(); }
+
+    if (gearId === "ash_cleaver") {
+      SFX.boom();
+      campaign.cooldowns[gearId] = gear.cd;
+      let killed = 0;
+      for (let i = campaign.roamers.length - 1; i >= 0; i--) {
+        const m = campaign.roamers[i];
+        if (Math.abs(m.x - player.x) + Math.abs(m.y - player.y) <= 2) {
+          campaign.roamers.splice(i, 1);
+          killed++;
+          campaign.kills += 1;
+          gainGold(m.gold);
+          gainExp(35);
+        }
+      }
+      for (let i = campaign.stalkers.length - 1; i >= 0; i--) {
+        const s = campaign.stalkers[i];
+        if (Math.abs(s.x - player.x) + Math.abs(s.y - player.y) <= 2) {
+          campaign.stalkers.splice(i, 1);
+          killed++;
+          campaign.kills += 1;
+          gainGold(35);
+          gainExp(45);
+        }
+      }
+      const eliteDmg = 55 + player.int * 4;
+      if (campaign.foe && Math.abs(campaign.foe.x - player.x) + Math.abs(campaign.foe.y - player.y) <= 2) {
+        campaign.foe.hp = Math.max(1, campaign.foe.hp - eliteDmg);
+      }
+      if (campaign.nemesis && Math.abs(campaign.nemesis.x - player.x) + Math.abs(campaign.nemesis.y - player.y) <= 2) {
+        campaign.nemesis.hp = Math.max(1, campaign.nemesis.hp - eliteDmg);
+      }
+      addLog(tr("ashCleaverUse", { killed }), "log-yellow");
+    } else if (gearId === "void_cloak") {
+      SFX.stealth();
+      campaign.cooldowns[gearId] = gear.cd;
+      campaign.stealthTurns = Math.max(campaign.stealthTurns, 5);
+      addLog(tr("voidCloakUse"), "log-teal");
+    }
+    renderAll();
+  }
+
+  /* ==============================
+     TACTICAL COMBAT ENGINE (AMBUSH, CLASS SKILLS, NEMESIS, FOE, MIMIC)
+     ============================== */
+  function startCombatFromRoamer(mob, isAmbush) {
+    startCombat("roamer", mob, isAmbush);
+  }
+
+  function getCombatEnemyName(cb) {
+    if (cb.isGoldenSlime) return tr("slimeName");
+    if (cb.kind === "roamer") return DATA.MONSTERS[cb.ref.monsterId].name[lang];
+    if (cb.kind === "stalker") return lang === "ZH" ? "暗影獵手" : "Shadow Stalker";
+    if (cb.kind === "mimic") return lang === "ZH" ? "擬態寶箱怪" : "Abyssal Mimic";
+    if (cb.kind === "foe") return lang === "ZH" ? "深淵處刑者 (FOE)" : "Abyssal Executioner (FOE)";
+    if (cb.kind === "boss") return HELPERS.getBossName(cb.ref.floor, lang);
+    if (cb.kind === "nemesis") return lang === "ZH" ? cb.ref.nameZH : cb.ref.nameEN;
+    return "Foe";
+  }
+
+  function startCombat(kind, ref, isAmbush) {
+    const { campaign } = gameState;
+    clearIncantTimer();
+    incantState = null;
+    campaign.stealthTurns = 0; // Engaging breaks stealth
+    activeCombat = {
+      kind,
+      ref,
+      enemyUid: ref.uid || ref.id || `${kind}_f${campaign.floor}`,
+      enemyHp: ref.hp,
+      maxEnemyHp: ref.maxHp || ref.hp,
+      enemyAtk: ref.atk,
+      armor: ref.armor || (kind === "nemesis" && ref.traitId === "plated" ? 6 : 0),
+      stressAtk: ref.stressAtk || (kind === "foe" ? 10 : kind === "boss" ? 6 : 3),
+      faction: ref.faction || null,
+      shieldTurns: 0,
+      enemyWeaken: 0,
+      sheepTurns: 0,
+      isGoldenSlime: false,
+      battleLogs: [],
+      lastFloat: null,
+      ambushed: !!isAmbush
+    };
+    activeModal = { type: "combat", data: {} };
+
+    // Free Ambush Opening Strike!
+    if (isAmbush) {
+      SFX.crit();
+      const eName = getCombatEnemyName(activeCombat);
+      let dmg = Math.round(getPlayerAtk() * getPlayerCritMult());
+      const scavLv = getSkillLv("r_scav");
+      if (scavLv === 1) dmg = Math.round(dmg * 1.2);
+      else if (scavLv >= 2) dmg = Math.round(dmg * 1.4);
+      activeCombat.enemyHp -= dmg;
+      gameState.campaign.crits += 1;
+      activeCombat.lastFloat = { text: `-${dmg} ${lang === "ZH" ? "伏擊!" : "AMBUSH!"}`, color: "#2dd4bf" };
+      activeCombat.battleLogs.unshift({ text: tr("ambushNotice"), cls: "log-teal" });
+      activeCombat.battleLogs.unshift({ text: tr("critMsg", { enemy: eName, dmg }), cls: "log-yellow" });
+      if (activeCombat.enemyHp <= 0) {
+        return resolveCombatVictory();
+      }
+    } else {
+      SFX.hurt();
+    }
+
+    renderCombatModal(false);
+    renderAll();
+  }
+
+  function calcPlayerDamage(baseMult = 1.0, ignoreArmor = false, forceCrit = false) {
+    const { campaign } = gameState;
+    let dmg = getPlayerAtk() * baseMult + Math.floor(Math.random() * 5) - 2;
+
+    // Underfolk 5/5 Lore bonus vs Goblin/Beast
+    if (countLoreByCat("underfolk") >= 5 && (activeCombat.faction === "goblin" || activeCombat.faction === "beast")) {
+      dmg *= 1.12;
+    }
+    // Nemesis Bane Title bonus
+    if (meta.equippedTitle === "slayer" && ["stalker", "boss", "nemesis"].includes(activeCombat.kind)) {
+      dmg *= 1.15;
+    }
+
+    let isCrit = forceCrit || (Math.random() < getPlayerCritChance());
+    if (isCrit) {
+      dmg *= getPlayerCritMult();
+      campaign.crits += 1;
+    }
+
+    if (!ignoreArmor) dmg -= activeCombat.armor;
+    return { dmg: Math.max(1, Math.round(dmg)), isCrit };
+  }
+
+  function combatAttack(skillId = null) {
+    if (!activeCombat) return;
+    const { player, campaign } = gameState;
+    const eName = getCombatEnemyName(activeCombat);
+
+    // Affliction: Frenzied self-damage
+    if (campaign.affliction === "frenzied") {
+      const selfDmg = Math.max(1, Math.round(player.max_hp * 0.05));
+      player.hp -= selfDmg;
+      if (player.hp <= 0) {
+        activeCombat = null;
+        return triggerPermadeath("causeFrenzy");
+      }
+    }
+
+    if (skillId === "v_shield") {
+      const lv = getSkillLv("v_shield");
+      campaign.cooldowns.v_shield = 3;
+      activeCombat.shieldTurns = 2;
+      SFX.lever();
+      activeCombat.battleLogs.unshift({
+        text: lang === "ZH" ? `🛡️ 發動【誓約盾牆 Lv.${lv}】！減傷並準備反彈傷害！` : `🛡️ Raised Shield Wall Lv.${lv}!`,
+        cls: "log-cyan"
+      });
+      if (enemyCounterattack()) { renderCombatModal(true); renderAll(); }
+      return;
+    }
+
+    let mult = 1.0, ignoreArmor = false, forceCrit = false;
+    if (skillId === "v_oath") {
+      const lv = getSkillLv("v_oath");
+      campaign.cooldowns.v_oath = 2;
+      mult = lv >= 2 ? 1.85 : 1.50;
+      if (player.hp < player.max_hp * 0.5) mult *= 1.40;
+    } else if (skillId === "r_snipe") {
+      const lv = getSkillLv("r_snipe");
+      campaign.cooldowns.r_snipe = 3;
+      mult = (lv >= 2 ? 2.1 : 1.7) * (1 + player.agi * 0.02);
+      ignoreArmor = true;
+      forceCrit = true;
+    } else if (skillId === "a_acid") {
+      const lv = getSkillLv("a_acid");
+      campaign.cooldowns.a_acid = 2;
+      mult = (lv >= 2 ? 1.75 : 1.40) * (1 + player.int * 0.04);
+      ignoreArmor = true;
+      activeCombat.enemyWeaken = Math.max(activeCombat.enemyWeaken, lv >= 2 ? 0.35 : 0.25);
+    }
+
+    const { dmg, isCrit } = calcPlayerDamage(mult, ignoreArmor, forceCrit);
+    if (isCrit) SFX.crit(); else SFX.hit();
+
+    activeCombat.enemyHp -= dmg;
+    activeCombat.lastFloat = {
+      text: isCrit ? `-${dmg} ${lang === "ZH" ? "暴擊!" : "CRIT!"}` : `-${dmg}`,
+      color: isCrit ? "#f2cc60" : "#f85149"
+    };
+    activeCombat.battleLogs.unshift({
+      text: isCrit ? tr("critMsg", { enemy: eName, dmg }) : tr("hitMsg", { enemy: eName, dmg }),
+      cls: isCrit ? "log-yellow" : "log-cyan"
+    });
+
+    if (activeCombat.enemyHp <= 0) {
+      return resolveCombatVictory();
+    }
+
+    // Tick combat cooldowns slightly each turn
+    for (const k of ["v_shield", "v_oath", "r_snipe", "a_acid"]) {
+      if (campaign.cooldowns[k] > 0 && k !== skillId) campaign.cooldowns[k] -= 1;
+    }
+
+    if (enemyCounterattack()) {
+      renderCombatModal(true);
+      renderAll();
+    }
+  }
+
+  function enemyCounterattack() {
+    const { player, campaign } = gameState;
+    const eName = getCombatEnemyName(activeCombat);
+
+    // Dodge Check
+    if (Math.random() < getPlayerDodge()) {
+      SFX.dodge();
+      activeCombat.battleLogs.unshift({ text: tr("dodgeMsg", { enemy: eName }), cls: "log-teal" });
+      return true;
+    }
+
+    let raw = Math.max(1, activeCombat.enemyAtk + Math.floor(Math.random() * 5) - 2);
+    if (activeCombat.enemyWeaken > 0) raw = Math.max(1, Math.round(raw * (1 - activeCombat.enemyWeaken)));
+
+    let isFrenzy = false;
+    if ((activeCombat.kind === "boss" && campaign.floor >= 4 && Math.random() < 0.30) || (activeCombat.kind === "foe" && Math.random() < 0.25)) {
+      raw = Math.round(raw * 1.5);
+      isFrenzy = true;
+    }
+
+    if (hasGear("oath_aegis")) raw = Math.max(1, Math.round(raw * 0.80));
+
+    // Shield Wall reduction & reflection
+    if (activeCombat.shieldTurns > 0) {
+      const lv = getSkillLv("v_shield");
+      const cut = lv >= 2 ? 0.70 : 0.55;
+      const refPct = lv >= 2 ? 0.50 : 0.35;
+      const reduced = Math.max(1, Math.round(raw * (1 - cut)));
+      const reflected = Math.max(1, Math.round(raw * refPct));
+      activeCombat.shieldTurns -= 1;
+      player.hp -= reduced;
+      activeCombat.enemyHp -= reflected;
+      SFX.hit();
+      activeCombat.battleLogs.unshift({ text: tr("shieldReflectMsg", { dmg: reduced, ref: reflected }), cls: "log-cyan" });
+      if (activeCombat.enemyHp <= 0 && player.hp > 0) {
+        resolveCombatVictory();
+        return false;
+      }
+    } else {
+      player.hp -= raw;
+      SFX.hurt();
+      activeCombat.battleLogs.unshift({
+        text: isFrenzy ? tr("frenzyHitMsg", { enemy: eName, dmg: raw }) : tr("enemyHitMsg", { enemy: eName, dmg: raw }),
+        cls: isFrenzy ? "log-magenta" : "log-red"
+      });
+    }
+
+    // Nemesis Traits (Vampiric / Dread)
+    if (activeCombat.kind === "nemesis") {
+      if (activeCombat.ref.traitId === "vampiric") {
+        activeCombat.enemyHp = Math.min(activeCombat.maxEnemyHp, activeCombat.enemyHp + Math.max(2, Math.round(raw * 0.25)));
+      }
+      if (activeCombat.ref.traitId === "dread") {
+        addStress(8);
+        activeCombat.battleLogs.unshift({ text: tr("enemyStressMsg", { enemy: eName, st: 8 }), cls: "log-magenta" });
+      }
+    }
+
+    // Enemy Stress Attack
+    if (activeCombat.stressAtk >= 6) {
+      addStress(activeCombat.stressAtk);
+      activeCombat.battleLogs.unshift({ text: tr("enemyStressMsg", { enemy: eName, st: activeCombat.stressAtk }), cls: "log-magenta" });
+    }
+
+    // Meta UI Devour Curse (Floor 8+ Elites & Bosses)
+    if (
+      player.hp > 0 &&
+      campaign.floor >= 8 &&
+      !activeCombat.isGoldenSlime &&
+      ["boss", "foe", "nemesis", "stalker"].includes(activeCombat.kind)
+    ) {
+      campaign.uiDevoured = campaign.uiDevoured || { map: false, hp: false, devouredBy: null };
+      const slots = [];
+      if (!campaign.uiDevoured.map) slots.push("map");
+      if (!campaign.uiDevoured.hp) slots.push("hp");
+      if (slots.length > 0 && Math.random() < 0.34) {
+        const slot = slots[Math.floor(Math.random() * slots.length)];
+        campaign.uiDevoured[slot] = true;
+        campaign.uiDevoured.devouredBy = activeCombat.enemyUid;
+        SFX.glitch();
+        const msg = tr(slot === "map" ? "devourMapTrigger" : "devourHpTrigger", { enemy: eName });
+        activeCombat.battleLogs.unshift({ text: msg, cls: "log-red" });
+        addLog(msg, "log-red");
+        showToast(msg, "toast-warn");
+      }
+    }
+
+    // Heartbeat audio cue if HP bar is devoured and player is critically wounded
+    if (player.hp > 0 && campaign.uiDevoured && campaign.uiDevoured.hp && (player.hp / player.max_hp <= 0.35)) {
+      SFX.heartbeat();
+    }
+
+    if (player.hp <= 0) {
+      player.hp = 0;
+      const killerKind = activeCombat.kind;
+      const killerRef = activeCombat.ref;
+      const killerName = eName;
+      activeCombat = null;
+      promoteNemesisIfEligible(killerKind, killerRef);
+      triggerPermadeath("causeEnemy", { enemy: killerName });
+      return false;
+    }
+    return true;
+  }
+
+  function combatHeal() {
+    if (!activeCombat) return;
+    const res = drinkPotionInternal(true);
+    if (!res.ok) {
+      activeCombat.battleLogs.unshift({ text: tr(res.reason), cls: res.reason === "paranoidRefuse" ? "log-magenta" : "log-yellow" });
+      return renderCombatModal(false);
+    }
+    activeCombat.lastFloat = null;
+    activeCombat.battleLogs.unshift({
+      text: tr("healedMsg", { item: HELPERS.getItemName(res.itemId, lang), hp: gameState.player.hp, maxHp: gameState.player.max_hp }),
+      cls: "log-green"
+    });
+    if (enemyCounterattack()) { renderCombatModal(true); renderAll(); }
+  }
+
+  function combatEscape() {
+    if (!activeCombat) return;
+    const { player, campaign, dungeon } = gameState;
+    if (campaign.affliction === "frenzied") {
+      SFX.afflict();
+      activeCombat.battleLogs.unshift({ text: tr("frenziedRefuseRun"), cls: "log-magenta" });
+      return renderCombatModal(false);
+    }
+
+    const diffCfg = getDiffCfg(campaign);
+    let rate = (activeCombat.kind === "stalker" || activeCombat.kind === "foe" ? diffCfg.escape_hunter : diffCfg.escape_normal) + player.agi * 0.02;
+    rate = Math.min(0.92, rate);
+    const eName = getCombatEnemyName(activeCombat);
+
+    if (Math.random() < rate) {
+      SFX.step();
+      if (activeCombat.kind === "stalker") {
+        if (hasGear("oath_aegis")) {
+          addLog(tr("escapeAegisMsg"), "log-cyan");
+        } else {
+          const backstab = Math.max(1, Math.round(player.max_hp * 0.15));
+          player.hp -= backstab;
+          if (player.hp <= 0) {
+            player.hp = 0;
+            activeCombat = null;
+            return triggerPermadeath("causeBackstab");
+          }
+          addLog(tr("escapeHunterMsg", { dmg: backstab }), "log-red");
+        }
+        // Relocate stalker away
+        relocateEntityAway(activeCombat.ref);
+      } else {
+        // Save remaining HP back onto entity
+        activeCombat.ref.hp = activeCombat.enemyHp;
+        addLog(tr("escapeNormalMsg", { enemy: eName }), "log-cyan");
+      }
+      activeCombat = null;
+      closeModal();
+      renderAll();
+    } else {
+      SFX.hurt();
+      activeCombat.lastFloat = null;
+      activeCombat.battleLogs.unshift({ text: tr("escapeFailMsg", { enemy: eName }), cls: "log-red" });
+      if (enemyCounterattack()) { renderCombatModal(true); renderAll(); }
+    }
+  }
+
+  function relocateEntityAway(ent) {
+    const { player, campaign, dungeon } = gameState;
+    const size = campaign.mapSize;
+    const tiles = [];
+    for (let y = 1; y < size - 1; y++) {
+      for (let x = 1; x < size - 1; x++) {
+        if (dungeon[y][x] === "." && (x !== player.x || y !== player.y)) tiles.push([x, y]);
+      }
+    }
+    tiles.sort((a, b) => (Math.abs(b[0] - player.x) + Math.abs(b[1] - player.y)) - (Math.abs(a[0] - player.x) + Math.abs(a[1] - player.y)));
+    if (tiles.length) { ent.x = tiles[0][0]; ent.y = tiles[0][1]; }
+  }
+
+  function resolveCombatVictory() {
+    const { player, campaign, dungeon } = gameState;
+    const cb = activeCombat;
+    const eName = getCombatEnemyName(cb);
+    campaign.kills += 1;
+    unlockAchievement("first_blood");
+
+    // Post-kill Class & Skill passives
+    if (campaign.class_id === "1") player.hp = Math.min(player.max_hp, player.hp + 10);
+    const resLv = getSkillLv("v_resolve");
+    if (resLv === 1) addStress(-6);
+    else if (resLv >= 2) { addStress(-10); player.hp = Math.min(player.max_hp, player.hp + 12); }
+
+    const scavLv = getSkillLv("r_scav");
+    let bonusGold = scavLv === 1 ? 15 : (scavLv >= 2 ? 25 : 0);
+
+    if (cb.kind === "roamer") {
+      campaign.roamers = campaign.roamers.filter(m => m !== cb.ref);
+      const g = gainGold((cb.ref.gold || 14) + bonusGold);
+      gainExp(42);
+      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: g }), "log-green");
+    } else if (cb.kind === "stalker") {
+      campaign.stalkers = campaign.stalkers.filter(s => s !== cb.ref);
+      const g = gainGold(40 + campaign.floor * 5 + bonusGold);
+      gainExp(65);
+      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: g }), "log-yellow");
+    } else if (cb.kind === "mimic") {
+      unlockAchievement("mimic_slayer");
+      const g = gainGold(45 + campaign.floor * 6 + bonusGold);
+      gainExp(65);
+      const unowned = Object.keys(DATA.LEGENDARY_GEAR).filter(id => !player.gear.includes(id));
+      if (unowned.length && Math.random() < 0.35) {
+        const gId = unowned[Math.floor(Math.random() * unowned.length)];
+        equipLegendaryGear(gId);
+        addLog(tr("chestRelic", { gear: HELPERS.getItemName(gId, lang) }), "log-yellow");
+      } else {
+        addToBag("Greater Potion");
+      }
+      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: g }), "log-yellow");
+    } else if (cb.kind === "foe") {
+      campaign.foe = null;
+      unlockAchievement("foe_breaker");
+      const g = gainGold(110 + campaign.floor * 15 + bonusGold);
+      gainExp(140);
+      const shard = pickRandomUnownedLore();
+      if (shard) unlockLoreShard(shard.id);
+      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: g }), "log-yellow");
+    } else if (cb.kind === "nemesis") {
+      const nem = cb.ref;
+      campaign.nemesis = null;
+      meta.nemeses = meta.nemeses.filter(n => n.id !== nem.id);
+      saveMeta();
+      unlockAchievement("blood_debt");
+      const g = gainGold(75 + campaign.floor * 10 + bonusGold);
+      gainExp(100);
+      if (nem.stolenGear) {
+        equipLegendaryGear(nem.stolenGear);
+        addLog(tr("nemesisReclaimMsg", { name: eName, gear: HELPERS.getItemName(nem.stolenGear, lang), gold: g }), "log-yellow");
+      } else {
+        addLog(tr("defeatEnemyMsg", { enemy: eName, gold: g }), "log-yellow");
+      }
+      const shard = pickRandomUnownedLore();
+      if (shard) unlockLoreShard(shard.id);
+    } else if (cb.kind === "boss") {
+      dungeon[player.y][player.x] = ".";
+      campaign.boss_defeated = true;
+      if (campaign.affliction && campaign.stress >= 100) unlockAchievement("mad_king");
+      const g = gainGold(45 + campaign.floor * 10 + bonusGold);
+      gainExp(100);
+      const shard = pickRandomUnownedLore();
+      if (shard) {
+        unlockLoreShard(shard.id);
+        addLog(tr("chestLore", { title: shard.title[lang] }), "log-cyan");
+      }
+      addLog(tr("bossWin", { boss: eName }), "log-green");
+    }
+
+    // Bonus gold if foe was transmuted into Giant Golden Slime
+    if (cb.isGoldenSlime) {
+      const slimeBonus = gainGold(65 + campaign.floor * 12);
+      addLog(`✨ ${tr("slimeName")} (+${slimeBonus} ${tr("gold")})!`, "log-yellow");
+    }
+
+    // Reclaim stolen UI if this foe devoured Map or HP Bar
+    if (campaign.uiDevoured && (campaign.uiDevoured.map || campaign.uiDevoured.hp)) {
+      if (campaign.uiDevoured.devouredBy === cb.enemyUid || ["boss", "foe", "nemesis"].includes(cb.kind)) {
+        campaign.uiDevoured = { map: false, hp: false, devouredBy: null };
+        const restoreMsg = tr("devourRestored", { enemy: eName });
+        addLog(restoreMsg, "log-cyan");
+        showToast(restoreMsg, "toast-lore");
+      }
+    }
+
+    clearIncantTimer();
+    incantState = null;
+    activeCombat = null;
+    closeModal();
+    renderAll();
+  }
+
+  /* ==============================
+     NEMESIS PROMOTION ON PLAYER DEATH
+     ============================== */
+  function promoteNemesisIfEligible(killerKind, killerRef) {
+    if (!gameState || !["roamer", "stalker", "mimic", "nemesis"].includes(killerKind)) return;
+    const { player, campaign } = gameState;
+
+    // Steal player's most expensive Legendary Gear if carrying any!
+    let stolenGear = null;
+    if (player.gear.length > 0) {
+      const sorted = [...player.gear].sort((a, b) => (DATA.LEGENDARY_GEAR[b]?.price || 0) - (DATA.LEGENDARY_GEAR[a]?.price || 0));
+      stolenGear = sorted[0];
+    }
+
+    if (killerKind === "nemesis") {
+      // Existing nemesis grows even stronger!
+      const idx = meta.nemeses.findIndex(n => n.id === killerRef.id);
+      if (idx !== -1) {
+        meta.nemeses[idx].hp = Math.round(meta.nemeses[idx].maxHp * 1.25);
+        meta.nemeses[idx].maxHp = meta.nemeses[idx].hp;
+        meta.nemeses[idx].atk = Math.round(meta.nemeses[idx].atk * 1.2);
+        meta.nemeses[idx].kills = (meta.nemeses[idx].kills || 1) + 1;
+        if (stolenGear && !meta.nemeses[idx].stolenGear) meta.nemeses[idx].stolenGear = stolenGear;
+        saveMeta();
+      }
+      return;
+    }
+
+    const nIdx = Math.floor(Math.random() * DATA.NEMESIS_NAMES.EN.length);
+    const eIdx = Math.floor(Math.random() * DATA.NEMESIS_EPITHETS.EN.length);
+    const trait = DATA.NEMESIS_TRAITS[Math.floor(Math.random() * DATA.NEMESIS_TRAITS.length)];
+    const mult = getDiffCfg(campaign).stat_mult;
+    const hp = Math.round((85 + campaign.floor * 16) * mult);
+    const atk = Math.round((15 + campaign.floor * 3) * mult);
+
+    const nem = {
+      id: `nem_${Date.now()}`,
+      nameEN: `${DATA.NEMESIS_NAMES.EN[nIdx]} ${DATA.NEMESIS_EPITHETS.EN[eIdx]}`,
+      nameZH: `${DATA.NEMESIS_EPITHETS.ZH[eIdx]}・${DATA.NEMESIS_NAMES.ZH[nIdx]}`,
+      floor: Math.max(2, campaign.floor),
+      hp,
+      maxHp: hp,
+      atk,
+      traitId: trait.id,
+      stolenGear,
+      kills: 1
+    };
+    meta.nemeses.unshift(nem);
+    if (meta.nemeses.length > 4) meta.nemeses.pop();
+    saveMeta();
+  }
+
+  /* ==============================
+     TERMINAL TYPING INCANTATIONS & BACKFIRES
+     ============================== */
+  function openIncantPicker() {
+    if (!activeCombat || activeCombat.sheepTurns > 0) return;
+    clearIncantTimer();
+    SFX.step();
+    incantState = { mode: "pick", spell: null, typed: "", endTime: 0, totalMs: 0, timerId: null };
+    renderCombatModal(false);
+  }
+
+  function cancelIncant() {
+    clearIncantTimer();
+    incantState = null;
+    SFX.step();
+    renderCombatModal(false);
+  }
+
+  function beginIncant(tierKey, spellId) {
+    if (!activeCombat || activeCombat.sheepTurns > 0) return;
+    const list = DATA.INCANTATIONS[tierKey] || [];
+    const spell = list.find(s => s.id === spellId);
+    if (!spell) return;
+    clearIncantTimer();
+    SFX.lever();
+    const totalMs = Math.round(spell.timeSec * 1000);
+    incantState = {
+      mode: "typing",
+      spell,
+      typed: "",
+      totalMs,
+      endTime: Date.now() + totalMs,
+      timerId: null
+    };
+    renderCombatModal(false);
+
+    incantState.timerId = setInterval(() => {
+      if (!incantState || incantState.mode !== "typing" || !activeCombat) {
+        clearIncantTimer();
+        return;
+      }
+      const rem = incantState.endTime - Date.now();
+      const fillEl = document.getElementById("incant-timer-fill");
+      const txtEl = document.getElementById("incant-time-txt");
+      if (rem <= 0) {
+        triggerIncantBackfire("timeout");
+        return;
+      }
+      const pct = Math.max(0, Math.min(100, (rem / incantState.totalMs) * 100));
+      if (fillEl) {
+        fillEl.style.width = `${pct}%`;
+        fillEl.classList.toggle("urgent", pct <= 30);
+      }
+      if (txtEl) {
+        txtEl.textContent = tr("incantTimeLeft", { sec: (rem / 1000).toFixed(1) });
+      }
+    }, 60);
+  }
+
+  function buildIncantPromptHtml(phrase, typed) {
+    let html = "";
+    for (let i = 0; i < phrase.length; i++) {
+      const ch = phrase[i] === " " ? "&nbsp;" : phrase[i];
+      if (i < typed.length) {
+        const ok = typed[i] === phrase[i];
+        html += `<span class="${ok ? "char-ok" : "char-err"}">${ch}</span>`;
+      } else {
+        html += `<span class="char-rem">${ch}</span>`;
+      }
+    }
+    return html;
+  }
+
+  function handleIncantInput(val) {
+    if (!incantState || incantState.mode !== "typing" || !activeCombat) return;
+    const phrase = incantState.spell.phrase;
+    const upper = val.toUpperCase();
+    incantState.typed = upper;
+
+    const promptEl = document.getElementById("incant-prompt");
+    if (promptEl) promptEl.innerHTML = buildIncantPromptHtml(phrase, upper);
+
+    // Immediate typo detection! One mistyped character shatters the chant!
+    if (upper.length > 0 && !phrase.startsWith(upper)) {
+      const inp = document.getElementById("incant-input");
+      if (inp) inp.classList.add("input-err");
+      triggerIncantBackfire("typo");
+      return;
+    }
+
+    if (upper === phrase) {
+      completeIncantSuccess();
+    }
+  }
+
+  function handleIncantKeydown(e) {
+    if (!incantState || incantState.mode !== "typing") return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      cancelIncant();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (incantState.typed === incantState.spell.phrase) completeIncantSuccess();
+      else triggerIncantBackfire("typo");
+    }
+  }
+
+  function completeIncantSuccess() {
+    if (!incantState || !activeCombat) return;
+    const spell = incantState.spell;
+    clearIncantTimer();
+    incantState = null;
+
+    const { player } = gameState;
+    const eName = getCombatEnemyName(activeCombat);
+    SFX.chantOk();
+
+    if (spell.tier === 3) unlockAchievement("spell_master");
+
+    const intMult = 1 + player.int * 0.035;
+    const { dmg, isCrit } = calcPlayerDamage(spell.dmgMult * intMult, spell.ignoreArmor, false);
+    activeCombat.enemyHp -= dmg;
+    activeCombat.lastFloat = {
+      text: `-${dmg} ✨${isCrit ? "!" : ""}`,
+      color: "#39c5cf"
+    };
+    activeCombat.battleLogs.unshift({
+      text: tr("incantSuccess", { spell: spell.name[lang], enemy: eName, dmg }),
+      cls: "log-cyan"
+    });
+
+    if (spell.stressHeal > 0) {
+      addStress(-spell.stressHeal);
+      activeCombat.battleLogs.unshift({
+        text: tr("incantSuccessHeal", { spell: spell.name[lang], st: spell.stressHeal }),
+        cls: "log-teal"
+      });
+    }
+    if (spell.shieldTurns > 0) {
+      activeCombat.shieldTurns = Math.max(activeCombat.shieldTurns, spell.shieldTurns);
+      activeCombat.battleLogs.unshift({
+        text: tr("incantSuccessWard", { spell: spell.name[lang] }),
+        cls: "log-cyan"
+      });
+    }
+
+    if (activeCombat.enemyHp <= 0) {
+      return resolveCombatVictory();
+    }
+    if (enemyCounterattack()) {
+      renderCombatModal(true);
+      renderAll();
+    }
+  }
+
+  function triggerIncantBackfire(reason) {
+    if (!activeCombat) return;
+    clearIncantTimer();
+    incantState = null;
+
+    const { player } = gameState;
+    const allowSlime = !["boss", "foe", "nemesis"].includes(activeCombat.kind) && !activeCombat.isGoldenSlime;
+    const pool = allowSlime
+      ? ["sheep", "golden_slime", "self_scorch", "confetti_heal"]
+      : ["sheep", "self_scorch", "confetti_heal"];
+    const bfKey = pool[Math.floor(Math.random() * pool.length)];
+    const bf = DATA.INCANT_BACKFIRES[bfKey];
+
+    activeCombat.battleLogs.unshift({
+      text: tr(reason === "typo" ? "incantFailTypo" : "incantFailTimeout", { backfire: bf.name[lang] }),
+      cls: "log-red"
+    });
+    activeCombat.battleLogs.unshift({ text: bf.desc[lang], cls: "log-yellow" });
+
+    if (bfKey === "sheep") {
+      SFX.sheep();
+      activeCombat.sheepTurns = 1;
+      unlockAchievement("baaa_mistake");
+      activeCombat.lastFloat = { text: "🐑 BAA!", color: "#f2cc60" };
+    } else if (bfKey === "golden_slime") {
+      SFX.chest();
+      activeCombat.isGoldenSlime = true;
+      activeCombat.enemyHp = activeCombat.maxEnemyHp;
+      activeCombat.enemyAtk = Math.max(2, Math.round(activeCombat.enemyAtk * 0.45));
+      activeCombat.armor = 0;
+      activeCombat.stressAtk = 0;
+      activeCombat.lastFloat = { text: "✨ SLIME!", color: "#3fb950" };
+    } else if (bfKey === "self_scorch") {
+      SFX.boom();
+      const selfDmg = Math.max(1, Math.round(player.max_hp * 0.15));
+      player.hp -= selfDmg;
+      addStress(12);
+      activeCombat.lastFloat = { text: `-${selfDmg} 💥`, color: "#f85149" };
+      if (player.hp <= 0) {
+        player.hp = 0;
+        activeCombat = null;
+        return triggerPermadeath("causeEnemy", { enemy: bf.name[lang] });
+      }
+    } else if (bfKey === "confetti_heal") {
+      SFX.heal();
+      const healAmt = Math.max(5, Math.round(activeCombat.maxEnemyHp * 0.18));
+      activeCombat.enemyHp = Math.min(activeCombat.maxEnemyHp, activeCombat.enemyHp + healAmt);
+      activeCombat.lastFloat = { text: `+${healAmt} 💐`, color: "#3fb950" };
+    }
+
+    if (enemyCounterattack()) {
+      renderCombatModal(true);
+      renderAll();
+    }
+  }
+
+  function combatSheepBaa() {
+    if (!activeCombat) return;
+    SFX.sheep();
+    activeCombat.sheepTurns = Math.max(0, activeCombat.sheepTurns - 1);
+    activeCombat.lastFloat = { text: "🐑 BAAA!", color: "#f2cc60" };
+    activeCombat.battleLogs.unshift({ text: tr("sheepBaaLog"), cls: "log-yellow" });
+    if (enemyCounterattack()) {
+      renderCombatModal(true);
+      renderAll();
+    }
+  }
+
+  /* ==============================
+     MODALS RENDERERS
+     ============================== */
+  function renderCombatModal(triggerShake = false) {
+    if (!activeCombat) return;
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-danger";
+    const { player, campaign } = gameState;
+    const eName = getCombatEnemyName(activeCombat);
+    const diffCfg = getDiffCfg(campaign);
+    const rate = Math.min(92, Math.round(((activeCombat.kind === "stalker" || activeCombat.kind === "foe" ? diffCfg.escape_hunter : diffCfg.escape_normal) + player.agi * 0.02) * 100));
+    const hasPotion = player.inventory.includes("Health Potion") || player.inventory.includes("Greater Potion");
+    const hpDevoured = !!(campaign.uiDevoured && campaign.uiDevoured.hp);
+    const f = activeCombat.lastFloat;
+
+    const heroHpDisplay = hpDevoured
+      ? `<strong class="hp-devoured">${tr("blindHpText")}</strong>`
+      : `<strong class="text-green">${player.hp}/${player.max_hp}</strong>`;
+    const blindCritWarn = hpDevoured && (player.hp / player.max_hp <= 0.35)
+      ? `<div style="font-size:0.78rem; color:var(--red); margin-top:0.3rem;">${tr("blindHpHeartHint")}</div>`
+      : "";
+
+    // Class Combat Active Skills
+    const combatSkills = DATA.CLASS_SKILLS[campaign.class_id].filter(s => s.type === "active" && s.inCombat);
+    const skillBtnsHtml = combatSkills.map(s => {
+      const lv = getSkillLv(s.id);
+      if (lv <= 0) return "";
+      const cd = campaign.cooldowns[s.id] || 0;
+      return `<button class="purple" ${cd > 0 ? "disabled" : ""} onclick="window.AOA.combatAttack('${s.id}')">⚡ ${s.name[lang]} ${cd > 0 ? `(CD ${cd})` : ""}</button>`;
+    }).join("");
+
+    const traitLine = activeCombat.kind === "nemesis" && !activeCombat.isGoldenSlime
+      ? `<div style="font-size:0.78rem; color:var(--gold); margin-top:0.25rem;">☠️ ${DATA.NEMESIS_TRAITS.find(t => t.id === activeCombat.ref.traitId)?.name[lang] || ""}${activeCombat.ref.stolenGear ? ` • 🎁 ${HELPERS.getItemName(activeCombat.ref.stolenGear, lang)}` : ""}</div>`
+      : "";
+
+    // Build bottom action area: Sheep -> Incantation Picker -> Incantation Typing -> Standard Combat Actions
+    let controlsHtml = "";
+    if (activeCombat.sheepTurns > 0) {
+      controlsHtml = `
+        <div class="sheep-banner">${tr("sheepBanner")}</div>
+        <div class="modal-actions">
+          <button class="gold" onclick="window.AOA.combatSheepBaa()">${tr("sheepBaaBtn")}</button>
+        </div>
+      `;
+    } else if (incantState && incantState.mode === "pick") {
+      const renderTier = (tierKey, tierLabel) => DATA.INCANTATIONS[tierKey].map(sp => `
+        <button class="${tierKey === "tier3" ? "purple" : (tierKey === "tier2" ? "primary" : "")}" style="justify-content:space-between; width:100%;" onclick="window.AOA.beginIncant('${tierKey}', '${sp.id}')">
+          <span><strong>${sp.name[lang]}</strong> <span class="mono text-gold">[${sp.phrase}]</span></span>
+          <span class="incant-tier">${tierLabel} • ${sp.timeSec}s</span>
+        </button>
+        <div style="font-size:0.76rem; color:var(--muted); margin:-0.25rem 0 0.35rem 0.25rem;">${sp.desc[lang]}</div>
+      `).join("");
+
+      controlsHtml = `
+        <div class="incant-panel">
+          <div class="incant-header">
+            <strong class="text-cyan">⌨️ ${tr("incantPickTitle")}</strong>
+            <button class="btn-sm" onclick="window.AOA.cancelIncant()">${tr("incantCancel")}</button>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:0.55rem;">${tr("incantPickHint")}</p>
+          <div class="modal-actions" style="margin-top:0.35rem;">
+            ${renderTier("tier1", tr("incantTier1"))}
+            ${renderTier("tier2", tr("incantTier2"))}
+            ${renderTier("tier3", tr("incantTier3"))}
+          </div>
+        </div>
+      `;
+    } else if (incantState && incantState.mode === "typing") {
+      const sp = incantState.spell;
+      const tierLabel = sp.tier === 3 ? tr("incantTier3") : (sp.tier === 2 ? tr("incantTier2") : tr("incantTier1"));
+      const remSec = Math.max(0, (incantState.endTime - Date.now()) / 1000).toFixed(1);
+      const pct = Math.max(0, Math.min(100, ((incantState.endTime - Date.now()) / incantState.totalMs) * 100));
+      controlsHtml = `
+        <div class="incant-panel">
+          <div class="incant-header">
+            <span><strong class="text-cyan">⌨️ ${sp.name[lang]}</strong> <span class="incant-tier">${tierLabel}</span></span>
+            <span id="incant-time-txt" class="mono text-gold">${tr("incantTimeLeft", { sec: remSec })}</span>
+          </div>
+          <div id="incant-prompt" class="incant-prompt mono">${buildIncantPromptHtml(sp.phrase, incantState.typed)}</div>
+          <input id="incant-input" class="incant-input mono" type="text" autocomplete="off" spellcheck="false" placeholder="${tr("incantInputPlaceholder")}" value="${incantState.typed}" />
+          <div class="incant-timer-track"><div id="incant-timer-fill" class="incant-timer-fill ${pct <= 30 ? "urgent" : ""}" style="width:${pct}%;"></div></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.45rem; gap:0.5rem;">
+            <span style="font-size:0.74rem; color:var(--muted);">${tr("incantTypeHint")}</span>
+            <button class="btn-sm" onclick="window.AOA.cancelIncant()">${tr("incantCancel")}</button>
+          </div>
+        </div>
+      `;
+    } else {
+      const healDisabled = !hasPotion || (!hpDevoured && player.hp >= player.max_hp);
+      controlsHtml = `
+        <div class="modal-actions-row">
+          <button class="danger" onclick="window.AOA.combatAttack()">${tr("attackBtn")}</button>
+          <button class="primary" onclick="window.AOA.openIncantPicker()">${tr("incantBtn")}</button>
+          ${skillBtnsHtml}
+          <button class="success" ${healDisabled ? "disabled" : ""} onclick="window.AOA.combatHeal()">${tr("combatHealBtn")}</button>
+          <button onclick="window.AOA.combatEscape()">${tr("runBtn", { rate })}</button>
+        </div>
+      `;
+    }
+
+    m.innerHTML = `
+      <h2 class="text-red">${tr("combatTitle", { enemy: eName })}</h2>
+      ${activeCombat.ambushed ? `<div class="ambush-banner">${tr("ambushNotice")}</div>` : ""}
+      ${activeCombat.isGoldenSlime ? `<div class="slime-banner">${tr("slimeBanner")}</div>` : ""}
+      <div class="modal-section mono">
+        ${f ? `<div class="float-dmg" style="color:${f.color};">${f.text}</div>` : ""}
+        <div>${tr("heroStat")}: ${heroHpDisplay} | ${tr("atk")}: ${getPlayerAtk()} | ${tr("stress")}: <strong class="text-magenta">${campaign.stress}/100</strong></div>
+        <div style="margin-top:0.35rem;">${tr("enemyStat")}: <strong class="text-red">${activeCombat.enemyHp}/${activeCombat.maxEnemyHp}</strong> | ${tr("atk")}: ${activeCombat.enemyAtk}${activeCombat.armor ? ` | ARM: ${activeCombat.armor}` : ""}</div>
+        ${traitLine}
+        ${blindCritWarn}
+      </div>
+      <div class="log-box" style="height:120px;">
+        ${activeCombat.battleLogs.map(l => `<div class="log-item ${l.cls || ""}">${l.text}</div>`).join("")}
+      </div>
+      ${controlsHtml}
+    `;
+
+    if (incantState && incantState.mode === "typing") {
+      const inp = document.getElementById("incant-input");
+      if (inp) {
+        inp.addEventListener("input", e => handleIncantInput(e.target.value));
+        inp.addEventListener("keydown", handleIncantKeydown);
+        setTimeout(() => inp.focus(), 10);
+      }
+    }
+
+    if (triggerShake) {
+      m.classList.remove("shake");
+      void m.offsetWidth;
+      m.classList.add("shake");
+    }
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  /* Market Modal (Supplies / Legendary Relics / Services) */
+  function openMarketModal(fromCamp, tab = "supplies", note = "") {
+    activeModal = { type: "market", data: { fromCamp, tab, note } };
+    const { player, campaign } = gameState;
+    const inflation = 1.0 + Math.floor(campaign.turns / 8) * 0.20;
+    const discount = campaign.class_id === "3" ? 0.80 : 1.0;
+    const maxQ = getShopQuotaMax(campaign);
+    const left = campaign.shop_buys_left;
+    const loc = fromCamp ? tr("marketLocCamp") : tr("marketLocFloor");
+    const calcP = base => Math.max(5, Math.round(base * inflation * discount));
+
+    let bodyHtml = "";
+    if (tab === "supplies") {
+      const supplyIds = ["Ration", "Health Potion", "Calming Incense", "Decoy Stone", "Flare Scroll", "Blink Scroll", "Power Tonic"];
+      bodyHtml = `
+        <div style="font-size:0.82rem; margin-bottom:0.45rem; color:${left > 0 ? "var(--cyan)" : "var(--red)"};">${tr("marketQuota", { left, max: maxQ })}</div>
+        <div class="modal-actions">
+          ${supplyIds.map(id => {
+            const it = DATA.ITEMS[id];
+            const cost = calcP(it.price);
+            return `<button ${left <= 0 ? "disabled" : ""} onclick="window.AOA.buySupply('${id}', ${cost}, ${fromCamp})">${it.icon} ${it.name[lang]} (${it.desc[lang]}) — ${cost}G</button>`;
+          }).join("")}
+        </div>
+      `;
+    } else if (tab === "relics") {
+      bodyHtml = Object.values(DATA.LEGENDARY_GEAR).map(g => {
+        const owned = hasGear(g.id);
+        const cost = Math.round(g.price * discount);
+        return `
+          <div class="modal-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <strong class="text-gold">${g.icon} ${g.name[lang]}</strong>
+              <button class="gold btn-sm" ${owned ? "disabled" : ""} onclick="window.AOA.buyRelic('${g.id}', ${cost}, ${fromCamp})">
+                ${owned ? tr("alreadyOwned") : `${cost} ${tr("gold")}`}
+              </button>
+            </div>
+            <p style="font-size:0.8rem; color:var(--muted); margin-top:0.3rem;">${g.desc[lang]}</p>
+          </div>
+        `;
+      }).join("");
+    } else {
+      bodyHtml = `
+        <div class="modal-actions">
+          <button class="purple" onclick="window.AOA.appraiseVials(${fromCamp})">${tr("appraiseBtn")}</button>
+          <button class="gold" onclick="window.AOA.gambleDice(${fromCamp})">${tr("gambleBtn")}</button>
+        </div>
+      `;
+    }
+
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-gold";
+    m.innerHTML = `
+      <h2 class="text-green">${tr("marketTitle", { loc, inf: inflation.toFixed(2) })}</h2>
+      <div style="font-size:0.88rem; color:var(--gold); font-weight:700;">🪙 ${tr("gold")}: ${player.gold} | 🎒 ${player.inventory.length}/${CFG.BAG_LIMIT}</div>
+      <div class="modal-tabs">
+        <button class="modal-tab ${tab === "supplies" ? "active" : ""}" onclick="window.AOA.openMarketModal(${fromCamp}, 'supplies')">${tr("tabSupplies")}</button>
+        <button class="modal-tab ${tab === "relics" ? "active" : ""}" onclick="window.AOA.openMarketModal(${fromCamp}, 'relics')">${tr("tabRelics")}</button>
+        <button class="modal-tab ${tab === "services" ? "active" : ""}" onclick="window.AOA.openMarketModal(${fromCamp}, 'services')">${tr("tabServices")}</button>
+      </div>
+      ${note ? `<div class="modal-section text-cyan" style="font-size:0.84rem;">${note}</div>` : ""}
+      ${bodyHtml}
+      <div class="modal-actions">
+        <button class="primary" onclick="${fromCamp ? "window.AOA.openCampModal()" : "window.AOA.closeModal()"}">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function buySupply(itemId, cost, fromCamp) {
+    const { player, campaign } = gameState;
+    if (campaign.shop_buys_left <= 0) { SFX.wall(); return openMarketModal(fromCamp, "supplies", tr("quotaExhausted")); }
+    if (player.gold < cost || !addToBag(itemId)) { SFX.wall(); return openMarketModal(fromCamp, "supplies", tr("noGoldBag")); }
+    SFX.chest();
+    player.gold -= cost;
+    campaign.shop_buys_left -= 1;
+    renderAll();
+    openMarketModal(fromCamp, "supplies", tr("boughtMsg", { item: HELPERS.getItemName(itemId, lang) }));
+  }
+
+  function buyRelic(gearId, cost, fromCamp) {
+    const { player } = gameState;
+    if (hasGear(gearId)) return openMarketModal(fromCamp, "relics", tr("alreadyOwned"));
+    if (player.gold < cost) { SFX.wall(); return openMarketModal(fromCamp, "relics", tr("noGoldBag")); }
+    SFX.levelUp();
+    player.gold -= cost;
+    equipLegendaryGear(gearId);
+    renderAll();
+    openMarketModal(fromCamp, "relics", tr("boughtMsg", { item: HELPERS.getItemName(gearId, lang) }));
+  }
+
+  function appraiseVials(fromCamp) {
+    const { player, campaign } = gameState;
+    const unid = player.inventory.filter(id => DATA.MYSTERY_VIALS.some(v => v.id === id) && !campaign.identifiedVials.includes(id));
+    if (!unid.length) return openMarketModal(fromCamp, "services", tr("appraiseNone"));
+    if (player.gold < 20) { SFX.wall(); return openMarketModal(fromCamp, "services", tr("noGoldBag")); }
+    SFX.chest();
+    player.gold -= 20;
+    unid.forEach(id => { if (!campaign.identifiedVials.includes(id)) campaign.identifiedVials.push(id); });
+    renderAll();
+    openMarketModal(fromCamp, "services", tr("appraiseDone"));
+  }
+
+  function gambleDice(fromCamp) {
+    const { player } = gameState;
+    if (player.gold < 25) { SFX.wall(); return openMarketModal(fromCamp, "services", tr("need25g")); }
+    player.gold -= 25;
+    if (Math.random() < 0.5) {
+      SFX.levelUp();
+      player.gold += 55;
+      renderAll();
+      openMarketModal(fromCamp, "services", tr("gambleWin"));
+    } else {
+      SFX.hurt();
+      renderAll();
+      openMarketModal(fromCamp, "services", tr("gambleLose"));
+    }
+  }
+
+  /* Extraction Portal Modal */
+  function openPortalModal() {
+    activeModal = { type: "portal", data: {} };
+    const { player, campaign } = gameState;
+    const pct = meta.equippedTitle === "extractor" ? 95 : 80;
+    const bankGold = Math.round(player.gold * (pct / 100));
+    const m = document.getElementById("modal-content");
+    m.className = "modal";
+    m.innerHTML = `
+      <h2 class="text-cyan">${tr("portalTitle")}</h2>
+      <div class="modal-section">
+        <p style="font-size:0.88rem;">${tr("portalDesc", { pct, bankGold })}</p>
+        ${campaign.floor >= 10 ? `<p class="text-gold" style="font-size:0.84rem; margin-top:0.5rem;">✨ ${tr("portalEndNote")}</p>` : ""}
+      </div>
+      <div class="modal-actions">
+        <button class="primary" onclick="window.AOA.confirmExtract()">${tr("portalConfirm")}</button>
+        <button onclick="window.AOA.closeModal()">${tr("portalStay")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function confirmExtract() {
+    SFX.portal();
+    const { player, campaign } = gameState;
+    const pct = meta.equippedTitle === "extractor" ? 0.95 : 0.80;
+    const bankGold = Math.round(player.gold * pct);
+    meta.vault.gold += bankGold;
+    for (const gId of player.gear) {
+      if (!meta.vault.gear.includes(gId)) meta.vault.gear.push(gId);
+    }
+    if (player.gold >= 150 || player.gear.length > 0) unlockAchievement("clean_extract");
+    saveMeta();
+    localStorage.removeItem(CFG.SAVE_KEY);
+
+    if (campaign.floor >= 10) {
+      showEndingScreen("wanderer", false);
+    } else {
+      showToast(`🌀 +${bankGold} ${tr("gold")} -> ${tr("vaultBtn")}!`, "toast-lore");
+      returnToMenu();
+    }
+  }
+
+  /* Ancestral Gravestone Modal */
+  function openShrineModal() {
+    activeModal = { type: "shrine", data: {} };
+    const sh = gameState.campaign.shrine;
+    const g = sh.grave;
+    const gName = lang === "ZH" ? g.nameZH : g.nameEN;
+    const causeTxt = g.causeKey === "causeEnemy" ? tr("causeEnemy", { enemy: g.causeEnemy || "Foe" }) : tr(g.causeKey || "causeStarve");
+    const m = document.getElementById("modal-content");
+    m.className = "modal";
+    m.innerHTML = `
+      <h2>${tr("shrineTitle")}</h2>
+      <div class="modal-section">
+        <p style="font-size:0.88rem;">${tr("shrineDesc", { name: gName, floor: g.floor, cause: causeTxt })}</p>
+      </div>
+      <div class="modal-actions">
+        <button class="teal" onclick="window.AOA.resolveShrine('pray')">${tr("shrinePray")}</button>
+        <button class="gold" onclick="window.AOA.resolveShrine('loot')">${tr("shrineLoot")}</button>
+        <button onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function resolveShrine(act) {
+    const { player, campaign } = gameState;
+    if (campaign.shrine) campaign.shrine.used = true;
+    closeModal();
+    if (act === "pray") {
+      SFX.heal();
+      addStress(-30);
+      player.hp = Math.min(player.max_hp, player.hp + 15);
+      addLog(lang === "ZH" ? "🙏 你向先祖遺骸默哀致敬，心神大定（壓力 -30、生命 +15）。" : "🙏 You honor the fallen commander (-30 Stress, +15 HP).", "log-teal");
+    } else {
+      SFX.chest();
+      gainGold(40);
+      addToBag("Health Potion");
+      addStress(24);
+      addLog(lang === "ZH" ? "⛏️ 你挖出了前任的遺物（+40 金幣、治療藥水），但背脊發涼（壓力 +24）！" : "⛏️ Excavated ancestral relics (+40 Gold, Potion), chilling your spine (+24 Stress)!", "log-magenta");
+      if (Math.random() < 0.45) {
+        const mult = getDiffCfg(campaign).stat_mult;
+        const w = DATA.MONSTERS.soul_wraith;
+        startCombat("roamer", {
+          monsterId: w.id, faction: w.faction,
+          hp: Math.round((w.hpBase + campaign.floor * w.hpScale) * mult),
+          maxHp: Math.round((w.hpBase + campaign.floor * w.hpScale) * mult),
+          atk: Math.round((w.atkBase + campaign.floor * w.atkScale) * mult),
+          stressAtk: w.stressAtk, gold: w.gold
+        }, false);
+        return;
+      }
+    }
+    renderAll();
+  }
+
+  /* Abyssal Pact Blood Altar Modal */
+  function openAltarModal() {
+    activeModal = { type: "altar", data: {} };
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-danger";
+    const cards = Object.values(DATA.PACTS).map(p => {
+      const signed = hasPact(p.id);
+      return `
+        <div class="modal-section">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong class="text-red">${p.icon} ${p.name[lang]}</strong>
+            <button class="danger btn-sm" ${signed ? "disabled" : ""} onclick="window.AOA.signPact('${p.id}')">
+              ${signed ? tr("pactSigned") : tr("pactSign")}
+            </button>
+          </div>
+          <div style="font-size:0.8rem; color:var(--green); margin-top:0.3rem;">＋ ${p.boon[lang]}</div>
+          <div style="font-size:0.8rem; color:var(--red); margin-top:0.15rem;">－ ${p.curse[lang]}</div>
+        </div>
+      `;
+    }).join("");
+    m.innerHTML = `
+      <h2 class="text-red">${tr("altarTitle")}</h2>
+      <p style="font-size:0.84rem; color:var(--muted);">${tr("altarDesc")}</p>
+      ${cards}
+      <div class="modal-actions">
+        <button class="primary" onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function signPact(pactId) {
+    if (hasPact(pactId)) return;
+    SFX.afflict();
+    gameState.campaign.pacts.push(pactId);
+    gameState.campaign.abyss += 2;
+    unlockAchievement("pact_bearer");
+    updateExplored();
+    renderAll();
+    openAltarModal();
+  }
+
+  /* Build / Attributes / Class Skills / Titles Modal */
+  function openBuildModal(tab = "attrs", returnToCamp = false) {
+    activeModal = { type: "build", data: { tab, returnToCamp } };
+    const { player, campaign } = gameState;
+    const m = document.getElementById("modal-content");
+    m.className = "modal";
+
+    let body = "";
+    if (tab === "attrs") {
+      body = `
+        <div class="modal-section">
+          <div class="attr-alloc-row">
+            <div><strong class="text-red">${tr("str")}: ${player.str}</strong><div style="font-size:0.78rem; color:var(--muted);">${tr("strDesc")}</div></div>
+            <button class="primary btn-sm" ${campaign.attr_points <= 0 ? "disabled" : ""} onclick="window.AOA.allocAttr('str', ${returnToCamp})">+1</button>
+          </div>
+          <div class="attr-alloc-row">
+            <div><strong class="text-green">${tr("agi")}: ${player.agi}</strong><div style="font-size:0.78rem; color:var(--muted);">${tr("agiDesc")}</div></div>
+            <button class="primary btn-sm" ${campaign.attr_points <= 0 ? "disabled" : ""} onclick="window.AOA.allocAttr('agi', ${returnToCamp})">+1</button>
+          </div>
+          <div class="attr-alloc-row">
+            <div><strong class="text-cyan">${tr("int")}: ${player.int}</strong><div style="font-size:0.78rem; color:var(--muted);">${tr("intDesc")}</div></div>
+            <button class="primary btn-sm" ${campaign.attr_points <= 0 ? "disabled" : ""} onclick="window.AOA.allocAttr('int', ${returnToCamp})">+1</button>
+          </div>
+        </div>
+      `;
+    } else if (tab === "skills") {
+      const list = DATA.CLASS_SKILLS[campaign.class_id];
+      body = list.map(s => {
+        const lv = getSkillLv(s.id);
+        return `
+          <div class="modal-section">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${s.type === "active" ? "⚡" : "🔹"} ${s.name[lang]} (Lv.${lv}/${s.maxLv})</strong>
+              <button class="purple btn-sm" ${campaign.talent_points <= 0 || lv >= s.maxLv ? "disabled" : ""} onclick="window.AOA.upgradeSkill('${s.id}', ${returnToCamp})">
+                ${lv >= s.maxLv ? tr("maxBtn") : tr("upgradeBtn")}
+              </button>
+            </div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:0.25rem;">${s.desc[lang]}</div>
+          </div>
+        `;
+      }).join("");
+    } else {
+      body = Object.values(DATA.TITLES).map(t => {
+        const unlocked = !t.unlockAch || meta.achievements.includes(t.unlockAch);
+        const equipped = meta.equippedTitle === t.id;
+        return `
+          <div class="modal-section" style="opacity:${unlocked ? 1 : 0.5};">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong class="text-gold">🎖️ ${t.name[lang]}</strong>
+              <button class="gold btn-sm" ${!unlocked || equipped ? "disabled" : ""} onclick="window.AOA.equipTitle('${t.id}', ${returnToCamp})">
+                ${equipped ? tr("equippedBtn") : (unlocked ? tr("equipBtn") : tr("lockedBtn"))}
+              </button>
+            </div>
+            <div style="font-size:0.79rem; color:var(--muted); margin-top:0.2rem;">${t.perk[lang]}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    m.innerHTML = `
+      <h2 class="text-cyan">${tr("buildTitle")}</h2>
+      <div class="modal-tabs">
+        <button class="modal-tab ${tab === "attrs" ? "active" : ""}" onclick="window.AOA.openBuildModal('attrs', ${returnToCamp})">${tr("tabAttrs", { ap: campaign.attr_points })}</button>
+        <button class="modal-tab ${tab === "skills" ? "active" : ""}" onclick="window.AOA.openBuildModal('skills', ${returnToCamp})">${tr("tabSkills", { tp: campaign.talent_points })}</button>
+        <button class="modal-tab ${tab === "titles" ? "active" : ""}" onclick="window.AOA.openBuildModal('titles', ${returnToCamp})">${tr("tabTitles")}</button>
+      </div>
+      ${body}
+      <div class="modal-actions">
+        <button class="primary" onclick="${returnToCamp ? "window.AOA.openCampModal()" : "window.AOA.closeModal()"}">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function allocAttr(attr, returnToCamp) {
+    const { player, campaign } = gameState;
+    if (campaign.attr_points <= 0) return;
+    SFX.chest();
+    player[attr] += 1;
+    campaign.attr_points -= 1;
+    renderAll();
+    openBuildModal("attrs", returnToCamp);
+  }
+
+  function upgradeSkill(skillId, returnToCamp) {
+    const { player, campaign } = gameState;
+    if (campaign.talent_points <= 0) return;
+    const def = DATA.CLASS_SKILLS[campaign.class_id].find(s => s.id === skillId);
+    const cur = getSkillLv(skillId);
+    if (!def || cur >= def.maxLv) return;
+    SFX.levelUp();
+    campaign.skills[skillId] = cur + 1;
+    campaign.talent_points -= 1;
+
+    // Immediate passive stat hooks
+    if (skillId === "v_fortitude") { player.max_hp += 30; player.hp += 30; }
+    if (skillId === "a_ward" && cur + 1 === 2) { player.max_hp += 15; player.hp += 15; }
+    if (skillId === "a_transmute" && cur + 1 === 1) { campaign.shop_buys_left += 1; }
+    updateExplored();
+    renderAll();
+    openBuildModal("skills", returnToCamp);
+  }
+
+  function equipTitle(titleId, returnToCamp) {
+    meta.equippedTitle = titleId;
+    saveMeta();
+    SFX.chest();
+    renderAll();
+    openBuildModal("titles", returnToCamp);
+  }
+
+  /* Bastion Camp, Moral Dilemmas & Floor Descent */
+  function captureAndOpenCamp() {
+    SFX.levelUp();
+    const { campaign } = gameState;
+    const fl = campaign.floor;
+    campaign.captured_floors.push(fl);
+    campaign.campRested = false;
+
+    let tribute = 40 + fl * 12;
+    if (getSkillLv("a_transmute") >= 2) tribute *= 2;
+    if (countLoreByCat("empire") >= 5) tribute = Math.round(tribute * 1.1);
+    const earned = gainGold(tribute);
+    campaign.lastTribute = earned;
+    openCampModal();
+  }
+
+  function openCampModal() {
+    activeModal = { type: "camp", data: {} };
+    const { campaign } = gameState;
+    const sName = HELPERS.getStrongholdName(campaign.floor, lang);
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-gold";
+    m.innerHTML = `
+      <h2 class="text-gold">${tr("campTitle", { name: sName })}</h2>
+      <div class="modal-section">
+        <div class="text-green" style="font-weight:700;">${tr("campTax", { gold: campaign.lastTribute || 0 })}</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.25rem;">
+          ${tr("ap")}: <strong class="text-cyan">${campaign.attr_points}</strong> • ${tr("tp")}: <strong class="text-magenta">${campaign.talent_points}</strong>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="teal" ${campaign.campRested ? "disabled" : ""} onclick="window.AOA.campFireRest()">${tr("campHeal")}</button>
+        <button class="primary" onclick="window.AOA.openBuildModal('attrs', true)">${tr("campBuild")}</button>
+        <button class="gold" onclick="window.AOA.openMarketModal(true, 'supplies')">${tr("campMarket")}</button>
+        <button class="success" onclick="window.AOA.advanceNextFloor()">${tr("marchBtn", { next: campaign.floor + 1 })}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function campFireRest() {
+    const { player, campaign } = gameState;
+    if (campaign.campRested) return;
+    SFX.heal();
+    campaign.campRested = true;
+    player.hp = Math.min(player.max_hp, player.hp + Math.round(player.max_hp * 0.25));
+    addStress(-20);
+    renderAll();
+    openCampModal();
+  }
+
+  function advanceNextFloor() {
+    const { player, campaign } = gameState;
+    const diffCfg = getDiffCfg(campaign);
+    campaign.floor += 1;
+    campaign.boss_defeated = false;
+    campaign.uiDevoured = { map: false, hp: false, devouredBy: null };
+    campaign.shop_buys_left = getShopQuotaMax(campaign);
+    player.x = 1;
+    player.y = 1;
+
+    const { size, grid, entities } = generateFloor(campaign.floor, diffCfg);
+    campaign.mapSize = size;
+    campaign.explored = ["1,1"];
+    gameState.dungeon = grid;
+    Object.assign(campaign, entities);
+
+    if (campaign.floor > meta.deepestFloor) {
+      meta.deepestFloor = campaign.floor;
+      saveMeta();
+    }
+
+    updateExplored();
+    closeModal();
+    addLog(tr("descended", { f: campaign.floor, name: HELPERS.getStrongholdName(campaign.floor, lang), size }), "log-cyan");
+    if (campaign.floor === diffCfg.miasma_floor && !hasGear("eternal_torch")) {
+      addLog(tr("miasmaEnter"), "log-magenta");
+    }
+    if (campaign.stalkers.length >= 2) {
+      addLog(tr("stalkerCount", { n: campaign.stalkers.length }), "log-red");
+    }
+    renderAll();
+
+    // Check Moral Dilemma trigger for this floor
+    const dil = DATA.DILEMMAS.find(d => d.floorTrigger === campaign.floor && !campaign.dilemmasDone.includes(d.id));
+    if (dil) openDilemmaModal(dil.id);
+  }
+
+  /* Moral Dilemma Modal */
+  function openDilemmaModal(dilId) {
+    const dil = DATA.DILEMMAS.find(d => d.id === dilId);
+    if (!dil) return;
+    activeModal = { type: "dilemma", data: { dilId } };
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-purple";
+    m.innerHTML = `
+      <h2 class="text-gold">⚖️ ${dil.title[lang]}</h2>
+      <div class="lore-quote">${dil.text[lang]}</div>
+      <div class="modal-actions">
+        ${dil.choices.map((ch, idx) => `
+          <button onclick="window.AOA.resolveDilemma('${dil.id}', ${idx})">
+            ${ch.label[lang]}
+          </button>
+        `).join("")}
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function resolveDilemma(dilId, idx) {
+    const dil = DATA.DILEMMAS.find(d => d.id === dilId);
+    if (!dil) return closeModal();
+    const ch = dil.choices[idx];
+    const { player, campaign } = gameState;
+    SFX.chest();
+    campaign.dilemmasDone.push(dilId);
+
+    campaign.order += ch.order || 0;
+    campaign.compassion += ch.compassion || 0;
+    campaign.abyss += ch.abyss || 0;
+    if (ch.gold) gainGold(ch.gold);
+    if (ch.hp) player.hp = Math.max(1, Math.min(player.max_hp, player.hp + ch.hp));
+    if (ch.maxHp) { player.max_hp += ch.maxHp; player.hp += ch.maxHp; }
+    if (ch.atk) player.atk += ch.atk;
+    if (ch.hunger) campaign.hunger = Math.min(campaign.max_hunger, campaign.hunger + ch.hunger);
+    if (ch.stress) addStress(ch.stress);
+    if (ch.exp) gainExp(ch.exp);
+    if (ch.tp) campaign.talent_points += ch.tp;
+    if (ch.allAttr) { player.str += ch.allAttr; player.agi += ch.allAttr; player.int += ch.allAttr; }
+    if (ch.item) addToBag(ch.item);
+    if (ch.revealTraps) campaign.traps.forEach(t => { t.revealed = true; });
+    if (ch.lore) unlockLoreShard(ch.lore);
+
+    closeModal();
+    renderAll();
+  }
+
+  /* Twelfth Gate Final Verdict & 5 Endings + Endless Abyss */
+  function openEndingChoiceModal() {
+    activeModal = { type: "endingChoice", data: {} };
+    const { campaign } = gameState;
+    const pactLoreCount = countLoreByCat("pact");
+    const canCoexist = pactLoreCount >= 4 && campaign.compassion >= 4;
+    const canResonate = campaign.abyss >= 5 || campaign.stress >= 80;
+
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-gold";
+    m.innerHTML = `
+      <h2 class="text-gold">👑 ${tr("endingChoiceTitle")}</h2>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.65rem;">${tr("endingChoiceDesc")}</p>
+      <div class="modal-section mono" style="font-size:0.82rem;">
+        ${tr("order")}: ${campaign.order} | ${tr("compassion")}: ${campaign.compassion} | ${tr("abyss")}: ${campaign.abyss} | 📜 ${DATA.LORE_CATEGORIES.pact.name[lang]}: ${pactLoreCount}/5
+      </div>
+      <div class="modal-actions">
+        <button class="primary" onclick="window.AOA.showEndingScreen('order', true)">
+          ${DATA.ENDINGS.order.title[lang]}
+        </button>
+        <button class="success" ${!canCoexist ? "disabled" : ""} onclick="window.AOA.showEndingScreen('coexistence', true)">
+          ${DATA.ENDINGS.coexistence.title[lang]} ${!canCoexist ? (lang === "ZH" ? "（需同情 ≥4 且古約碎片 ≥4/5）" : " (Needs Compassion ≥4 & Covenant Shards ≥4/5)") : ""}
+        </button>
+        <button class="teal" onclick="window.AOA.showEndingScreen('sacrifice', true)">
+          ${DATA.ENDINGS.sacrifice.title[lang]}
+        </button>
+        <button class="purple" ${!canResonate ? "disabled" : ""} onclick="window.AOA.showEndingScreen('resonance', true)">
+          ${DATA.ENDINGS.resonance.title[lang]} ${!canResonate ? (lang === "ZH" ? "（需深淵共鳴 ≥5 或壓力 ≥80）" : " (Needs Abyss ≥5 or Stress ≥80)") : ""}
+        </button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function showEndingScreen(endingId, allowEndless) {
+    SFX.levelUp();
+    unlockAchievement("aurelia_savior");
+    if (!meta.endings.includes(endingId)) {
+      meta.endings.push(endingId);
+      saveMeta();
+    }
+    const end = DATA.ENDINGS[endingId];
+    activeModal = { type: "endingView", data: { endingId, allowEndless } };
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-gold";
+    m.innerHTML = `
+      <h2 class="text-gold">✨ ${end.title[lang]}</h2>
+      <div style="font-size:0.86rem; color:var(--cyan); margin-bottom:0.5rem;">${end.subtitle[lang]}</div>
+      <div class="lore-quote">${end.body[lang]}</div>
+      <div class="modal-actions">
+        ${allowEndless ? `<button class="purple" onclick="window.AOA.enterEndlessAbyss()">${tr("enterEndlessBtn")}</button>` : ""}
+        <button class="success" onclick="window.AOA.finishAndReturnTitle()">${tr("returnTitleBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function enterEndlessAbyss() {
+    advanceNextFloor();
+  }
+
+  function finishAndReturnTitle() {
+    localStorage.removeItem(CFG.SAVE_KEY);
+    returnToMenu();
+  }
+
+  /* Permadeath Modal */
+  function triggerPermadeath(causeKey, causeMeta = {}) {
+    SFX.death();
+    const { campaign } = gameState;
+    const cls = DATA.CLASSES[campaign.class_id];
+
+    // Record Ancestral Grave for future runs!
+    meta.graves.unshift({
+      nameEN: `Commander (${cls.name.EN})`,
+      nameZH: `指揮官（${cls.name.ZH}）`,
+      floor: campaign.floor,
+      causeKey,
+      causeEnemy: causeMeta.enemy || "",
+      turns: campaign.turns
+    });
+    if (meta.graves.length > 6) meta.graves.pop();
+    saveMeta();
+    localStorage.removeItem(CFG.SAVE_KEY);
+
+    activeModal = { type: "permadeath", data: { causeKey, causeMeta } };
+    renderPermadeathModal();
+  }
+
+  function renderPermadeathModal() {
+    const { causeKey, causeMeta } = activeModal.data;
+    const { campaign } = gameState;
+    const diffName = getDiffCfg(campaign).name[lang];
+    const causeTxt = causeKey === "causeEnemy" ? tr("causeEnemy", { enemy: causeMeta.enemy }) : tr(causeKey);
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-danger";
+    m.innerHTML = `
+      <h2 class="text-red">💀 ${tr("permadeath")}</h2>
+      <div class="modal-section">
+        <p>${tr("pdLine", { name: `<strong>${getCommanderName(campaign)}</strong>`, floor: campaign.floor, cause: causeTxt })}</p>
+        <p style="margin-top:0.45rem; font-size:0.83rem; color:var(--muted);">
+          ${tr("pdStats", { diff: diffName, floor: campaign.floor, kills: campaign.kills, crits: campaign.crits, turns: campaign.turns })}
+        </p>
+        <p style="margin-top:0.45rem; font-size:0.82rem; color:var(--gold);">${tr("pdPurge")}</p>
+      </div>
+      <div class="modal-actions">
+        <button class="danger" onclick="window.AOA.returnToMenu()">${tr("returnTitleBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  /* Meta Modals: Vault, Archive, Nemesis, Achievements */
+  function openVaultModal() {
+    activeModal = { type: "vault", data: {} };
+    const inRun = !!gameState;
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-gold";
+    const gearHtml = meta.vault.gear.length
+      ? meta.vault.gear.map(gId => {
+          const g = DATA.LEGENDARY_GEAR[gId];
+          if (!g) return "";
+          return `
+            <div class="modal-section">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong class="text-gold">${g.icon} ${g.name[lang]}</strong>
+                ${inRun ? `<button class="gold btn-sm" ${hasGear(gId) ? "disabled" : ""} onclick="window.AOA.withdrawVaultGear('${gId}')">${hasGear(gId) ? tr("alreadyOwned") : tr("vaultWithdrawGear", { gear: g.name[lang] })}</button>` : ""}
+              </div>
+              <div style="font-size:0.79rem; color:var(--muted); margin-top:0.2rem;">${g.desc[lang]}</div>
+            </div>
+          `;
+        }).join("")
+      : `<div class="modal-section text-muted" style="font-size:0.84rem;">${tr("vaultEmptyGear")}</div>`;
+
+    m.innerHTML = `
+      <h2 class="text-gold">${tr("vaultTitle")}</h2>
+      <p style="font-size:0.83rem; color:var(--muted);">${tr("vaultDesc")}</p>
+      <div class="modal-section" style="display:flex; justify-content:space-between; align-items:center;">
+        <strong class="text-gold">🪙 ${tr("vaultGold", { gold: meta.vault.gold })}</strong>
+        ${inRun ? `<button class="gold btn-sm" ${meta.vault.gold < 50 ? "disabled" : ""} onclick="window.AOA.withdrawVaultGold()">${tr("vaultWithdrawGold")}</button>` : ""}
+      </div>
+      ${gearHtml}
+      <div class="modal-actions">
+        <button class="primary" onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function withdrawVaultGold() {
+    if (!gameState || meta.vault.gold < 50) return;
+    SFX.chest();
+    meta.vault.gold -= 50;
+    gameState.player.gold += 50;
+    saveMeta();
+    renderAll();
+    openVaultModal();
+  }
+
+  function withdrawVaultGear(gearId) {
+    if (!gameState || hasGear(gearId)) return;
+    SFX.levelUp();
+    equipLegendaryGear(gearId);
+    meta.vault.gear = meta.vault.gear.filter(g => g !== gearId);
+    saveMeta();
+    renderAll();
+    openVaultModal();
+  }
+
+  function openArchiveModal(cat = "empire") {
+    activeModal = { type: "archive", data: { cat } };
+    const m = document.getElementById("modal-content");
+    m.className = "modal";
+    const catInfo = DATA.LORE_CATEGORIES[cat];
+    const shards = DATA.LORE_SHARDS.filter(s => s.cat === cat);
+    const ownedCount = countLoreByCat(cat);
+
+    m.innerHTML = `
+      <h2 class="text-cyan">${tr("archiveTitle")}</h2>
+      <div style="font-size:0.83rem; color:var(--muted);">${tr("archiveProgress", { n: meta.lore.length, total: DATA.LORE_SHARDS.length })}</div>
+      <div class="modal-tabs">
+        ${Object.entries(DATA.LORE_CATEGORIES).map(([k, info]) => `
+          <button class="modal-tab ${cat === k ? "active" : ""}" onclick="window.AOA.openArchiveModal('${k}')">
+            ${info.name[lang]} (${countLoreByCat(k)}/5)
+          </button>
+        `).join("")}
+      </div>
+      <div class="modal-section" style="font-size:0.81rem; color:${ownedCount >= 4 ? "var(--green)" : "var(--gold)"};">
+        ✨ ${catInfo.bonus[lang]}
+      </div>
+      ${shards.map(s => {
+        const has = meta.lore.includes(s.id);
+        return `
+          <div class="modal-section" style="opacity:${has ? 1 : 0.48};">
+            <div style="font-weight:700; color:${has ? "var(--cyan)" : "var(--muted)"};">${has ? "📜" : "🔒"} ${has ? s.title[lang] : "???"}</div>
+            ${has ? `<div class="lore-quote">${s.text[lang]}</div>` : ""}
+          </div>
+        `;
+      }).join("")}
+      <div class="modal-actions">
+        <button class="primary" onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function openNemesisModal() {
+    activeModal = { type: "nemesis", data: {} };
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-danger";
+    const listHtml = meta.nemeses.length
+      ? meta.nemeses.map(n => {
+          const trait = DATA.NEMESIS_TRAITS.find(t => t.id === n.traitId);
+          return `
+            <div class="modal-section" style="border-color:var(--gold);">
+              <strong class="text-gold">☠️ ${lang === "ZH" ? n.nameZH : n.nameEN}</strong>
+              <div style="font-size:0.8rem; color:var(--muted); margin-top:0.2rem;">
+                Floor ${n.floor} • HP ${n.maxHp} • ATK ${n.atk} • ${trait ? trait.name[lang] : ""}
+              </div>
+              ${n.stolenGear ? `<div style="font-size:0.8rem; color:var(--red); margin-top:0.2rem;">🎁 ${lang === "ZH" ? "掠奪裝備" : "Stolen Relic"}: ${HELPERS.getItemName(n.stolenGear, lang)}</div>` : ""}
+            </div>
+          `;
+        }).join("")
+      : `<div class="modal-section text-muted" style="font-size:0.85rem;">${tr("nemesisEmpty")}</div>`;
+
+    m.innerHTML = `
+      <h2 class="text-red">${tr("nemesisTitle")}</h2>
+      ${listHtml}
+      <div class="modal-actions">
+        <button class="primary" onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function openAchievementsModal() {
+    activeModal = { type: "achievements", data: {} };
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-gold";
+    const listHtml = Object.entries(DATA.ACHIEVEMENTS).map(([id, info]) => {
+      const done = meta.achievements.includes(id);
+      return `
+        <div class="modal-section" style="margin:0.4rem 0; border-color:${done ? "var(--gold)" : "var(--border)"}; opacity:${done ? 1 : 0.55};">
+          <div style="font-weight:700; color:${done ? "var(--gold)" : "var(--muted)"};">
+            ${done ? "🏆" : (info.easter ? "🥚" : "🔒")} ${info.title[lang]}
+          </div>
+          <div style="font-size:0.8rem; color:var(--muted);">${done || !info.easter ? info.desc[lang] : (lang === "ZH" ? "隱藏彩蛋成就，待你在地牢中親自發掘……" : "Hidden Easter Egg — discover it in the depths...")}</div>
+        </div>
+      `;
+    }).join("");
+
+    m.innerHTML = `
+      <h2 class="text-gold">${tr("achTitle")} (${meta.achievements.length}/${Object.keys(DATA.ACHIEVEMENTS).length})</h2>
+      ${listHtml}
+      <div class="modal-actions">
+        <button class="primary" onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function rerenderActiveModal() {
+    if (!activeModal) return;
+    const { type, data } = activeModal;
+    if (type === "combat") renderCombatModal(false);
+    else if (type === "market") openMarketModal(data.fromCamp, data.tab, data.note);
+    else if (type === "portal") openPortalModal();
+    else if (type === "shrine") openShrineModal();
+    else if (type === "altar") openAltarModal();
+    else if (type === "build") openBuildModal(data.tab, data.returnToCamp);
+    else if (type === "camp") openCampModal();
+    else if (type === "dilemma") openDilemmaModal(data.dilId);
+    else if (type === "endingChoice") openEndingChoiceModal();
+    else if (type === "endingView") showEndingScreen(data.endingId, data.allowEndless);
+    else if (type === "permadeath") renderPermadeathModal();
+    else if (type === "vault") openVaultModal();
+    else if (type === "archive") openArchiveModal(data.cat);
+    else if (type === "nemesis") openNemesisModal();
+    else if (type === "achievements") openAchievementsModal();
+  }
+
+  function closeModal() {
+    clearIncantTimer();
+    incantState = null;
+    activeModal = null;
+    document.getElementById("modal-backdrop").classList.add("hidden");
+  }
+
+  /* ==============================
+     MAIN RENDER PIPELINE
+     ============================== */
+  function getFoeArrow(foe) {
+    const next = foe.path[(foe.pathIdx + 1) % foe.path.length];
+    const dx = next[0] - foe.x, dy = next[1] - foe.y;
+    if (dx > 0) return "→";
+    if (dx < 0) return "←";
+    if (dy > 0) return "↓";
+    return "↑";
+  }
+
+  function renderAll() {
+    const $ = id => document.getElementById(id);
+
+    // Header
+    $("ui-title").textContent = tr("title");
+    $("ui-subtitle").textContent = tr("subtitle");
+    $("btn-sound").textContent = soundEnabled ? tr("sfxOn") : tr("sfxOff");
+    $("lbl-archive").textContent = tr("archiveBtn");
+    $("archive-count").textContent = `${meta.lore.length}/${DATA.LORE_SHARDS.length}`;
+    $("lbl-vault").textContent = tr("vaultBtn");
+    $("vault-count").textContent = `${meta.vault.gold}G`;
+    $("lbl-nemesis").textContent = tr("nemesisBtn");
+    $("nemesis-count").textContent = meta.nemeses.length;
+    $("lbl-ach").textContent = tr("achBtn");
+    $("ach-count").textContent = `${meta.achievements.length}/${Object.keys(DATA.ACHIEVEMENTS).length}`;
+    $("btn-lang").textContent = tr("langBtn");
+    $("lbl-save").textContent = tr("saveBtn");
+    $("lbl-menu").textContent = tr("menuBtn");
+    $("lbl-resume").textContent = tr("resumeBtn");
+
+    if (!gameState) {
+      $("view-menu").classList.remove("hidden");
+      $("view-game").classList.add("hidden");
+      $("btn-save").classList.add("hidden");
+      $("btn-menu").classList.add("hidden");
+
+      $("menu-heading").textContent = tr("menuHeading");
+      $("menu-desc").textContent = tr("menuDesc");
+      $("btn-resume").classList.toggle("hidden", !localStorage.getItem(CFG.SAVE_KEY));
+      $("btn-guide-toggle").textContent = guideOpen ? tr("guideToggleHide") : tr("guideToggleShow");
+
+      // Meta Progress Strip
+      $("meta-strip").innerHTML = `
+        <div class="meta-chip" onclick="window.AOA.openVaultModal()"><span class="meta-chip-label">🏦 ${tr("metaVault")}</span><span class="meta-chip-val text-gold">${meta.vault.gold}G • ${meta.vault.gear.length} Relics</span></div>
+        <div class="meta-chip" onclick="window.AOA.openArchiveModal('empire')"><span class="meta-chip-label">📚 ${tr("metaLore")}</span><span class="meta-chip-val text-cyan">${meta.lore.length}/${DATA.LORE_SHARDS.length}</span></div>
+        <div class="meta-chip" onclick="window.AOA.openNemesisModal()"><span class="meta-chip-label">☠️ ${tr("metaNemesis")}</span><span class="meta-chip-val text-red">${meta.nemeses.length}</span></div>
+        <div class="meta-chip" onclick="window.AOA.openAchievementsModal()"><span class="meta-chip-label">✨ ${tr("metaEndings")}</span><span class="meta-chip-val text-magenta">${meta.endings.length}/5</span></div>
+        <div class="meta-chip"><span class="meta-chip-label">🕳️ ${tr("metaEndless")}</span><span class="meta-chip-val text-green">Floor ${meta.deepestFloor}</span></div>
+      `;
+
+      // Guide Cards
+      const guideEl = $("guide-grid");
+      guideEl.classList.toggle("hidden", !guideOpen);
+      guideEl.innerHTML = DATA.GUIDE_CARDS.map(g => `
+        <div class="guide-card ${g.cls}">
+          <h3>${g.title[lang]}</h3>
+          <p>${g.body[lang]}</p>
+        </div>
+      `).join("");
+
+      $("lbl-pick-diff").textContent = tr("pickDiff");
+      $("lbl-pick-class").textContent = tr("pickClass");
+
+      $("diff-grid").innerHTML = Object.entries(DATA.DIFFICULTIES).map(([k, d]) => {
+        const activeCls = selectedDiff === k ? (k === "1" ? "active-hardcore" : "active-nightmare") : "";
+        const col = k === "1" ? "var(--gold)" : "var(--red)";
+        return `
+          <div class="diff-card ${activeCls}" onclick="window.AOA.selectDifficulty('${k}')">
+            <div style="font-weight:800; color:${col}; font-size:0.96rem;">${selectedDiff === k ? "● " : "○ "}${d.name[lang]}</div>
+            <p style="font-size:0.8rem; color:var(--muted); margin-top:0.3rem;">${d.desc[lang]}</p>
+          </div>
+        `;
+      }).join("");
+
+      $("class-grid").innerHTML = Object.entries(DATA.CLASSES).map(([id, c]) => `
+        <div class="class-card">
+          <div>
+            <h3 class="text-cyan" style="margin-bottom:0.4rem;">${c.name[lang]}</h3>
+            <div class="stat-badges mono">
+              <span class="badge">${tr("hp")} ${c.hp}</span>
+              <span class="badge">${tr("atk")} ${c.atk}</span>
+              <span class="badge badge-str">${tr("str")} ${c.str}</span>
+              <span class="badge badge-agi">${tr("agi")} ${c.agi}</span>
+              <span class="badge badge-int">${tr("int")} ${c.int}</span>
+            </div>
+            <p style="font-size:0.81rem; color:var(--muted); margin-top:0.55rem;">${c.passive[lang]}</p>
+          </div>
+          <button class="primary" onclick="window.AOA.startExpedition('${id}')">${tr("deployBtn")}</button>
+        </div>
+      `).join("");
+      return;
+    }
+
+    // Active Gameplay View
+    $("view-menu").classList.add("hidden");
+    $("view-game").classList.remove("hidden");
+    $("btn-save").classList.remove("hidden");
+    $("btn-menu").classList.remove("hidden");
+
+    const { player, campaign, dungeon, logs } = gameState;
+    const size = campaign.mapSize;
+    const vis = getEffectiveVision(campaign);
+    const diffCfg = getDiffCfg(campaign);
+    const region = HELPERS.getRegionForFloor(campaign.floor);
+
+    const uiDev = campaign.uiDevoured || { map: false, hp: false, devouredBy: null };
+
+    // Body Atmospheric Overlays
+    document.body.classList.toggle("stress-high", campaign.stress >= 65 && !campaign.affliction);
+    document.body.classList.toggle("afflicted", !!campaign.affliction);
+    document.body.classList.toggle("stealth-active", campaign.stealthTurns > 0);
+    document.body.classList.toggle("hp-blind-critical", !!uiDev.hp && (player.hp / player.max_hp <= 0.35));
+
+    // HUD Box 1: Class, Title, HP
+    $("hud-class").textContent = `Lv.${campaign.level} ${DATA.CLASSES[campaign.class_id].name[lang]}`;
+    const tObj = DATA.TITLES[meta.equippedTitle] || DATA.TITLES.novice;
+    $("hud-title-pill").textContent = `🎖️ ${tObj.name[lang]}`;
+    const stEl = $("hud-floor-status");
+    stEl.textContent = campaign.boss_defeated ? tr("captured") : tr("contested");
+    stEl.style.color = campaign.boss_defeated ? "var(--green)" : "var(--gold)";
+
+    $("lbl-hp").textContent = tr("hp");
+    const hpTxtEl = $("hud-hp-txt");
+    const barHpEl = $("bar-hp");
+    if (uiDev.hp) {
+      hpTxtEl.textContent = tr("blindHpText");
+      hpTxtEl.classList.add("hp-devoured");
+      barHpEl.classList.add("hp-blind-bar");
+    } else {
+      hpTxtEl.textContent = `${player.hp}/${player.max_hp}`;
+      hpTxtEl.classList.remove("hp-devoured");
+      barHpEl.classList.remove("hp-blind-bar");
+      const hpPct = Math.max(0, Math.min(100, (player.hp / player.max_hp) * 100));
+      barHpEl.style.width = `${hpPct}%`;
+      barHpEl.style.background = hpPct <= 30 ? "var(--red)" : "var(--green)";
+    }
+
+    // HUD Box 2: Hunger & Sanity Stress
+    $("lbl-hunger").textContent = tr("hunger");
+    $("hud-hg-txt").textContent = `${campaign.hunger}/${campaign.max_hunger}`;
+    const hgPct = Math.max(0, Math.min(100, (campaign.hunger / campaign.max_hunger) * 100));
+    $("bar-hg").style.width = `${hgPct}%`;
+    $("bar-hg").style.background = hgPct <= 20 ? "var(--red)" : "var(--yellow)";
+
+    $("lbl-stress").textContent = tr("stress");
+    $("hud-stress-txt").textContent = `${campaign.stress}/100`;
+    $("bar-stress").style.width = `${campaign.stress}%`;
+    $("bar-stress").style.background = campaign.stress >= 75 ? "var(--magenta)" : (campaign.stress >= 45 ? "var(--amber)" : "var(--cyan)");
+
+    const affEl = $("hud-affliction");
+    if (campaign.affliction) {
+      affEl.textContent = `🧠 ${DATA.AFFLICTIONS[campaign.affliction].name[lang]}`;
+      affEl.classList.remove("hidden");
+    } else {
+      affEl.classList.add("hidden");
+    }
+
+    // HUD Box 3: Combat Stats, EXP, Attributes
+    $("lbl-exp").textContent = tr("exp");
+    $("hud-exp-txt").textContent = `${campaign.exp}/100`;
+    $("bar-exp").style.width = `${campaign.exp}%`;
+
+    const dBadge = $("hud-diff-badge");
+    dBadge.textContent = diffCfg.name[lang];
+    dBadge.style.color = diffCfg.id === "NIGHTMARE" ? "var(--red)" : "var(--gold)";
+    $("hud-turn").textContent = tr("turn", { n: campaign.turns });
+
+    $("hud-atk").textContent = `⚔️ ${getPlayerAtk()}`;
+    $("hud-gold").textContent = `🪙 ${player.gold}`;
+    $("hud-pts").textContent = `⭐ ${campaign.talent_points}TP/${campaign.attr_points}AP`;
+    $("hud-attrs").innerHTML = `
+      <span class="text-red">${tr("str")} ${player.str}</span>
+      <span class="text-green">${tr("agi")} ${player.agi}</span>
+      <span class="text-cyan">${tr("int")} ${player.int}</span>
+    `;
+
+    // HUD Box 4: Moral Stances & Pacts
+    $("hud-stances").innerHTML = `
+      <div class="stance-line"><span class="text-cyan">${tr("order")}</span><div class="stance-mini-track"><div class="bar-fill" style="width:${Math.min(100, campaign.order * 10)}%; background:var(--sky);"></div></div><span class="mono">${campaign.order}</span></div>
+      <div class="stance-line"><span style="color:var(--rose);">${tr("compassion")}</span><div class="stance-mini-track"><div class="bar-fill" style="width:${Math.min(100, campaign.compassion * 10)}%; background:var(--rose);"></div></div><span class="mono">${campaign.compassion}</span></div>
+      <div class="stance-line"><span class="text-magenta">${tr("abyss")}</span><div class="stance-mini-track"><div class="bar-fill" style="width:${Math.min(100, campaign.abyss * 10)}%; background:var(--magenta);"></div></div><span class="mono">${campaign.abyss}</span></div>
+    `;
+    $("hud-pacts").innerHTML = campaign.pacts.map(pid => `<span class="pact-badge">${DATA.PACTS[pid].icon} ${DATA.PACTS[pid].name[lang]}</span>`).join("");
+
+    // Map Banner & Hazards
+    $("region-chip").textContent = region.name[lang];
+    $("floor-title").textContent = tr("floorBanner", { f: campaign.floor, name: HELPERS.getStrongholdName(campaign.floor, lang) });
+    $("vision-info").textContent = `${tr("vision", { v: vis })} • ${size}×${size}`;
+
+    const hazards = [];
+    if (campaign.floor >= diffCfg.miasma_floor && !hasGear("eternal_torch") && !hasPact("blind_prophet")) {
+      hazards.push(`<span class="hazard-tag hazard-miasma">${tr("miasmaTag")}</span>`);
+    }
+    if (isBloodlust(campaign) && campaign.stalkers.length) {
+      hazards.push(`<span class="hazard-tag hazard-bloodlust">${tr("bloodlustTag")}</span>`);
+    }
+    if (campaign.stealthTurns > 0) {
+      hazards.push(`<span class="hazard-tag hazard-stealth">${tr("stealthTag", { t: campaign.stealthTurns })}</span>`);
+    }
+    if (campaign.foe) {
+      hazards.push(`<span class="hazard-tag hazard-foe">${tr("foeTag")}</span>`);
+    }
+    if (campaign.nemesis) {
+      hazards.push(`<span class="hazard-tag hazard-nemesis">${tr("nemesisTag")}</span>`);
+    }
+    if (uiDev.map) {
+      hazards.push(`<span class="hazard-tag hazard-ui-devour">${tr("devourMapTag")}</span>`);
+    }
+    if (uiDev.hp) {
+      hazards.push(`<span class="hazard-tag hazard-ui-devour">${tr("devourHpTag")}</span>`);
+    }
+    $("hazard-row").innerHTML = hazards.join("");
+    $("hazard-row").classList.toggle("hidden", !hazards.length);
+
+    // Dynamic Grid Rendering (10x10 / 12x12 / 14x14)
+    const gridEl = $("dungeon-grid");
+    gridEl.style.setProperty("--grid-size", size);
+    gridEl.className = `dungeon-grid mono ${size === 12 ? "size-12" : (size === 14 ? "size-14" : "")} ${uiDev.map ? "ui-devoured-map" : ""}`.trim();
+
+    const exploredSet = new Set(campaign.explored);
+    const blindSeer = hasPact("blind_prophet");
+    const now = Date.now();
+    const glitchGlyphs = ["▓", "░", "?", "×", "▒"];
+
+    let cells = "";
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        // Meta UI Devour: Map turned to static glitch (only player tile faintly flickers)
+        if (uiDev.map) {
+          if (x === player.x && y === player.y) {
+            cells += `<div class="tile tile-player"><span class="tile-icon">🛡️</span><span class="tile-code">P</span></div>`;
+          } else {
+            const g = glitchGlyphs[(x * 7 + y * 13 + campaign.turns) % glitchGlyphs.length];
+            cells += `<div class="tile tile-glitched"><span class="tile-icon">${g}</span><span class="tile-code">ERR</span></div>`;
+          }
+          continue;
+        }
+        const dist = Math.abs(x - player.x) + Math.abs(y - player.y);
+        const key = `${x},${y}`;
+        const inVis = dist <= vis;
+        const isMem = exploredSet.has(key);
+
+        let cls = "tile tile-fog", icon = "🌫️", code = "??", extra = "";
+
+        // FOE is ALWAYS visible through Fog with its directional arrow!
+        if (campaign.foe && campaign.foe.x === x && campaign.foe.y === y) {
+          cls = "tile tile-foe"; icon = "👹"; code = "F";
+          extra = `<span class="foe-arrow">${getFoeArrow(campaign.foe)}</span>`;
+        } else if (x === player.x && y === player.y) {
+          cls = campaign.stealthTurns > 0 ? "tile tile-player-stealth" : "tile tile-player";
+          icon = campaign.stealthTurns > 0 ? "🫥" : "🛡️";
+          code = "P";
+        } else if (inVis) {
+          const nem = campaign.nemesis && campaign.nemesis.x === x && campaign.nemesis.y === y ? campaign.nemesis : null;
+          const stalker = campaign.stalkers.find(s => s.x === x && s.y === y);
+          const roamer = campaign.roamers.find(m => m.x === x && m.y === y);
+          const chest = campaign.chests.find(c => c.x === x && c.y === y);
+          const barrel = campaign.barrels.find(b => b.x === x && b.y === y);
+          const trap = campaign.traps.find(t => t.x === x && t.y === y);
+
+          if (nem) { cls = "tile tile-nemesis"; icon = "☠️"; code = "N"; }
+          else if (stalker) { cls = "tile tile-hunter"; icon = "🐺"; code = "H"; }
+          else if (roamer) {
+            const proto = DATA.MONSTERS[roamer.monsterId];
+            cls = `tile ${proto.tileCls}`; icon = proto.icon; code = proto.code;
+            extra = `<span class="faction-dot ${DATA.FACTIONS[roamer.faction].color}"></span>`;
+          } else if (campaign.decoy && campaign.decoy.x === x && campaign.decoy.y === y) {
+            cls = "tile tile-decoy"; icon = "🪨"; code = "!";
+          } else if (campaign.portal && campaign.portal[0] === x && campaign.portal[1] === y) {
+            cls = "tile tile-portal"; icon = "🌀"; code = "🌀";
+          } else if (campaign.merchant && campaign.merchant[0] === x && campaign.merchant[1] === y) {
+            cls = "tile tile-market"; icon = "⚖️"; code = "$";
+          } else if (campaign.lever && campaign.lever.x === x && campaign.lever.y === y) {
+            cls = campaign.lever.pulled ? "tile tile-lever-on" : "tile tile-lever";
+            icon = "⚙️"; code = campaign.lever.pulled ? "ON" : "⚙";
+          } else if (campaign.shrine && !campaign.shrine.used && campaign.shrine.x === x && campaign.shrine.y === y) {
+            cls = "tile tile-shrine"; icon = "🪦"; code = "🪦";
+          } else if (campaign.altar && campaign.altar.x === x && campaign.altar.y === y) {
+            cls = "tile tile-altar"; icon = "🩸"; code = "🩸";
+          } else if (chest) {
+            cls = "tile tile-chest"; icon = "🎁"; code = "C";
+          } else if (barrel) {
+            cls = "tile tile-barrel"; icon = "🛢️"; code = "🛢";
+          } else if (trap && (trap.revealed || blindSeer || trap.flashUntil > now)) {
+            cls = (trap.revealed || blindSeer) ? "tile tile-trap-revealed" : "tile tile-trap-flash";
+            icon = "⚠️"; code = "^";
+          } else {
+            const t = dungeon[y][x];
+            if (t === "#") { cls = "tile tile-wall"; icon = "🧱"; code = ""; }
+            else if (t === "L") { cls = "tile tile-door-locked"; icon = "🔒"; code = "L"; }
+            else if (t === "B") { cls = "tile tile-boss"; icon = "👑"; code = "B"; }
+            else if (t === "D") { cls = "tile tile-exit"; icon = "🚪"; code = "D"; }
+            else { cls = "tile tile-floor"; icon = "·"; code = ""; }
+          }
+        } else if (blindSeer || isMem) {
+          // Blind Seer sees chests/traps/levers/portals even through fog!
+          const chest = blindSeer && campaign.chests.find(c => c.x === x && c.y === y);
+          const trap = (blindSeer || isMem) && campaign.traps.find(t => t.x === x && t.y === y && (t.revealed || blindSeer));
+          const isPortal = (blindSeer || isMem) && campaign.portal && campaign.portal[0] === x && campaign.portal[1] === y;
+          const isLever = (blindSeer || isMem) && campaign.lever && campaign.lever.x === x && campaign.lever.y === y;
+
+          if (chest) { cls = "tile tile-chest"; icon = "🎁"; code = "C"; }
+          else if (trap) { cls = "tile tile-trap-revealed"; icon = "⚠️"; code = "^"; }
+          else if (isPortal) { cls = "tile tile-portal"; icon = "🌀"; code = "🌀"; }
+          else if (isLever) { cls = campaign.lever.pulled ? "tile tile-lever-on" : "tile tile-lever"; icon = "⚙️"; code = "⚙"; }
+          else if (isMem) {
+            const t = dungeon[y][x];
+            if (t === "#") { cls = "tile tile-wall"; icon = "🧱"; code = ""; }
+            else if (t === "L") { cls = "tile tile-door-locked"; icon = "🔒"; code = "L"; }
+            else if (t === "D") { cls = "tile tile-exit"; icon = "🚪"; code = "D"; }
+            else if (campaign.merchant && campaign.merchant[0] === x && campaign.merchant[1] === y) { cls = "tile tile-market"; icon = "⚖️"; code = "$"; }
+            else { cls = "tile tile-mem"; icon = "·"; code = ""; }
+          }
+        }
+
+        cells += `<div class="${cls}">${extra}<span class="tile-icon">${icon}</span>${code ? `<span class="tile-code">${code}</span>` : ""}</div>`;
+      }
+    }
+    gridEl.innerHTML = cells;
+
+    // Legend
+    $("legend-grid").innerHTML = DATA.LEGEND_ITEMS.map(item => `
+      <div class="legend-pill">
+        <span class="legend-code" style="background:${item.bg}; color:${item.fg};">${item.code}</span>
+        <span>${item.icon} ${item.label[lang]}</span>
+      </div>
+    `).join("");
+
+    // Controls Labels
+    $("ctrl-hint").textContent = tr("ctrlHint");
+    $("btn-wait").textContent = tr("waitBtn");
+    $("btn-heal").textContent = tr("healBtn");
+    $("btn-ration").textContent = tr("rationBtn");
+    $("btn-incense").textContent = tr("incenseBtn");
+    $("btn-char").textContent = tr("charBtn");
+
+    // Dynamic Explore Class Skill Button
+    const skillBtn = $("btn-class-skill");
+    if (campaign.class_id === "2") {
+      const cd = campaign.cooldowns.r_smoke || 0;
+      skillBtn.textContent = `💨 ${DATA.CLASS_SKILLS["2"][0].name[lang]}${cd > 0 ? ` (${cd})` : ""}`;
+    } else if (campaign.class_id === "3") {
+      const cd = campaign.cooldowns.a_incense || 0;
+      skillBtn.textContent = `🕯️ ${DATA.CLASS_SKILLS["3"][1].name[lang]}${cd > 0 ? ` (${cd})` : ""}`;
+    } else {
+      skillBtn.textContent = tr("skillActiveBtn");
+    }
+
+    // Legendary Gear Bar
+    $("lbl-gear").textContent = tr("gearTitle");
+    $("gear-section").classList.toggle("hidden", player.gear.length === 0);
+    $("gear-bar").innerHTML = player.gear.map(gId => {
+      const g = DATA.LEGENDARY_GEAR[gId];
+      if (!g) return "";
+      if (g.type === "active") {
+        const cd = campaign.cooldowns[gId] || 0;
+        return `<button class="gold btn-sm" ${cd > 0 ? "disabled" : ""} onclick="window.AOA.useLegendaryActive('${gId}')">${g.icon} ${g.name[lang]}${cd > 0 ? ` (CD ${cd})` : ""}</button>`;
+      }
+      return `<span class="gear-chip">${g.icon} ${g.name[lang]}</span>`;
+    }).join("");
+
+    // Clickable Bag Items (with Mystery Vial identification state)
+    $("lbl-bag").textContent = tr("bagTitle");
+    $("bag-count").textContent = player.inventory.length;
+    $("bag-limit").textContent = CFG.BAG_LIMIT;
+    $("bag-list").innerHTML = player.inventory.length
+      ? player.inventory.map((id, idx) => {
+          const isVial = DATA.MYSTERY_VIALS.some(v => v.id === id);
+          let label = HELPERS.getItemName(id, lang);
+          let extraCls = "";
+          if (isVial) {
+            extraCls = "bag-item-mystery";
+            if (campaign.identifiedVials.includes(id)) {
+              const eff = DATA.MYSTERY_EFFECTS[campaign.vialMap[id]];
+              label = `🧪 ${eff.name[lang]}`;
+            } else {
+              label = `❓ ${label}`;
+            }
+          } else if (DATA.ITEMS[id]) {
+            label = `${DATA.ITEMS[id].icon} ${label}`;
+          }
+          return `<span class="bag-item ${extraCls}" onclick="window.AOA.useBagItem(${idx})">${label}</span>`;
+        }).join("")
+      : `<span class="text-muted" style="font-size:0.8rem;">${tr("bagEmpty")}</span>`;
+
+    // Logs
+    $("lbl-log").textContent = tr("logTitle");
+    $("log-box").innerHTML = logs.length
+      ? logs.map(l => `<div class="log-item ${l.color}">${l.text}</div>`).join("")
+      : `<div class="log-item text-muted">${tr("logReady")}</div>`;
+  }
+
+  /* ==============================
+     KEYBOARD CONTROLS & PUBLIC API
+     ============================== */
+  window.addEventListener("keydown", e => {
+    if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+    const k = e.key.toUpperCase();
+    if (k === "L") return window.AOA.toggleLang();
+    if (!gameState) return;
+    if (k === "K" && !activeCombat) {
+      if (activeModal && activeModal.type === "build") closeModal();
+      else if (!activeModal) openBuildModal("attrs", false);
+      return;
+    }
+    if (activeModal) return;
+    if (k === "W" || e.key === "ArrowUp") { e.preventDefault(); handleMove(0, -1); }
+    else if (k === "S" || e.key === "ArrowDown") { e.preventDefault(); handleMove(0, 1); }
+    else if (k === "A" || e.key === "ArrowLeft") { e.preventDefault(); handleMove(-1, 0); }
+    else if (k === "D" || e.key === "ArrowRight") { e.preventDefault(); handleMove(1, 0); }
+    else if (e.code === "Space") { e.preventDefault(); handleWait(); }
+    else if (k === "H") useHealAction();
+    else if (k === "R") useRationAction();
+    else if (k === "C") useIncenseAction();
+  });
+
+  window.AOA = {
+    toggleLang() {
+      lang = lang === "EN" ? "ZH" : "EN";
+      if (gameState) gameState.campaign.lang = lang;
+      saveMeta();
+      renderAll();
+      rerenderActiveModal();
+    },
+    toggleSound() {
+      soundEnabled = !soundEnabled;
+      renderAll();
+      if (soundEnabled) SFX.step();
+    },
+    toggleGuide() {
+      guideOpen = !guideOpen;
+      SFX.step();
+      renderAll();
+    },
+    selectDifficulty(k) {
+      SFX.step();
+      selectedDiff = k;
+      renderAll();
+    },
+    startExpedition,
+    saveRun,
+    resumeRun,
+    returnToMenu,
+    handleMove,
+    handleWait,
+    useHealAction,
+    useRationAction,
+    useIncenseAction,
+    useBagItem,
+    useExploreClassSkill,
+    useLegendaryActive,
+    combatAttack,
+    combatHeal,
+    combatEscape,
+    combatSheepBaa,
+    openIncantPicker,
+    beginIncant,
+    cancelIncant,
+    openMarketModal,
+    buySupply,
+    buyRelic,
+    appraiseVials,
+    gambleDice,
+    confirmExtract,
+    resolveShrine,
+    signPact,
+    openBuildModal,
+    allocAttr,
+    upgradeSkill,
+    equipTitle,
+    openCampModal,
+    campFireRest,
+    advanceNextFloor,
+    resolveDilemma,
+    showEndingScreen,
+    enterEndlessAbyss,
+    finishAndReturnTitle,
+    openVaultModal,
+    withdrawVaultGold,
+    withdrawVaultGear,
+    openArchiveModal,
+    openNemesisModal,
+    openAchievementsModal,
+    closeModal,
+    init() {
+      renderAll();
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", () => window.AOA.init());
+})();
