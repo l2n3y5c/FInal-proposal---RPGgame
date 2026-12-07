@@ -15,6 +15,9 @@
     </div>
     <div class="header-actions">
       <button id="btn-sound" onclick="window.AOA.toggleSound()">🔊 音效：開</button>
+      <button class="teal" onclick="window.AOA.openCodexModal('all')">
+        📖 <span id="lbl-codex">怪物與圖鑑說明</span>
+      </button>
       <button class="primary" onclick="window.AOA.openArchiveModal('empire')">
         📚 <span id="lbl-archive">檔案館</span>
         <span id="archive-count" class="pill-count mono">0/15</span>
@@ -60,9 +63,15 @@
       <div id="meta-strip" class="meta-strip"></div>
 
       <!-- Collapsible World Prologue & Tactical Field Manual -->
-      <div class="guide-toggle-row">
+      <div class="guide-toggle-row" style="justify-content:flex-start; flex-wrap:wrap;">
         <button id="btn-guide-toggle" class="primary btn-sm" onclick="window.AOA.toggleGuide()">
           📖 展開世界觀序幕與戰術指南
+        </button>
+        <button class="teal btn-sm" onclick="window.AOA.openCodexModal('monsters')">
+          👹 怪物與強敵圖鑑
+        </button>
+        <button class="gold btn-sm" onclick="window.AOA.openCodexModal('objects')">
+          ⚙️ 機關、陷阱與圖示說明
         </button>
       </div>
       <div id="guide-grid" class="guide-grid hidden"></div>
