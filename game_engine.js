@@ -633,10 +633,40 @@
       }
     }
 
+    // Stranded Survivors / Companions (Floor 4+: 1-2 per floor)
+    const strays = [];
+    if (floor >= 4 && DATA.COMPANIONS && DATA.COMPANIONS.length) {
+      const strayCount = floor >= 7 ? 2 : 1;
+      for (let i = 0; i < strayCount; i++) {
+        const sp = takeTile(false, 2);
+        if (!sp) break;
+        const tpl = DATA.COMPANIONS[Math.floor(Math.random() * DATA.COMPANIONS.length)];
+        const hp = Math.round((tpl.hpBase + floor * tpl.hpScale) * mult);
+        const atk = Math.round((tpl.atkBase + floor * tpl.atkScale) * mult);
+        strays.push({
+          uid: `ally_${floor}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+          id: tpl.id,
+          icon: tpl.icon,
+          name: tpl.name,
+          role: tpl.role,
+          x: sp[0],
+          y: sp[1],
+          hp,
+          maxHp: hp,
+          atk,
+          pierce: !!tpl.pierce,
+          range: tpl.range || 1,
+          upkeepGold: tpl.upkeepGold,
+          upkeepHunger: tpl.upkeepHunger
+        });
+      }
+    }
+
     return {
       size,
       grid,
       entities: {
+        strays,
         lever,
         sealLevers,
         sealSyncTimer: 0,
@@ -727,7 +757,8 @@
         x: 1,
         y: 1,
         inventory: inv,
-        gear: []
+        gear: [],
+        companions: []
       },
       campaign: {
         lang,
@@ -794,6 +825,8 @@
     if (!gameState.campaign.uiDevoured) {
       gameState.campaign.uiDevoured = { map: false, hp: false, devouredBy: null };
     }
+    if (!Array.isArray(gameState.player.companions)) gameState.player.companions = [];
+    if (!Array.isArray(gameState.campaign.strays)) gameState.campaign.strays = [];
     lang = gameState.campaign.lang || lang;
     selectedDiff = gameState.campaign.diff_key || "1";
     renderAll();
@@ -1093,6 +1126,16 @@
         return;
       }
 
+      // Stranded Companion Encounter (Floor 4+)
+      if (campaign.strays && campaign.strays.length) {
+        const hitStray = campaign.strays.find(s => s.x === px && s.y === py);
+        if (hitStray) {
+          openStrayModal(hitStray.uid);
+          renderAll();
+          return;
+        }
+      }
+
       // Ancestral Gravestone
       if (campaign.shrine && !campaign.shrine.used && campaign.shrine.x === px && campaign.shrine.y === py) {
         openShrineModal();
@@ -1143,6 +1186,9 @@
         }
       }
     }
+
+    // Autonomous Companion Upkeep & Field Intercept
+    if (processCompanionsWorldTurn()) return;
 
     // Ecosystem AI Phase: Roamers & Faction Infighting -> FOE Patrol -> Stalkers -> Nemesis
     updateEcosystemAI();
@@ -1691,6 +1737,7 @@
     if (cb.kind === "foe") return lang === "ZH" ? "深淵處刑者 (FOE)" : "Abyssal Executioner (FOE)";
     if (cb.kind === "boss") return HELPERS.getBossName(cb.ref.floor, lang);
     if (cb.kind === "nemesis") return lang === "ZH" ? cb.ref.nameZH : cb.ref.nameEN;
+    if (cb.kind === "betrayed_ally") return tr("betrayedAllyPrefix", { name: cb.ref.name[lang] });
     return "Foe";
   }
 
@@ -1873,6 +1920,9 @@
     });
 
     if (activeCombat.enemyHp <= 0) {
+      return resolveCombatVictory();
+    }
+    if (applyCompanionsCombatAssist()) {
       return resolveCombatVictory();
     }
 
@@ -2172,6 +2222,11 @@
         unlockLoreShard(shard.id);
         drops.push({ type: "lore", id: shard.id });
       }
+    } else if (cb.kind === "betrayed_ally") {
+      totalGold = gainGold(35 + campaign.floor * 6 + bonusGold);
+      totalExp = 60;
+      gainExp(totalExp);
+      addLog(tr("defeatEnemyMsg", { enemy: eName, gold: totalGold }), "log-yellow");
     } else if (cb.kind === "boss") {
       dungeon[player.y][player.x] = ".";
       campaign.boss_defeated = true;
@@ -2607,6 +2662,9 @@
     if (activeCombat.enemyHp <= 0) {
       return resolveCombatVictory();
     }
+    if (applyCompanionsCombatAssist()) {
+      return resolveCombatVictory();
+    }
     tickCombatCooldowns(cdKey);
     if (enemyCounterattack()) {
       renderCombatModal(true);
@@ -3018,6 +3076,182 @@
     }
   }
 
+  /* ==============================
+     AUTONOMOUS COMPANION SYSTEM (FLOOR 4+)
+     ============================== */
+  function processCompanionsWorldTurn() {
+    const { player, campaign } = gameState;
+    if (!player.companions || !player.companions.length) return false;
+
+    // 1. Resource Upkeep every 5 turns
+    if (campaign.turns > 0 && campaign.turns % 5 === 0) {
+      for (let i = player.companions.length - 1; i >= 0; i--) {
+        const ally = player.companions[i];
+        if (player.gold >= ally.upkeepGold && campaign.hunger >= ally.upkeepHunger) {
+          player.gold -= ally.upkeepGold;
+          campaign.hunger = Math.max(0, campaign.hunger - ally.upkeepHunger);
+          addLog(tr("allyUpkeepPaid", { g: ally.upkeepGold, h: ally.upkeepHunger }), "log-teal");
+        } else {
+          player.companions.splice(i, 1);
+          if (Math.random() < 0.45) {
+            SFX.afflict();
+            const msg = tr("allyStarveBetray", { name: ally.name[lang] });
+            addLog(msg, "log-red");
+            showToast(msg, "toast-warn");
+            startCombat("betrayed_ally", {
+              uid: ally.uid,
+              name: ally.name,
+              hp: ally.maxHp,
+              maxHp: ally.maxHp,
+              atk: ally.atk,
+              armor: 2,
+              stressAtk: 6
+            }, false);
+            return true;
+          } else {
+            SFX.wall();
+            const msg = tr("allyStarveLeave", { name: ally.name[lang] });
+            addLog(msg, "log-yellow");
+            showToast(msg, "toast-warn");
+          }
+        }
+      }
+    }
+
+    // 2. Autonomous Field Intercept: strike nearby roaming monsters
+    for (const ally of player.companions) {
+      const range = ally.range || 1;
+      const targetIdx = campaign.roamers.findIndex(
+        m => m.hp > 0 && (Math.abs(m.x - player.x) + Math.abs(m.y - player.y) <= range + 1)
+      );
+      if (targetIdx !== -1) {
+        const mob = campaign.roamers[targetIdx];
+        const dmg = Math.max(2, ally.atk - (ally.pierce ? 0 : (mob.armor || 0)));
+        mob.hp -= dmg;
+        const mName = DATA.MONSTERS[mob.monsterId].name[lang];
+        if (mob.hp <= 0) {
+          campaign.roamers.splice(targetIdx, 1);
+          campaign.kills += 1;
+          const g = gainGold(mob.gold || 12);
+          gainExp(32);
+          addLog(tr("allyFieldKill", { ally: ally.name[lang], enemy: mName, gold: g }), "log-teal");
+        } else {
+          addLog(tr("allyFieldHit", { ally: ally.name[lang], enemy: mName, dmg }), "log-teal");
+        }
+      }
+    }
+    return false;
+  }
+
+  function applyCompanionsCombatAssist() {
+    if (!activeCombat || !gameState.player.companions || !gameState.player.companions.length) return false;
+    const eName = getCombatEnemyName(activeCombat);
+    for (const ally of gameState.player.companions) {
+      if (activeCombat.enemyHp <= 0) break;
+      let dmg = Math.max(2, ally.atk + Math.floor(Math.random() * 4) - 1);
+      if (!ally.pierce) dmg = Math.max(1, dmg - activeCombat.armor);
+      activeCombat.enemyHp -= dmg;
+      activeCombat.dmgDealt += dmg;
+      activeCombat.battleLogs.unshift({
+        text: tr("allyCombatHit", { ally: ally.name[lang], enemy: eName, dmg }),
+        cls: "log-teal"
+      });
+    }
+    return activeCombat.enemyHp <= 0;
+  }
+
+  function openStrayModal(uid) {
+    const stray = (gameState.campaign.strays || []).find(s => s.uid === uid);
+    if (!stray) return;
+    activeModal = { type: "stray", data: { uid } };
+    const cur = (gameState.player.companions || []).length;
+    const full = cur >= 2;
+    const m = document.getElementById("modal-content");
+    m.className = "modal";
+    m.innerHTML = `
+      <h2 class="text-teal">${stray.icon} ${tr("strayModalTitle", { name: stray.name[lang] })}</h2>
+      <div class="modal-section">
+        <p style="font-size:0.86rem;">${tr("strayModalDesc", { g: stray.upkeepGold, h: stray.upkeepHunger })}</p>
+        <div class="mono" style="font-size:0.8rem; color:var(--cyan); margin-top:0.45rem;">
+          ⚔️ ${tr("atk")}: ${stray.atk} • ❤️ ${tr("hp")}: ${stray.maxHp} • ${stray.role[lang]}
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="teal" ${full ? "disabled" : ""} onclick="window.AOA.recruitStray('${stray.uid}')">
+          ${full ? tr("strayFullBtn") : tr("strayRecruitBtn", { cur })}
+        </button>
+        <button class="danger" onclick="window.AOA.refuseStray('${stray.uid}')">${tr("strayRefuseBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function recruitStray(uid) {
+    const { player, campaign } = gameState;
+    const idx = (campaign.strays || []).findIndex(s => s.uid === uid);
+    if (idx === -1 || player.companions.length >= 2) return closeModal();
+    const stray = campaign.strays.splice(idx, 1)[0];
+    player.companions.push(stray);
+    SFX.chest();
+    addLog(tr("strayJoinedLog", { name: stray.name[lang], g: stray.upkeepGold, h: stray.upkeepHunger }), "log-teal");
+    closeModal();
+    renderAll();
+  }
+
+  function refuseStray(uid) {
+    const { campaign } = gameState;
+    const idx = (campaign.strays || []).findIndex(s => s.uid === uid);
+    if (idx === -1) return closeModal();
+    const stray = campaign.strays.splice(idx, 1)[0];
+    closeModal();
+    if (Math.random() < 0.70) {
+      SFX.afflict();
+      const msg = tr("strayRefuseBetray", { name: stray.name[lang] });
+      addLog(msg, "log-red");
+      showToast(msg, "toast-warn");
+      startCombat("betrayed_ally", {
+        uid: stray.uid,
+        name: stray.name,
+        hp: stray.maxHp,
+        maxHp: stray.maxHp,
+        atk: stray.atk,
+        armor: 2,
+        stressAtk: 6
+      }, false);
+    } else {
+      addStress(10);
+      addLog(tr("strayRefuseCalm", { name: stray.name[lang] }), "log-yellow");
+      renderAll();
+    }
+  }
+
+  function abandonCompanion(uid) {
+    if (!gameState || activeCombat || activeModal) return;
+    const { player } = gameState;
+    const idx = (player.companions || []).findIndex(a => a.uid === uid);
+    if (idx === -1) return;
+    const ally = player.companions.splice(idx, 1)[0];
+    if (Math.random() < 0.75) {
+      SFX.afflict();
+      const msg = tr("allyAbandonBetray", { name: ally.name[lang] });
+      addLog(msg, "log-red");
+      showToast(msg, "toast-warn");
+      startCombat("betrayed_ally", {
+        uid: ally.uid,
+        name: ally.name,
+        hp: ally.maxHp,
+        maxHp: ally.maxHp,
+        atk: ally.atk,
+        armor: 2,
+        stressAtk: 6
+      }, false);
+    } else {
+      addStress(8);
+      addLog(tr("allyAbandonCalm", { name: ally.name[lang] }), "log-yellow");
+      renderAll();
+    }
+  }
+
   /* Complex Secret Vault: Mastermind Rune Cipher Lock */
   const RUNE_SYMBOLS = ["🔥", "❄️", "⚡", "🌙"];
 
@@ -3026,9 +3260,12 @@
     const secret = campaign.vaultCipherSecret || generateRuneSecret(campaign.floor >= 4 ? 4 : 3);
     campaign.vaultCipherSecret = secret;
     const maxTries = (secret.length === 4 ? 5 : 4) + (meta.equippedTitle === "sage" ? 1 : 0);
-    const data = state || { guess: [], history: [], maxTries, note: "" };
+    const data = state || { guess: [], history: [], maxTries, note: "", revealedSlots: [] };
+    if (!Array.isArray(data.revealedSlots)) data.revealedSlots = [];
     activeModal = { type: "vaultCipher", data };
 
+    const hintCost = 60 + campaign.floor * 10;
+    const skipCost = 160 + campaign.floor * 25;
     const left = Math.max(0, data.maxTries - data.history.length);
     const slotsHtml = Array.from({ length: secret.length }, (_, i) => {
       const val = data.guess[i] || "";
@@ -3059,6 +3296,10 @@
         <div style="display:flex; justify-content:center; gap:0.5rem; margin-top:0.55rem;">
           <button class="success" ${data.guess.length < secret.length ? "disabled" : ""} onclick="window.AOA.submitCipherGuess()">${tr("vaultCipherSubmit")}</button>
           <button onclick="window.AOA.clearCipherGuess()">${tr("vaultCipherClear")}</button>
+        </div>
+        <div class="puzzle-pay-row">
+          <button class="gold btn-sm" onclick="window.AOA.buyVaultHint(${hintCost})">${tr("puzzleHintBtn", { cost: hintCost })}</button>
+          <button class="purple btn-sm" onclick="window.AOA.buyVaultBackdoor(${skipCost})">${tr("puzzleSkipBtn", { cost: skipCost })}</button>
         </div>
         ${historyHtml ? `<div class="rune-history">${historyHtml}</div>` : ""}
       </div>
@@ -3133,20 +3374,140 @@
     openVaultCipherModal(activeModal.data);
   }
 
+  function buyVaultHint(cost) {
+    if (!activeModal || activeModal.type !== "vaultCipher") return;
+    const { player, campaign } = gameState;
+    const secret = campaign.vaultCipherSecret;
+    const unrevealed = [];
+    for (let i = 0; i < secret.length; i++) {
+      if (!activeModal.data.revealedSlots.includes(i)) unrevealed.push(i);
+    }
+    if (!unrevealed.length) {
+      activeModal.data.note = tr("vaultHintAllRevealed");
+      return openVaultCipherModal(activeModal.data);
+    }
+    if (player.gold < cost) {
+      SFX.wall();
+      activeModal.data.note = tr("puzzleNoGold", { cost });
+      return openVaultCipherModal(activeModal.data);
+    }
+    SFX.chest();
+    player.gold -= cost;
+    const pick = unrevealed[0];
+    activeModal.data.revealedSlots.push(pick);
+    activeModal.data.note = tr("vaultHintMsg", { slot: pick + 1, rune: secret[pick] });
+    renderAll();
+    openVaultCipherModal(activeModal.data);
+  }
+
+  function buyVaultBackdoor(cost) {
+    if (!activeModal || activeModal.type !== "vaultCipher") return;
+    const { player, campaign, dungeon } = gameState;
+    if (player.gold < cost) {
+      SFX.wall();
+      activeModal.data.note = tr("puzzleNoGold", { cost });
+      return openVaultCipherModal(activeModal.data);
+    }
+    SFX.levelUp();
+    player.gold -= cost;
+    campaign.vaultCipherSolved = true;
+    if (campaign.lockedDoor) dungeon[campaign.lockedDoor[1]][campaign.lockedDoor[0]] = ".";
+    meta.vaultsCracked = (meta.vaultsCracked || 0) + 1;
+    saveMeta();
+    if (meta.vaultsCracked >= 5) unlockAchievement("vault_cracker");
+    const msg = tr("vaultBackdoorLog", { cost });
+    addLog(msg, "log-yellow");
+    showToast(msg, "toast-lore");
+    closeModal();
+    renderAll();
+  }
+
   /* Ancient Rune Stele: 3x3 Lights-Out Matrix Puzzle */
-  function openStelePuzzleModal() {
-    const st = gameState.campaign.puzzleStele;
+  function solveLightsOutNextMove(board) {
+    // Brute-force 512 toggle masks to find the minimum-step exact solution for any 3x3 Lights-Out state
+    let bestMask = -1, bestBits = 99;
+    for (let mask = 1; mask < 512; mask++) {
+      const test = [...board];
+      let bits = 0;
+      for (let i = 0; i < 9; i++) {
+        if ((mask >> i) & 1) {
+          bits++;
+          const r = Math.floor(i / 3), c = i % 3;
+          for (const [nr, nc] of [[r, c], [r-1, c], [r+1, c], [r, c-1], [r, c+1]]) {
+            if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) test[nr * 3 + nc] = !test[nr * 3 + nc];
+          }
+        }
+      }
+      if (test.every(Boolean) && bits < bestBits) {
+        bestBits = bits;
+        bestMask = mask;
+      }
+    }
+    if (bestMask === -1) return 4;
+    for (let i = 0; i < 9; i++) if ((bestMask >> i) & 1) return i;
+    return 4;
+  }
+
+  function grantSteleReward(bypassCost = 0) {
+    const { player, campaign } = gameState;
+    const st = campaign.puzzleStele;
+    st.solved = true;
+    SFX.levelUp();
+    meta.puzzlesSolved = (meta.puzzlesSolved || 0) + 1;
+    saveMeta();
+    if (meta.puzzlesSolved >= 8) unlockAchievement("puzzle_sage");
+
+    const rewardIdx = campaign.floor % 4;
+    let rewardMsg = "";
+    if (rewardIdx === 0) {
+      const size = campaign.mapSize;
+      const all = [];
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) all.push(`${x},${y}`);
+      campaign.explored = all;
+      campaign.traps.forEach(t => { t.revealed = true; });
+      gainExp(45);
+      rewardMsg = tr("steleRewardMap");
+    } else if (rewardIdx === 1) {
+      campaign.wardenArmorBroken = true;
+      campaign.attr_points += 1;
+      rewardMsg = tr("steleRewardWarden");
+    } else if (rewardIdx === 2) {
+      player.hp = Math.min(player.max_hp, player.hp + 30);
+      addStress(-28);
+      gainExp(50);
+      rewardMsg = tr("steleRewardHeal");
+    } else {
+      gainGold(65);
+      addToBag("Decoy Stone");
+      gainExp(45);
+      rewardMsg = tr("steleRewardGold");
+    }
+    const fullLog = bypassCost > 0
+      ? tr("steleBackdoorLog", { cost: bypassCost, reward: rewardMsg })
+      : tr("steleSolvedLog", { reward: rewardMsg });
+    addLog(fullLog, "log-magenta");
+    showToast(fullLog, "toast-purple");
+    closeModal();
+    renderAll();
+  }
+
+  function openStelePuzzleModal(note = "", hintIdx = -1) {
+    const { campaign } = gameState;
+    const st = campaign.puzzleStele;
     if (!st || st.solved) return;
-    activeModal = { type: "stelePuzzle", data: {} };
+    activeModal = { type: "stelePuzzle", data: { note, hintIdx } };
+    const hintCost = 55 + campaign.floor * 8;
+    const skipCost = 150 + campaign.floor * 20;
     const m = document.getElementById("modal-content");
     m.className = "modal modal-purple";
     m.innerHTML = `
       <h2 class="text-magenta">${tr("steleTitle")}</h2>
       <p style="font-size:0.83rem; color:var(--muted);">${tr("steleLightsDesc", { moves: st.moves })}</p>
+      ${note ? `<div class="modal-section text-gold" style="font-size:0.82rem;">${note}</div>` : ""}
       <div class="puzzle-box">
         <div class="lights-grid">
           ${st.board.map((on, i) => `
-            <button class="light-cell ${on ? "on" : ""}" onclick="window.AOA.toggleSteleCell(${i})">
+            <button class="light-cell ${on ? "on" : ""} ${hintIdx === i ? "hint" : ""}" onclick="window.AOA.toggleSteleCell(${i})">
               ${on ? "✦" : "·"}
             </button>
           `).join("")}
@@ -3154,12 +3515,45 @@
         <div style="text-align:center; margin-top:0.5rem;">
           <button class="btn-sm" onclick="window.AOA.resetSteleBoard()">${tr("steleResetBtn")}</button>
         </div>
+        <div class="puzzle-pay-row">
+          <button class="gold btn-sm" onclick="window.AOA.buySteleHint(${hintCost})">${tr("puzzleHintBtn", { cost: hintCost })}</button>
+          <button class="purple btn-sm" onclick="window.AOA.buySteleBackdoor(${skipCost})">${tr("puzzleSkipBtn", { cost: skipCost })}</button>
+        </div>
       </div>
       <div class="modal-actions">
         <button class="primary" onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
       </div>
     `;
     document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function buySteleHint(cost) {
+    const { player, campaign } = gameState;
+    const st = campaign.puzzleStele;
+    if (!st || st.solved) return;
+    if (player.gold < cost) {
+      SFX.wall();
+      return openStelePuzzleModal(tr("puzzleNoGold", { cost }), -1);
+    }
+    SFX.chest();
+    player.gold -= cost;
+    const nextCell = solveLightsOutNextMove(st.board);
+    const r = Math.floor(nextCell / 3) + 1;
+    const c = (nextCell % 3) + 1;
+    renderAll();
+    openStelePuzzleModal(tr("steleHintMsg", { r, c }), nextCell);
+  }
+
+  function buySteleBackdoor(cost) {
+    const { player, campaign } = gameState;
+    const st = campaign.puzzleStele;
+    if (!st || st.solved) return;
+    if (player.gold < cost) {
+      SFX.wall();
+      return openStelePuzzleModal(tr("puzzleNoGold", { cost }), -1);
+    }
+    player.gold -= cost;
+    grantSteleReward(cost);
   }
 
   function resetSteleBoard() {
@@ -3183,43 +3577,7 @@
     st.moves += 1;
 
     if (st.board.every(Boolean)) {
-      st.solved = true;
-      SFX.levelUp();
-      meta.puzzlesSolved = (meta.puzzlesSolved || 0) + 1;
-      saveMeta();
-      if (meta.puzzlesSolved >= 8) unlockAchievement("puzzle_sage");
-
-      // Rotate meaningful non-combat tactical rewards by floor
-      const rewardIdx = campaign.floor % 4;
-      let rewardMsg = "";
-      if (rewardIdx === 0) {
-        const size = campaign.mapSize;
-        const all = [];
-        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) all.push(`${x},${y}`);
-        campaign.explored = all;
-        campaign.traps.forEach(t => { t.revealed = true; });
-        gainExp(45);
-        rewardMsg = tr("steleRewardMap");
-      } else if (rewardIdx === 1) {
-        campaign.wardenArmorBroken = true;
-        campaign.attr_points += 1;
-        rewardMsg = tr("steleRewardWarden");
-      } else if (rewardIdx === 2) {
-        player.hp = Math.min(player.max_hp, player.hp + 30);
-        addStress(-28);
-        gainExp(50);
-        rewardMsg = tr("steleRewardHeal");
-      } else {
-        gainGold(65);
-        addToBag("Decoy Stone");
-        gainExp(45);
-        rewardMsg = tr("steleRewardGold");
-      }
-      const fullLog = tr("steleSolvedLog", { reward: rewardMsg });
-      addLog(fullLog, "log-magenta");
-      showToast(fullLog, "toast-purple");
-      closeModal();
-      renderAll();
+      grantSteleReward(0);
       return;
     }
     openStelePuzzleModal();
@@ -3987,7 +4345,8 @@
     else if (type === "codex") openCodexModal(data.tab);
     else if (type === "battleSummary") openBattleSummaryModal(data);
     else if (type === "vaultCipher") openVaultCipherModal(data);
-    else if (type === "stelePuzzle") openStelePuzzleModal();
+    else if (type === "stelePuzzle") openStelePuzzleModal(data.note, data.hintIdx);
+    else if (type === "stray") openStrayModal(data.uid);
   }
 
   function closeModal() {
@@ -4303,6 +4662,8 @@
             icon = "🔮"; code = sl.pulled ? "ON" : `S${sl.id}`;
           } else if (campaign.puzzleStele && !campaign.puzzleStele.solved && campaign.puzzleStele.x === x && campaign.puzzleStele.y === y) {
             cls = "tile tile-puzzle"; icon = "🗿"; code = "Q";
+          } else if (campaign.strays && campaign.strays.some(s => s.x === x && s.y === y)) {
+            cls = "tile tile-ally"; icon = "🤝"; code = "A";
           } else if (campaign.shrine && !campaign.shrine.used && campaign.shrine.x === x && campaign.shrine.y === y) {
             cls = "tile tile-shrine"; icon = "🪦"; code = "🪦";
           } else if (campaign.altar && campaign.altar.x === x && campaign.altar.y === y) {
@@ -4376,6 +4737,23 @@
       skillBtn.textContent = `🕯️ ${DATA.CLASS_SKILLS["3"][1].name[lang]}${cd > 0 ? ` (${cd})` : ""}`;
     } else {
       skillBtn.textContent = tr("skillActiveBtn");
+    }
+
+    // Companion Party Panel
+    const allies = player.companions || [];
+    if ($("lbl-allies")) $("lbl-allies").textContent = tr("allyTitle");
+    if ($("ally-count")) $("ally-count").textContent = allies.length;
+    if ($("ally-section")) $("ally-section").classList.toggle("hidden", allies.length === 0);
+    if ($("ally-bar")) {
+      $("ally-bar").innerHTML = allies.map(a => `
+        <div class="ally-card">
+          <div class="ally-meta">
+            <strong class="text-teal">${a.icon} ${a.name[lang]} <span class="mono">(ATK ${a.atk})</span></strong>
+            <span class="text-muted" style="font-size:0.7rem;">${tr("allyUpkeepFmt", { g: a.upkeepGold, h: a.upkeepHunger })}</span>
+          </div>
+          <button class="danger btn-sm" onclick="window.AOA.abandonCompanion('${a.uid}')">${tr("allyAbandonBtn")}</button>
+        </div>
+      `).join("");
     }
 
     // Legendary Gear Bar
@@ -4523,8 +4901,15 @@
     pickCipherRune,
     clearCipherGuess,
     submitCipherGuess,
+    buyVaultHint,
+    buyVaultBackdoor,
     toggleSteleCell,
     resetSteleBoard,
+    buySteleHint,
+    buySteleBackdoor,
+    recruitStray,
+    refuseStray,
+    abandonCompanion,
     closeModal,
     init() {
       renderAll();
