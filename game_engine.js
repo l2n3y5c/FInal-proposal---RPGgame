@@ -4298,6 +4298,7 @@
       : `<div class="modal-section text-muted" style="font-size:0.85rem;">${tr("lbEmpty")}</div>`;
 
     m.innerHTML = `
+      ${buildHubNavHtml("leaderboard")}
       <h2 class="text-gold">${tr("lbTitle")}</h2>
       <p style="font-size:0.78rem; color:var(--muted);">${tr("lbSub")}</p>
       ${listHtml}
@@ -4661,6 +4662,28 @@
     renderAll();
   }
 
+  /* Unified Hub Navigation Bar for Meta Modals */
+  function buildHubNavHtml(activeKey) {
+    const items = [
+      { key: "vault", icon: "🏦", label: `${tr("hubVault")} (${meta.vault.gold}G)`, fn: "window.AOA.openVaultModal()" },
+      { key: "archive", icon: "📚", label: `${tr("hubArchive")} (${meta.lore.length}/${DATA.LORE_SHARDS.length})`, fn: "window.AOA.openArchiveModal('empire')" },
+      { key: "nemesis", icon: "☠️", label: `${tr("hubNemesis")} (${meta.nemeses.length})`, fn: "window.AOA.openNemesisModal()" },
+      { key: "leaderboard", icon: "🏅", label: `${tr("hubRank")} (${meta.leaderboard.length})`, fn: "window.AOA.openLeaderboardModal()" },
+      { key: "achievements", icon: "🏆", label: `${tr("hubAch")} (${meta.achievements.length}/${Object.keys(DATA.ACHIEVEMENTS).length})`, fn: "window.AOA.openAchievementsModal()" },
+      { key: "codex", icon: "📖", label: tr("hubCodex"), fn: "window.AOA.openCodexModal('all')" }
+    ];
+    return `<div class="hub-nav">${items.map(it => `<button class="hub-nav-btn ${activeKey === it.key ? "active" : ""}" onclick="${it.fn}">${it.icon} ${it.label}</button>`).join("")}</div>`;
+  }
+
+  function openHubModal(tab = "vault") {
+    if (tab === "archive") return openArchiveModal("empire");
+    if (tab === "nemesis") return openNemesisModal();
+    if (tab === "leaderboard") return openLeaderboardModal();
+    if (tab === "achievements") return openAchievementsModal();
+    if (tab === "codex") return openCodexModal("all");
+    return openVaultModal();
+  }
+
   /* Meta Modals: Vault, Archive, Nemesis, Achievements */
   function openVaultModal() {
     activeModal = { type: "vault", data: {} };
@@ -4684,6 +4707,7 @@
       : `<div class="modal-section text-muted" style="font-size:0.84rem;">${tr("vaultEmptyGear")}</div>`;
 
     m.innerHTML = `
+      ${buildHubNavHtml("vault")}
       <h2 class="text-gold">${tr("vaultTitle")}</h2>
       <p style="font-size:0.83rem; color:var(--muted);">${tr("vaultDesc")}</p>
       <div class="modal-section" style="display:flex; justify-content:space-between; align-items:center;">
@@ -4727,6 +4751,7 @@
     const ownedCount = countLoreByCat(cat);
 
     m.innerHTML = `
+      ${buildHubNavHtml("archive")}
       <h2 class="text-cyan">${tr("archiveTitle")}</h2>
       <div style="font-size:0.83rem; color:var(--muted);">${tr("archiveProgress", { n: meta.lore.length, total: DATA.LORE_SHARDS.length })}</div>
       <div class="modal-tabs">
@@ -4775,6 +4800,7 @@
       : `<div class="modal-section text-muted" style="font-size:0.85rem;">${tr("nemesisEmpty")}</div>`;
 
     m.innerHTML = `
+      ${buildHubNavHtml("nemesis")}
       <h2 class="text-red">${tr("nemesisTitle")}</h2>
       ${listHtml}
       <div class="modal-actions">
@@ -4801,6 +4827,7 @@
     }).join("");
 
     m.innerHTML = `
+      ${buildHubNavHtml("achievements")}
       <h2 class="text-gold">${tr("achTitle")} (${meta.achievements.length}/${Object.keys(DATA.ACHIEVEMENTS).length})</h2>
       ${listHtml}
       <div class="modal-actions">
@@ -4879,6 +4906,7 @@
     }
 
     m.innerHTML = `
+      ${buildHubNavHtml("codex")}
       <h2 class="${tab === "relics" ? "text-gold" : "text-cyan"}">${tab === "relics" ? "🔱" : "📖"} ${tr("codexTitle")}</h2>
       <div class="modal-tabs">
         <button class="modal-tab ${tab === "relics" ? "active" : ""}" onclick="window.AOA.openCodexModal('relics')">🔱 ${tr("codexTabRelics", { n: discCount, tot: allRelics.length })}</button>
@@ -4949,21 +4977,11 @@
     $("ui-title").textContent = tr("title");
     $("ui-subtitle").textContent = tr("subtitle");
     $("btn-sound").textContent = soundEnabled ? tr("sfxOn") : tr("sfxOff");
-    $("lbl-archive").textContent = tr("archiveBtn");
-    $("archive-count").textContent = `${meta.lore.length}/${DATA.LORE_SHARDS.length}`;
-    $("lbl-vault").textContent = tr("vaultBtn");
-    $("vault-count").textContent = `${meta.vault.gold}G`;
-    $("lbl-nemesis").textContent = tr("nemesisBtn");
-    $("nemesis-count").textContent = meta.nemeses.length;
-    $("lbl-ach").textContent = tr("achBtn");
-    if ($("lbl-rank")) $("lbl-rank").textContent = tr("rankBtn");
-    if ($("rank-count")) $("rank-count").textContent = meta.leaderboard.length;
+    if ($("lbl-hub")) $("lbl-hub").textContent = tr("hubBtn");
     if ($("btn-tester-pill")) {
       $("btn-tester-pill").classList.toggle("hidden", !testerUnlocked);
       $("btn-tester-pill").textContent = testerMode ? "🧪 TESTER: ON" : "🧪 TESTER: OFF";
     }
-    if ($("lbl-codex")) $("lbl-codex").textContent = tr("codexBtn");
-    $("ach-count").textContent = `${meta.achievements.length}/${Object.keys(DATA.ACHIEVEMENTS).length}`;
     $("btn-lang").textContent = tr("langBtn");
     $("lbl-save").textContent = tr("saveBtn");
     $("lbl-menu").textContent = tr("menuBtn");
@@ -5491,6 +5509,7 @@
     showEndingScreen,
     enterEndlessAbyss,
     finishAndReturnTitle,
+    openHubModal,
     openVaultModal,
     withdrawVaultGold,
     withdrawVaultGear,
