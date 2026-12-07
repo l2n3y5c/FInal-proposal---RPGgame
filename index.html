@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>灰燼邊境：十重堡壘 — Ashes of Aurelia</title>
+  <title>灰燼邊境：十二重堡壘 — Ashes of Aurelia</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- TOP NAVIGATION BAR -->
   <header>
     <div class="brand">
-      <h1 id="ui-title">灰燼邊境：十重堡壘</h1>
+      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <h1 id="ui-title" style="cursor:default; user-select:none;" onclick="window.AOA.handleTitleSecretTap()">灰燼邊境：十二重堡壘</h1>
+        <button id="btn-tester-pill" class="tester-pill hidden" onclick="window.AOA.openTesterModal()">🧪 TESTER</button>
+      </div>
       <p id="ui-subtitle">百年前深淵裂隙撕開大地，魔物吞沒了十二座先祖要塞。身為女皇親授的最後一位遠征軍指揮官，你將率軍收復失土、重新封印裂隙王座。</p>
     </div>
     <div class="header-actions">
@@ -29,6 +32,10 @@
       <button class="danger" onclick="window.AOA.openNemesisModal()">
         ☠️ <span id="lbl-nemesis">宿敵名冊</span>
         <span id="nemesis-count" class="pill-count mono">0</span>
+      </button>
+      <button class="gold" onclick="window.AOA.openLeaderboardModal()">
+        🏅 <span id="lbl-rank">英雄榜</span>
+        <span id="rank-count" class="pill-count mono">0</span>
       </button>
       <button class="purple" onclick="window.AOA.openAchievementsModal()">
         🏆 <span id="lbl-ach">戰績圖鑑</span>
@@ -78,6 +85,12 @@
         </button>
       </div>
       <div id="guide-grid" class="guide-grid hidden"></div>
+
+      <!-- Commander Name Input -->
+      <div class="commander-name-box">
+        <label id="lbl-cmd-name" for="input-cmd-name" class="text-cyan" style="font-size:0.84rem; font-weight:700;">🪪 指揮官稱號／姓名</label>
+        <input id="input-cmd-name" class="cmd-name-input" type="text" maxlength="18" placeholder="輸入你的指揮官名字（預設：無名指揮官）" oninput="window.AOA.setCommanderNameInput(this.value)" />
+      </div>
 
       <!-- Step 1: Difficulty Selection -->
       <div id="lbl-pick-diff" class="section-heading text-gold">第一步 — 選擇遠征難度</div>
@@ -183,7 +196,8 @@
 
           <div id="hazard-row" class="hazard-row hidden"></div>
           <div id="dungeon-grid" class="dungeon-grid mono"></div>
-          <div id="legend-grid" class="legend-grid"></div>
+          <div style="margin-top:0.65rem; text-align:center;"><button id="btn-legend-toggle" class="btn-sm" onclick="window.AOA.toggleLegend()">🗺️ 展開地圖符號速查</button></div>
+          <div id="legend-grid" class="legend-grid hidden"></div>
         </div>
 
         <!-- Right Column: Controls, Relics, Satchel & Chronicle Log -->
@@ -230,7 +244,7 @@
             <!-- Interactive Satchel -->
             <div style="margin-top:0.8rem;">
               <div class="text-muted" style="font-size:0.78rem;">
-                🎒 <span id="lbl-bag">行囊補給</span> (<span id="bag-count">0</span>/<span id="bag-limit">12</span>)
+                🎒 <span id="lbl-bag">行囊補給</span> (<span id="bag-count">0</span>/<span id="bag-limit">16</span>)
               </div>
               <div id="bag-list" class="bag-list"></div>
             </div>
