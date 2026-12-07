@@ -32,7 +32,7 @@
       </button>
       <button class="purple" onclick="window.AOA.openAchievementsModal()">
         🏆 <span id="lbl-ach">戰績圖鑑</span>
-        <span id="ach-count" class="pill-count mono">0/14</span>
+        <span id="ach-count" class="pill-count mono">0/20</span>
       </button>
       <button id="btn-lang" class="teal" onclick="window.AOA.toggleLang()">🌐 English</button>
       <button id="btn-save" class="success hidden" onclick="window.AOA.saveRun()">
@@ -68,10 +68,13 @@
           📖 展開世界觀序幕與戰術指南
         </button>
         <button class="teal btn-sm" onclick="window.AOA.openCodexModal('monsters')">
-          👹 怪物與強敵圖鑑
+          👹 <span id="lbl-btn-monsters">怪物與強敵圖鑑</span>
         </button>
         <button class="gold btn-sm" onclick="window.AOA.openCodexModal('objects')">
-          ⚙️ 機關、陷阱與圖示說明
+          ⚙️ <span id="lbl-btn-objects">機關、陷阱與圖示說明</span>
+        </button>
+        <button class="purple btn-sm" onclick="window.AOA.openCodexModal('relics')">
+          🔱 <span id="lbl-btn-relics">神裝圖鑑</span>
         </button>
       </div>
       <div id="guide-grid" class="guide-grid hidden"></div>
