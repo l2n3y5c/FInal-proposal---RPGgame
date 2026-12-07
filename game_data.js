@@ -1,8 +1,5 @@
 /* ==========================================================================
    Ashes of Aurelia — Complete Bilingual Data Layer (game_data.js)
-   12-Floor Campaign + Endless Abyss, 3-Faction Ecology, Class Skill Trees,
-   Legendary Relics, Abyssal Pacts, 15 Lore Shards, Dilemmas, 5 Endings,
-   Terminal Typing Incantations & Meta UI Devour Curses
    ========================================================================== */
 
 window.GAME_DATA = {
@@ -1830,6 +1827,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Commander",
         "ZH": "指揮官"
+      },
+      "cat": "entity",
+      "detail": {
+        "EN": "You, the Expedition Commander. Move with [W/A/S/D] or D-Pad; bump enemies from the side or rear to trigger a 1.35× Ambush Strike.",
+        "ZH": "玩家化身，遠征軍指揮官。以 [W/A/S/D] 或方向鍵移動；從側面或背後撞擊魔物可觸發 1.35 倍先攻伏擊。"
       }
     },
     {
@@ -1840,6 +1842,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "FOE Patrol",
         "ZH": "巡邏處刑者"
+      },
+      "cat": "monster",
+      "detail": {
+        "EN": "Abyssal Executioner (FOE, Floor 2+). Always visible through fog with a yellow arrow showing its next patrol step. Overwhelmingly strong—observe its loop and avoid it!",
+        "ZH": "深淵處刑者（第 2 層起巡邏強敵）。即使隔著迷霧也能看見紅光與下一步箭頭。數值極高、難以正面力敵，請觀察巡邏路線繞開或誘導。"
       }
     },
     {
@@ -1850,6 +1857,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Stalker",
         "ZH": "暗影獵手"
+      },
+      "cat": "monster",
+      "detail": {
+        "EN": "Shadow Stalker. Actively tracks your shortest path through walls. Multiplies to 2–3 stalkers in deeper floors and moves every turn once Bloodlust triggers.",
+        "ZH": "暗影獵手。會沿最短路徑繞過牆壁持續追蹤你；第 4 層起同時出現 2～3 隻合圍，深層進入狂熱後每回合都會逼近。"
       }
     },
     {
@@ -1860,6 +1872,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Nemesis",
         "ZH": "前世宿敵"
+      },
+      "cat": "monster",
+      "detail": {
+        "EN": "Bloodline Nemesis. Any creature that kills a previous commander ascends here with a title, new trait, and your stolen Legendary Relic. Slay it to reclaim your gear!",
+        "ZH": "前世宿敵。過去曾擊殺你前任指揮官的魔物會晉升為具名領主並穿走你最貴的神裝，在原層數等候你前來血債血償。"
       }
     },
     {
@@ -1870,6 +1887,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Clan Foe",
         "ZH": "地精派系"
+      },
+      "cat": "monster",
+      "detail": {
+        "EN": "Subterranean Clan (Goblin Raiders & Hex-Shamans). Roams autonomously and is hostile toward the Undead Legion—lure them together with Noise Decoy Stones to spark infighting!",
+        "ZH": "地精氏族（掠奪者與咒術薩滿）。會在迷宮自主巡遊，與亡靈軍團處於敵對派系——可用噪音誘餌石引怪聚攏引發內鬥。"
       }
     },
     {
@@ -1880,6 +1902,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Undead Foe",
         "ZH": "亡靈派系"
+      },
+      "cat": "monster",
+      "detail": {
+        "EN": "Fallen Legion & Rift Beasts (Skeletons, Mourning Wraiths, Blight Hounds, Gargoyles). Wraiths inflict heavy Stress; armored foes take reduced physical hits unless pierced.",
+        "ZH": "亡靈軍團與深淵魔獸（骸骨劍士、噬魂怨靈、腐化獵犬、石像鬼）。怨靈會造成高額理智壓力；重甲單位需用破甲技能或詠唱古咒貫穿。"
       }
     },
     {
@@ -1890,6 +1917,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Warden",
         "ZH": "守關領主"
+      },
+      "cat": "monster",
+      "detail": {
+        "EN": "Floor Warden (Boss). Guards the bastion seal. From Floor 4+, gains a 30% Frenzy Strike (1.5× DMG); Floor 8+ elites can devour your Map or HP UI until defeated.",
+        "ZH": "守關領主（每層頭目）。第 4 層起具備 30% 狂暴重擊（1.5 倍傷）；第 8 層起更可能吞噬你的小地圖或血條介面，擊殺後方可還原。"
       }
     },
     {
@@ -1900,6 +1932,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Chest/Mimic",
         "ZH": "寶箱／擬態"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Ancient Chest (or Mimic!). Yields Gold, supplies, Mystery Vials, Lore Shards, or Tomes—but ~18% of normal chests are razor-fanged Mimics that ambush you.",
+        "ZH": "古代寶箱（或擬態怪）。可開出金幣、補給、未知藥瓶、故事碎片或秘典；但一般寶箱有約 18% 機率是偽裝的擬態寶箱怪。"
       }
     },
     {
@@ -1910,6 +1947,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Lever/Gate",
         "ZH": "解謎拉桿"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Rune Lever & Sealed Stone Door (L). Blue levers unlock the secret vault room; Gold Seal Levers (Floor 3+) weaken the Floor Warden and disarm traps—and on Floor 6+ require syncing two levers before the timer expires!",
+        "ZH": "符文拉桿與封印石門（L）。藍色拉桿開啟右上密室寶庫；第 3 層起追加「金色封印拉桿」，扳下可削弱本層領主並解除一半陷阱，第 6 層起更需在限時內雙拉桿同步！"
       }
     },
     {
@@ -1920,6 +1962,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Barrel",
         "ZH": "易燃火藥桶"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Volatile Powder Barrel. Step into it to detonate a 2-tile blast that scorches nearby monsters, Shadow Stalkers, and elites.",
+        "ZH": "易燃火藥桶。撞擊引爆後會對周圍 2 格內所有魔物、獵手與菁英造成高額範圍爆破傷害。"
       }
     },
     {
@@ -1930,6 +1977,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Extract",
         "ZH": "撤離傳送門"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Extraction Portal. Evacuate mid-run to safely bank 80% of your Gold and ALL Legendary Relics into your permanent Vault for future commanders.",
+        "ZH": "撤離傳送門。危急或滿載時可放棄繼續攻層、安全撤回地表，將 80% 金幣與所有傳奇神裝永久存入跨局撤離金庫。"
       }
     },
     {
@@ -1940,6 +1992,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Smuggler",
         "ZH": "黑市商販"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Abyssal Smuggler / Quartermaster. Sells rationed supplies (prices inflate +20% every 8 turns), Legendary Relics, Mystery Vial appraisal, and Abyssal Dice.",
+        "ZH": "黑市商販／軍需官。販售限量常規補給（每 8 回合物價上漲 20%）、高價傳奇神裝，並提供未知藥瓶鑑定與深淵骰子賭局。"
       }
     },
     {
@@ -1950,6 +2007,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Grave",
         "ZH": "前任墓碑"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Ancestral Gravestone. Marks where a previous commander fell. Pay respects to soothe 30 Stress & heal 15 HP, or excavate relics at the risk of Stress and Wraiths.",
+        "ZH": "前任遠征軍墓碑。刻有上一位陣亡指揮官的死因紀錄。可選擇默哀祭拜降壓回血，或冒著壓力暴增與驚動怨靈的風險挖掘遺物。"
       }
     },
     {
@@ -1960,6 +2022,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Blood Altar",
         "ZH": "深淵祭壇"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Altar of Abyssal Pacts. Swear high-risk, high-reward dark pacts that grant run-long power paired with a permanent curse.",
+        "ZH": "深淵契約血祭壇。可締結影響整場遠征的黑暗契約，獲得極強增益的同時背負對應詛咒。"
       }
     },
     {
@@ -1970,6 +2037,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Exit Gate",
         "ZH": "下層大門"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Stronghold Exit Gate. Unlocks once the Floor Warden (B) is defeated, leading to the Bastion Camp and the next depth.",
+        "ZH": "下層堡壘大門。擊敗本層守關領主（B）後解除封印，踏入即可進入光復整備營地並進軍下一層。"
       }
     },
     {
@@ -1980,6 +2052,11 @@ window.GAME_DATA = {
       "label": {
         "EN": "Fog",
         "ZH": "未知迷霧"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Unexplored Fog & Flashing Traps (^). Hidden traps flash twice when entering your sight and vanish—memorize their tiles before stepping!",
+        "ZH": "未知迷霧與閃現陷阱（^）。毒箭陷阱進入視野時只會閃爍兩下便隱沒回地板，務必記住位置避開！"
       }
     }
   ],
@@ -2254,7 +2331,44 @@ window.GAME_DATA = {
       "devourHpTrigger": "👾 META CURSE! {enemy} swallowed your HP BAR—your health is now hidden (???/???)!",
       "devourRestored": "✨ INTERFACE RECLAIMED! Slaying {enemy} restored your stolen UI!",
       "blindHpText": "??? / ???",
-      "blindHpHeartHint": "💓 Your vision pulses crimson—you are critically wounded!"
+      "blindHpHeartHint": "💓 Your vision pulses crimson—you are critically wounded!",
+      "codexBtn": "Monsters & Rules",
+      "codexTitle": "FIELD CODEX — MONSTERS, SYMBOLS & RULES",
+      "codexTabAll": "All Symbols (16)",
+      "codexTabMonsters": "Foes & Factions (6)",
+      "codexTabObjects": "Traps, Levers & Objects (10)",
+      "codexTabRules": "Core Mechanics",
+      "leverVaultTag": "⚙️ Vault Lever: {status}",
+      "leverSealTag": "🔮 Seal Lever: {status}",
+      "leverSyncTag": "⏳ Seal Sync Timer: {turns} turns left!",
+      "leverVaultPull": "You pull the Vault Lever! The secret stone door (L) slides open!",
+      "leverSealPullSingle": "🔮 You activate the Seal Lever! Ancient wards drain 25% of the Floor Warden's HP & ATK and disarm half the traps!",
+      "leverSealFirst": "🔮 First Seal Lever ignited! Synchronize the second Seal Lever within {turns} turns before the rune cools!",
+      "leverSealSyncDone": "🔮 RESONANCE COMPLETE! Both Seal Levers synchronized—the Floor Warden is weakened by 30% and traps shatter!",
+      "leverSealReset": "💨 The first Seal Lever cooled down before synchronization—both Seal Levers have reset!",
+      "victoryTitle": "VICTORY — {enemy}",
+      "victoryRounds": "Rounds",
+      "victoryDmgDealt": "Damage Dealt",
+      "victoryDmgTaken": "Damage Taken",
+      "victoryCrits": "Critical Hits",
+      "victoryRewardsHeader": "Spoils & Battle Summary",
+      "victoryGold": "🪙 Gold Earned: +{gold}",
+      "victoryExp": "✨ Experience: +{exp} EXP ({cur}/100)",
+      "victoryLevelUp": "⭐ RANK PROMOTED! Reached Lv.{lv} (+10 Max HP, +2 ATK, +1 TP, +2 AP)",
+      "victoryLootRelic": "🔱 Legendary Relic Acquired: [{gear}]",
+      "victoryLootReclaim": "☠️ Vengeance Reclaimed: [{gear}]",
+      "victoryLootItem": "🎒 Supply Dropped: [{item}]",
+      "victoryLootLore": "📜 Lore Shard Recovered: [{title}]",
+      "victoryPassiveHeal": "💚 Post-Battle Recovery: +{hp} HP",
+      "victoryPassiveStress": "🕯️ Mind Steadies: -{st} Stress",
+      "victoryBossGate": "🚪 Floor Warden vanquished! The Exit Gate (D) is now unsealed!",
+      "victoryContinueBtn": "Continue Exploring [Enter]",
+      "victoryBuildBtn": "🌳 Spend Points ({ap} AP / {tp} TP)",
+      "victoryTagAmbush": "🗡️ Ambush Strike",
+      "victoryTagSlime": "✨ Golden Slime Bonus",
+      "victoryTagBoss": "👑 Floor Warden",
+      "victoryTagFoe": "👹 Executioner Slain",
+      "victoryTagNemesis": "☠️ Nemesis Avenged"
     },
     "ZH": {
       "title": "灰燼邊境：十重堡壘",
@@ -2491,7 +2605,44 @@ window.GAME_DATA = {
       "devourHpTrigger": "👾 介面吞噬！{enemy} 吞掉了你的【血條顯示】——生命數值已變為 ???/???！",
       "devourRestored": "✨ 介面奪回！擊殺 {enemy} 後，被吞噬的遊戲介面已完整吐還！",
       "blindHpText": "??? / ???",
-      "blindHpHeartHint": "💓 螢幕邊緣泛起劇烈紅光與心跳聲——你的傷勢已岌岌可危！"
+      "blindHpHeartHint": "💓 螢幕邊緣泛起劇烈紅光與心跳聲——你的傷勢已岌岌可危！",
+      "codexBtn": "怪物與圖鑑說明",
+      "codexTitle": "遠征軍戰術圖鑑 — 怪物生態與地圖符號說明",
+      "codexTabAll": "全部符號總覽 (16)",
+      "codexTabMonsters": "怪物與強敵圖鑑 (6)",
+      "codexTabObjects": "機關、陷阱與設施 (10)",
+      "codexTabRules": "核心生存法則",
+      "leverVaultTag": "⚙️ 密室拉桿：{status}",
+      "leverSealTag": "🔮 封印拉桿：{status}",
+      "leverSyncTag": "⏳ 雙拉桿同步倒數：剩餘 {turns} 回合！",
+      "leverVaultPull": "你扳下密室拉桿！右上角的封印石門（L）轟然開啟！",
+      "leverSealPullSingle": "🔮 你啟動了封印拉桿！古代結界削弱了本層領主 25% 生命與攻擊，並拆除了半數陷阱！",
+      "leverSealFirst": "🔮 第一根封印拉桿已點亮！請在 {turns} 回合內趕往第二根封印拉桿完成同步，否則符文將冷卻歸位！",
+      "leverSealSyncDone": "🔮 雙符文共鳴成功！本層守關領主生命與攻擊大幅削弱 30%，全場過半陷阱已崩解！",
+      "leverSealReset": "💨 超過同步時限！第一根封印拉桿的符文已冷卻熄滅，必須重新啟動！",
+      "victoryTitle": "戰鬥勝利 — {enemy}",
+      "victoryRounds": "交戰回合",
+      "victoryDmgDealt": "造成傷害",
+      "victoryDmgTaken": "承受傷害",
+      "victoryCrits": "暴擊次數",
+      "victoryRewardsHeader": "戰利品與戰後結算",
+      "victoryGold": "🪙 獲得金幣：+{gold}",
+      "victoryExp": "✨ 獲得經驗：+{exp} EXP（目前 {cur}/100）",
+      "victoryLevelUp": "⭐ 戰功晉升！達到 Lv.{lv}（最大生命 +10、攻擊 +2、天賦點 +1、屬性點 +2）",
+      "victoryLootRelic": "🔱 獲得傳奇神裝：【{gear}】",
+      "victoryLootReclaim": "☠️ 血仇奪回神裝：【{gear}】",
+      "victoryLootItem": "🎒 戰場掉落補給：【{item}】",
+      "victoryLootLore": "📜 尋獲故事碎片：【{title}】",
+      "victoryPassiveHeal": "💚 戰後體力回復：+{hp} 生命",
+      "victoryPassiveStress": "🕯️ 戰後心神平復：-{st} 壓力",
+      "victoryBossGate": "🚪 守關領主已倒下！本層出口大門（D）封印已解除！",
+      "victoryContinueBtn": "繼續探索 [Enter]",
+      "victoryBuildBtn": "🌳 立即分配屬性／技能（{ap} 屬性 / {tp} 天賦）",
+      "victoryTagAmbush": "🗡️ 伏擊先攻",
+      "victoryTagSlime": "✨ 黃金史萊姆額外賞金",
+      "victoryTagBoss": "👑 守關領主",
+      "victoryTagFoe": "👹 處刑者擊破",
+      "victoryTagNemesis": "☠️ 宿敵大仇得報"
     }
   },
   "INCANTATIONS": {
