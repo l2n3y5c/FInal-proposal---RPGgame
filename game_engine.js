@@ -1792,6 +1792,16 @@
     return { dmg: Math.max(1, Math.round(dmg)), isCrit };
   }
 
+  function tickCombatCooldowns(skipKey = null) {
+    if (!gameState) return;
+    const cds = gameState.campaign.cooldowns;
+    for (const k of Object.keys(cds)) {
+      if ((["v_shield", "v_oath", "r_snipe", "a_acid"].includes(k) || k.startsWith("incant_")) && k !== skipKey && cds[k] > 0) {
+        cds[k] -= 1;
+      }
+    }
+  }
+
   function combatAttack(skillId = null) {
     if (!activeCombat) return;
     const { player, campaign } = gameState;
@@ -1817,6 +1827,7 @@
         text: lang === "ZH" ? `🛡️ 發動【誓約盾牆 Lv.${lv}】！減傷並準備反彈傷害！` : `🛡️ Raised Shield Wall Lv.${lv}!`,
         cls: "log-cyan"
       });
+      tickCombatCooldowns("v_shield");
       if (enemyCounterattack()) { renderCombatModal(true); renderAll(); }
       return;
     }
@@ -1865,10 +1876,7 @@
       return resolveCombatVictory();
     }
 
-    // Tick combat cooldowns slightly each turn
-    for (const k of ["v_shield", "v_oath", "r_snipe", "a_acid"]) {
-      if (campaign.cooldowns[k] > 0 && k !== skillId) campaign.cooldowns[k] -= 1;
-    }
+    tickCombatCooldowns(skillId);
 
     if (enemyCounterattack()) {
       renderCombatModal(true);
@@ -2000,6 +2008,7 @@
       text: tr("healedMsg", { item: HELPERS.getItemName(res.itemId, lang), hp: gameState.player.hp, maxHp: gameState.player.max_hp }),
       cls: "log-green"
     });
+    tickCombatCooldowns(null);
     if (enemyCounterattack()) { renderCombatModal(true); renderAll(); }
   }
 
@@ -2362,6 +2371,15 @@
   /* ==============================
      TERMINAL TYPING INCANTATIONS & BACKFIRES
      ============================== */
+  function generateRandomIncantPhrase(len = 8) {
+    const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // Omit I/O lookalikes for crisp readability
+    let out = "";
+    for (let i = 0; i < len; i++) {
+      out += letters[Math.floor(Math.random() * letters.length)];
+    }
+    return out;
+  }
+
   function openIncantPicker() {
     if (!activeCombat || activeCombat.sheepTurns > 0) return;
     clearIncantTimer();
@@ -2380,8 +2398,20 @@
   function beginIncant(tierKey, spellId) {
     if (!activeCombat || activeCombat.sheepTurns > 0) return;
     const list = DATA.INCANTATIONS[tierKey] || [];
-    const spell = list.find(s => s.id === spellId);
-    if (!spell) return;
+    const baseSpell = list.find(s => s.id === spellId);
+    if (!baseSpell) return;
+    const cdKey = `incant_${baseSpell.id}`;
+    if ((gameState.campaign.cooldowns[cdKey] || 0) > 0) {
+      SFX.wall();
+      return;
+    }
+
+    // Clone spell so random letter phrases are freshly rolled on every cast
+    const spell = Object.assign({}, baseSpell);
+    if (spell.randomLen) {
+      spell.phrase = generateRandomIncantPhrase(spell.randomLen);
+    }
+
     clearIncantTimer();
     SFX.lever();
     const totalMs = Math.round(spell.timeSec * 1000);
@@ -2432,18 +2462,19 @@
     return html;
   }
 
-  function handleIncantInput(val) {
+  function evaluateIncantTyped(upper) {
     if (!incantState || incantState.mode !== "typing" || !activeCombat) return;
     const phrase = incantState.spell.phrase;
-    const upper = val.toUpperCase();
     incantState.typed = upper;
+
+    const inp = document.getElementById("incant-input");
+    if (inp && inp.value.toUpperCase() !== upper) inp.value = upper;
 
     const promptEl = document.getElementById("incant-prompt");
     if (promptEl) promptEl.innerHTML = buildIncantPromptHtml(phrase, upper);
 
-    // Immediate typo detection! One mistyped character shatters the chant!
+    // Immediate typo detection (case-insensitive because both phrase & upper are uppercase)
     if (upper.length > 0 && !phrase.startsWith(upper)) {
-      const inp = document.getElementById("incant-input");
       if (inp) inp.classList.add("input-err");
       triggerIncantBackfire("typo");
       return;
@@ -2454,29 +2485,64 @@
     }
   }
 
+  function handleIncantInput(val) {
+    if (!incantState || incantState.mode !== "typing" || !activeCombat) return;
+    // Fallback for mobile/virtual keyboards (keeps only A-Z and space, case-insensitive)
+    const cleaned = val.toUpperCase().replace(/[^A-Z ]/g, "");
+    if (cleaned === incantState.typed) return;
+    evaluateIncantTyped(cleaned);
+  }
+
   function handleIncantKeydown(e) {
     if (!incantState || incantState.mode !== "typing") return;
     if (e.key === "Escape") {
       e.preventDefault();
       cancelIncant();
-    } else if (e.key === "Enter") {
+      return;
+    }
+    if (e.key === "Enter") {
       e.preventDefault();
       if (incantState.typed === incantState.spell.phrase) completeIncantSuccess();
       else triggerIncantBackfire("typo");
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    // Physical keycode capture (KeyA-KeyZ & Space): bypasses Chinese IME so players never need to manually switch keyboard language!
+    const keyMatch = /^Key([A-Z])$/.exec(e.code || "");
+    if (keyMatch) {
+      e.preventDefault();
+      evaluateIncantTyped(incantState.typed + keyMatch[1]);
+      return;
+    }
+    if (e.code === "Space") {
+      e.preventDefault();
+      evaluateIncantTyped(incantState.typed + " ");
+      return;
+    }
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      evaluateIncantTyped(incantState.typed.slice(0, -1));
     }
   }
 
   function completeIncantSuccess() {
     if (!incantState || !activeCombat) return;
     const spell = incantState.spell;
+    const cdKey = `incant_${spell.id}`;
     clearIncantTimer();
     incantState = null;
 
-    const { player } = gameState;
+    const { player, campaign } = gameState;
     const eName = getCombatEnemyName(activeCombat);
     SFX.chantOk();
 
-    if (spell.tier === 3) { meta.forbiddenCasts = (meta.forbiddenCasts || 0) + 1; saveMeta(); if (meta.forbiddenCasts >= 3) unlockAchievement("spell_master"); }
+    if (spell.cd > 0) campaign.cooldowns[cdKey] = spell.cd;
+    if (spell.tier === 3) {
+      meta.forbiddenCasts = (meta.forbiddenCasts || 0) + 1;
+      saveMeta();
+      if (meta.forbiddenCasts >= 3) unlockAchievement("spell_master");
+    }
 
     const intMult = 1 + player.int * 0.035;
     const { dmg, isCrit } = calcPlayerDamage(spell.dmgMult * intMult, spell.ignoreArmor, false);
@@ -2493,6 +2559,22 @@
       cls: "log-cyan"
     });
 
+    // Secondary Spell Effects
+    let hpHealAmt = 0;
+    if (spell.hpHealPct > 0) hpHealAmt += Math.max(1, Math.round(player.max_hp * spell.hpHealPct));
+    if (spell.lifesteal > 0) hpHealAmt += Math.max(1, Math.round(dmg * spell.lifesteal));
+    if (hpHealAmt > 0) {
+      player.hp = Math.min(player.max_hp, player.hp + hpHealAmt);
+      activeCombat.battleLogs.unshift({ text: tr("incantSuccessHp", { spell: spell.name[lang], hp: hpHealAmt }), cls: "log-green" });
+    }
+    if (spell.weaken > 0) {
+      activeCombat.enemyWeaken = Math.max(activeCombat.enemyWeaken, spell.weaken);
+      activeCombat.battleLogs.unshift({ text: tr("incantSuccessWeaken", { spell: spell.name[lang], enemy: eName }), cls: "log-cyan" });
+    }
+    if (spell.shatterArmor && activeCombat.armor > 0) {
+      activeCombat.armor = 0;
+      activeCombat.battleLogs.unshift({ text: tr("incantSuccessShatter", { spell: spell.name[lang], enemy: eName }), cls: "log-yellow" });
+    }
     if (spell.stressHeal > 0) {
       addStress(-spell.stressHeal);
       activeCombat.battleLogs.unshift({
@@ -2507,10 +2589,25 @@
         cls: "log-cyan"
       });
     }
+    if (spell.randomBonus) {
+      const r = Math.floor(Math.random() * 3);
+      if (r === 0) {
+        const bonusHp = Math.max(1, Math.round(player.max_hp * 0.18));
+        player.hp = Math.min(player.max_hp, player.hp + bonusHp);
+        activeCombat.battleLogs.unshift({ text: tr("incantSuccessHp", { spell: spell.name[lang], hp: bonusHp }), cls: "log-green" });
+      } else if (r === 1) {
+        addStress(-22);
+        activeCombat.battleLogs.unshift({ text: tr("incantSuccessHeal", { spell: spell.name[lang], st: 22 }), cls: "log-teal" });
+      } else {
+        activeCombat.shieldTurns = Math.max(activeCombat.shieldTurns, 1);
+        activeCombat.battleLogs.unshift({ text: tr("incantSuccessWard", { spell: spell.name[lang] }), cls: "log-cyan" });
+      }
+    }
 
     if (activeCombat.enemyHp <= 0) {
       return resolveCombatVictory();
     }
+    tickCombatCooldowns(cdKey);
     if (enemyCounterattack()) {
       renderCombatModal(true);
       renderAll();
@@ -2519,10 +2616,16 @@
 
   function triggerIncantBackfire(reason) {
     if (!activeCombat) return;
+    const failedSpell = incantState ? incantState.spell : null;
+    const cdKey = failedSpell ? `incant_${failedSpell.id}` : null;
     clearIncantTimer();
     incantState = null;
 
-    const { player } = gameState;
+    const { player, campaign } = gameState;
+    if (failedSpell && failedSpell.cd > 0) {
+      campaign.cooldowns[cdKey] = Math.max(1, Math.ceil(failedSpell.cd / 2));
+    }
+
     const allowSlime = !["boss", "foe", "nemesis"].includes(activeCombat.kind) && !activeCombat.isGoldenSlime;
     const pool = allowSlime
       ? ["sheep", "golden_slime", "self_scorch", "confetti_heal"]
@@ -2569,6 +2672,7 @@
       activeCombat.lastFloat = { text: `+${healAmt} 💐`, color: "#3fb950" };
     }
 
+    tickCombatCooldowns(cdKey);
     if (enemyCounterattack()) {
       renderCombatModal(true);
       renderAll();
@@ -2582,6 +2686,7 @@
     activeCombat.rounds += 1;
     activeCombat.lastFloat = { text: "🐑 BAAA!", color: "#f2cc60" };
     activeCombat.battleLogs.unshift({ text: tr("sheepBaaLog"), cls: "log-yellow" });
+    tickCombatCooldowns(null);
     if (enemyCounterattack()) {
       renderCombatModal(true);
       renderAll();
@@ -2633,13 +2738,19 @@
         </div>
       `;
     } else if (incantState && incantState.mode === "pick") {
-      const renderTier = (tierKey, tierLabel) => DATA.INCANTATIONS[tierKey].map(sp => `
-        <button class="${tierKey === "tier3" ? "purple" : (tierKey === "tier2" ? "primary" : "")}" style="justify-content:space-between; width:100%;" onclick="window.AOA.beginIncant('${tierKey}', '${sp.id}')">
-          <span><strong>${sp.name[lang]}</strong> <span class="mono text-gold">[${sp.phrase}]</span></span>
-          <span class="incant-tier">${tierLabel} • ${sp.timeSec}s</span>
-        </button>
-        <div style="font-size:0.76rem; color:var(--muted); margin:-0.25rem 0 0.35rem 0.25rem;">${sp.desc[lang]}</div>
-      `).join("");
+      const renderTier = (tierKey, tierLabel) => (DATA.INCANTATIONS[tierKey] || []).map(sp => {
+        const cdLeft = campaign.cooldowns[`incant_${sp.id}`] || 0;
+        const btnCls = tierKey === "tier3" ? "purple" : (tierKey === "chaos" ? "gold" : (tierKey === "tier2" ? "primary" : ""));
+        const phraseLabel = sp.randomLen ? tr("incantRandomPreview") : sp.phrase;
+        const cdBadge = cdLeft > 0 ? tr("incantCdWait", { cd: cdLeft }) : tr("incantCdReady", { cd: sp.cd || 0 });
+        return `
+          <button class="${btnCls}" ${cdLeft > 0 ? "disabled" : ""} style="justify-content:space-between; width:100%;" onclick="window.AOA.beginIncant('${tierKey}', '${sp.id}')">
+            <span><strong>${sp.name[lang]}</strong> <span class="mono text-gold">[${phraseLabel}]</span></span>
+            <span class="incant-tier">${tierLabel} • ${sp.timeSec}s • ${cdBadge}</span>
+          </button>
+          <div style="font-size:0.76rem; color:var(--muted); margin:-0.25rem 0 0.35rem 0.25rem;">${sp.desc[lang]}</div>
+        `;
+      }).join("");
 
       controlsHtml = `
         <div class="incant-panel">
@@ -2648,16 +2759,17 @@
             <button class="btn-sm" onclick="window.AOA.cancelIncant()">${tr("incantCancel")}</button>
           </div>
           <p style="font-size:0.78rem; color:var(--muted); margin-bottom:0.55rem;">${tr("incantPickHint")}</p>
-          <div class="modal-actions" style="margin-top:0.35rem;">
+          <div class="modal-actions" style="margin-top:0.35rem; max-height:260px; overflow-y:auto; padding-right:4px;">
             ${renderTier("tier1", tr("incantTier1"))}
             ${renderTier("tier2", tr("incantTier2"))}
+            ${renderTier("chaos", tr("incantTierChaos"))}
             ${renderTier("tier3", tr("incantTier3"))}
           </div>
         </div>
       `;
     } else if (incantState && incantState.mode === "typing") {
       const sp = incantState.spell;
-      const tierLabel = sp.tier === 3 ? tr("incantTier3") : (sp.tier === 2 ? tr("incantTier2") : tr("incantTier1"));
+      const tierLabel = sp.randomLen ? tr("incantTierChaos") : (sp.tier === 3 ? tr("incantTier3") : (sp.tier === 2 ? tr("incantTier2") : tr("incantTier1")));
       const remSec = Math.max(0, (incantState.endTime - Date.now()) / 1000).toFixed(1);
       const pct = Math.max(0, Math.min(100, ((incantState.endTime - Date.now()) / incantState.totalMs) * 100));
       controlsHtml = `
@@ -2667,7 +2779,7 @@
             <span id="incant-time-txt" class="mono text-gold">${tr("incantTimeLeft", { sec: remSec })}</span>
           </div>
           <div id="incant-prompt" class="incant-prompt mono">${buildIncantPromptHtml(sp.phrase, incantState.typed)}</div>
-          <input id="incant-input" class="incant-input mono" type="text" autocomplete="off" spellcheck="false" placeholder="${tr("incantInputPlaceholder")}" value="${incantState.typed}" />
+          <input id="incant-input" class="incant-input mono" type="text" lang="en" inputmode="latin" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="${tr("incantInputPlaceholder")}" value="${incantState.typed}" />
           <div class="incant-timer-track"><div id="incant-timer-fill" class="incant-timer-fill ${pct <= 30 ? "urgent" : ""}" style="width:${pct}%;"></div></div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.45rem; gap:0.5rem;">
             <span style="font-size:0.74rem; color:var(--muted);">${tr("incantTypeHint")}</span>
@@ -2743,6 +2855,52 @@
     const loc = fromCamp ? tr("marketLocCamp") : tr("marketLocFloor");
     const calcP = base => Math.max(5, Math.round(base * inflation * discount));
 
+    // Group current satchel items with counts for quick visibility while shopping
+    const bagCounts = {};
+    const bagOrder = [];
+    for (const id of player.inventory) {
+      if (!bagCounts[id]) bagOrder.push(id);
+      bagCounts[id] = (bagCounts[id] || 0) + 1;
+    }
+    const bagChipsHtml = bagOrder.length
+      ? bagOrder.map(id => {
+          const cnt = bagCounts[id];
+          const isVial = DATA.MYSTERY_VIALS.some(v => v.id === id);
+          let label = HELPERS.getItemName(id, lang);
+          let extraCls = "";
+          if (isVial) {
+            extraCls = "bag-item-mystery";
+            if (campaign.identifiedVials.includes(id)) {
+              const eff = DATA.MYSTERY_EFFECTS[campaign.vialMap[id]];
+              label = `🧪 ${eff.name[lang]}`;
+            } else {
+              label = `❓ ${label}`;
+            }
+          } else if (DATA.ITEMS[id]) {
+            label = `${DATA.ITEMS[id].icon} ${label}`;
+          }
+          return `<span class="bag-item ${extraCls}" style="cursor:default;">${label}${cnt > 1 ? ` ×${cnt}` : ""}</span>`;
+        }).join("")
+      : `<span class="text-muted" style="font-size:0.78rem;">${tr("bagEmpty")}</span>`;
+
+    const gearChipsHtml = player.gear.length
+      ? `<div style="margin-top:0.45rem; padding-top:0.45rem; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; gap:0.35rem;">
+           <span style="font-size:0.74rem; color:var(--gold); font-weight:700;">✨ ${tr("marketGearHeader")}：</span>
+           ${player.gear.map(gId => {
+             const g = DATA.LEGENDARY_GEAR[gId];
+             return g ? `<span class="bag-item bag-item-relic" style="cursor:default;">${g.icon} ${g.name[lang]}</span>` : "";
+           }).join("")}
+         </div>`
+      : "";
+
+    const satchelPanelHtml = `
+      <div class="modal-section" style="padding:0.6rem 0.75rem;">
+        <div style="font-size:0.76rem; color:var(--muted); font-weight:700;">🎒 ${tr("marketBagHeader", { cur: player.inventory.length, max: CFG.BAG_LIMIT })}</div>
+        <div class="bag-list" style="margin-top:0.35rem;">${bagChipsHtml}</div>
+        ${gearChipsHtml}
+      </div>
+    `;
+
     let bodyHtml = "";
     if (tab === "supplies") {
       const supplyIds = ["Ration", "Health Potion", "Calming Incense", "Decoy Stone", "Flare Scroll", "Blink Scroll", "Power Tonic"];
@@ -2752,7 +2910,9 @@
           ${supplyIds.map(id => {
             const it = DATA.ITEMS[id];
             const cost = calcP(it.price);
-            return `<button ${left <= 0 ? "disabled" : ""} onclick="window.AOA.buySupply('${id}', ${cost}, ${fromCamp})">${it.icon} ${it.name[lang]} (${it.desc[lang]}) — ${cost}G</button>`;
+            const ownCnt = bagCounts[id] || 0;
+            const ownTag = ownCnt > 0 ? ` [${tr("marketOwnedQty", { n: ownCnt })}]` : "";
+            return `<button ${left <= 0 ? "disabled" : ""} onclick="window.AOA.buySupply('${id}', ${cost}, ${fromCamp})">${it.icon} ${it.name[lang]}${ownTag} (${it.desc[lang]}) — ${cost}G</button>`;
           }).join("")}
         </div>
       `;
@@ -2793,6 +2953,7 @@
     m.innerHTML = `
       <h2 class="text-green">${tr("marketTitle", { loc, inf: inflation.toFixed(2) })}</h2>
       <div style="font-size:0.88rem; color:var(--gold); font-weight:700;">🪙 ${tr("gold")}: ${player.gold} | 🎒 ${player.inventory.length}/${CFG.BAG_LIMIT}</div>
+      ${satchelPanelHtml}
       <div class="modal-tabs">
         <button class="modal-tab ${tab === "supplies" ? "active" : ""}" onclick="window.AOA.openMarketModal(${fromCamp}, 'supplies')">${tr("tabSupplies")}</button>
         <button class="modal-tab ${tab === "relics" ? "active" : ""}" onclick="window.AOA.openMarketModal(${fromCamp}, 'relics')">${tr("tabRelics")}</button>
