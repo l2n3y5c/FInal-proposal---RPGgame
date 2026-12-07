@@ -1476,6 +1476,248 @@ body.hp-blind-critical::after {
 .victory-loot-item.teal { border-left-color: var(--teal); color: #99f6e4; }
 
 /* ==============================
+   LEGENDARY RELICS CODEX CARDS
+   ============================== */
+.relic-progress-banner {
+  background: linear-gradient(90deg, rgba(210, 153, 34, 0.16), rgba(57, 197, 207, 0.14));
+  border: 1px solid var(--gold);
+  border-radius: 7px;
+  padding: 0.55rem 0.8rem;
+  margin-bottom: 0.65rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+
+.relic-codex-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.relic-codex-card {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8rem 0.9rem;
+  opacity: 0.72;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.relic-codex-card.discovered {
+  opacity: 1;
+  border-color: rgba(242, 204, 96, 0.65);
+  box-shadow: 0 0 14px rgba(242, 204, 96, 0.12);
+}
+
+.relic-codex-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.relic-codex-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.relic-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.relic-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.44rem;
+  border-radius: 4px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.relic-tag.active { border-color: var(--magenta); color: #d8beff; }
+.relic-tag.passive { border-color: var(--cyan); color: var(--cyan); }
+.relic-tag.owned { border-color: var(--green); color: #7ee787; background: rgba(63, 185, 80, 0.14); }
+.relic-tag.vaulted { border-color: var(--gold); color: var(--gold); background: rgba(242, 204, 96, 0.14); }
+.relic-tag.locked { border-color: var(--border); color: var(--muted); }
+
+.relic-detail-line {
+  font-size: 0.79rem;
+  color: var(--muted);
+  margin-top: 0.28rem;
+  line-height: 1.45;
+}
+
+/* ==============================
+   BRAIN-TEASING PUZZLES & ENEMY INTENT
+   ============================== */
+.tile-puzzle {
+  background: radial-gradient(circle, rgba(188, 140, 255, 0.34) 0%, rgba(57, 197, 207, 0.22) 100%);
+  border: 1.5px solid var(--magenta);
+  color: #e9d5ff;
+  animation: pulsePurple 1.8s infinite;
+}
+
+.intent-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  background: rgba(96, 165, 250, 0.14);
+  border: 1px solid var(--sky);
+  color: #bfdbfe;
+}
+
+.intent-banner.intent-heavy {
+  background: rgba(248, 81, 73, 0.2);
+  border-color: var(--red);
+  color: #ffb4ae;
+  animation: pulseRed 1.2s infinite;
+}
+
+.intent-banner.intent-guard {
+  background: rgba(242, 204, 96, 0.16);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.intent-banner.intent-stress {
+  background: rgba(188, 140, 255, 0.18);
+  border-color: var(--magenta);
+  color: #e9d5ff;
+}
+
+.puzzle-box {
+  background: var(--bg-deep);
+  border: 1px solid var(--border-bright);
+  border-radius: 8px;
+  padding: 0.85rem;
+  margin: 0.6rem 0;
+}
+
+.rune-slots-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.55rem;
+  margin: 0.65rem 0;
+}
+
+.rune-slot {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  background: var(--panel-alt);
+  border: 2px dashed var(--border-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  transition: all 0.15s ease;
+}
+
+.rune-slot.filled {
+  border-style: solid;
+  border-color: var(--cyan);
+  background: rgba(57, 197, 207, 0.14);
+}
+
+.rune-picker-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.6rem 0;
+}
+
+.rune-btn {
+  padding: 0.48rem 0.85rem;
+  font-size: 1rem;
+  border-radius: 7px;
+  background: var(--panel-alt);
+  border: 1.5px solid var(--border-bright);
+}
+
+.rune-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.rune-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+  max-height: 155px;
+  overflow-y: auto;
+}
+
+.rune-history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.84rem;
+}
+
+.clue-badge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  margin-left: 0.3rem;
+}
+
+.clue-a { background: rgba(63, 185, 80, 0.2); border: 1px solid var(--green); color: #7ee787; }
+.clue-b { background: rgba(242, 204, 96, 0.18); border: 1px solid var(--gold); color: var(--gold); }
+
+/* 3x3 Lights-Out Rune Matrix */
+.lights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 68px);
+  gap: 8px;
+  justify-content: center;
+  margin: 0.75rem auto;
+}
+
+.light-cell {
+  width: 68px;
+  height: 68px;
+  border-radius: 8px;
+  background: #141923;
+  border: 2px solid var(--border);
+  font-size: 1.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.light-cell.on {
+  background: radial-gradient(circle, rgba(57, 197, 207, 0.38) 0%, rgba(188, 140, 255, 0.24) 100%);
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(57, 197, 207, 0.45);
+}
+
+/* ==============================
    MOBILE RESPONSIVENESS
    ============================== */
 @media (max-width: 540px) {
