@@ -295,19 +295,24 @@
     return gained;
   }
 
+  function getExpToNextLevel(lv) {
+    return 80 + lv * 35;
+  }
+
   function gainExp(amount) {
     const { player, campaign } = gameState;
     campaign.exp += amount;
-    while (campaign.exp >= 100) {
-      campaign.exp -= 100;
+    while (campaign.exp >= getExpToNextLevel(campaign.level)) {
+      campaign.exp -= getExpToNextLevel(campaign.level);
       campaign.level += 1;
-      campaign.talent_points += 1;
-      campaign.attr_points += 2;
-      player.max_hp += 10;
-      player.hp = Math.min(player.max_hp, player.hp + 20);
-      player.atk += 2;
+      const gotTp = (campaign.level % 2 === 0);
+      if (gotTp) campaign.talent_points += 1;
+      campaign.attr_points += 1;
+      player.max_hp += 8;
+      player.hp = Math.min(player.max_hp, player.hp + 15);
       SFX.levelUp();
-      addLog(tr("lvlUp", { lv: campaign.level }), "log-cyan");
+      const tpBonus = gotTp ? (lang === "ZH" ? "、天賦點 +1" : ", +1 TP") : "";
+      addLog(tr("lvlUp", { lv: campaign.level, tpBonus }), "log-cyan");
     }
   }
 
@@ -1595,11 +1600,12 @@
       battleCrits: 0,
       battleLogs: [],
       lastFloat: null,
-      ambushed: !!isAmbush
+      ambushed: !!isAmbush,
+      ambushOneShot: false
     };
     activeModal = { type: "combat", data: {} };
 
-    // Tactical Ambush Opening Strike (1.35x so combat still engages cleanly)
+    // Tactical Ambush Opening Strike (1.35x; if it kills in one hit, open Battle Settlement immediately!)
     if (isAmbush) {
       SFX.crit();
       const eName = getCombatEnemyName(activeCombat);
@@ -1616,7 +1622,7 @@
       activeCombat.battleLogs.unshift({ text: tr("ambushNotice"), cls: "log-teal" });
       activeCombat.battleLogs.unshift({ text: tr("critMsg", { enemy: eName, dmg }), cls: "log-yellow" });
       if (activeCombat.enemyHp <= 0) {
-        showToast(`🗡️ ${lang === "ZH" ? "一擊伏殺" : "Ambush Kill"}: ${eName} (-${dmg})!`, "toast-lore");
+        activeCombat.ambushOneShot = true;
         return resolveCombatVictory();
       }
     } else {
@@ -1918,6 +1924,7 @@
     const cb = activeCombat;
     const eName = getCombatEnemyName(cb);
     const levelBefore = campaign.level;
+    const tpBefore = campaign.talent_points;
     const hpBefore = player.hp;
     const stressBefore = campaign.stress;
 
@@ -2038,6 +2045,7 @@
     const summary = {
       cbSnapshot: { kind: cb.kind, ref: cb.ref, isGoldenSlime: cb.isGoldenSlime },
       ambushed: cb.ambushed,
+      ambushOneShot: !!cb.ambushOneShot,
       rounds: Math.max(1, cb.rounds),
       dmgDealt: cb.dmgDealt,
       dmgTaken: cb.dmgTaken,
@@ -2045,6 +2053,7 @@
       goldEarned: totalGold,
       expEarned: totalExp,
       leveledUp: campaign.level > levelBefore,
+      gotTp: campaign.talent_points > tpBefore,
       newLevel: campaign.level,
       hpRecovered,
       stressReduced,
@@ -2067,15 +2076,22 @@
     m.className = "modal modal-gold";
 
     const tags = [];
-    if (summary.ambushed) tags.push(`<span class="victory-badge teal">${tr("victoryTagAmbush")}</span>`);
+    if (summary.ambushOneShot) tags.push(`<span class="victory-badge teal">${tr("victoryTagAmbushKill")}</span>`);
+    else if (summary.ambushed) tags.push(`<span class="victory-badge teal">${tr("victoryTagAmbush")}</span>`);
     if (summary.cbSnapshot.isGoldenSlime) tags.push(`<span class="victory-badge">${tr("victoryTagSlime")}</span>`);
     if (summary.cbSnapshot.kind === "boss") tags.push(`<span class="victory-badge purple">${tr("victoryTagBoss")}</span>`);
     if (summary.cbSnapshot.kind === "foe") tags.push(`<span class="victory-badge">${tr("victoryTagFoe")}</span>`);
     if (summary.cbSnapshot.kind === "nemesis") tags.push(`<span class="victory-badge">${tr("victoryTagNemesis")}</span>`);
 
+    const expMax = getExpToNextLevel(campaign.level);
+    const tpBonus = summary.gotTp ? (lang === "ZH" ? "、天賦點 +1" : ", +1 TP") : "";
+    const titleStr = summary.ambushOneShot
+      ? tr("victoryTitleAmbushKill", { enemy: eName })
+      : tr("victoryTitle", { enemy: eName });
+
     const lootRows = [
       `<div class="victory-loot-item">${tr("victoryGold", { gold: summary.goldEarned })}</div>`,
-      `<div class="victory-loot-item cyan">${tr("victoryExp", { exp: summary.expEarned, cur: campaign.exp })}</div>`
+      `<div class="victory-loot-item cyan">${tr("victoryExp", { exp: summary.expEarned, cur: campaign.exp, max: expMax })}</div>`
     ];
     if (summary.hpRecovered > 0) {
       lootRows.push(`<div class="victory-loot-item green">${tr("victoryPassiveHeal", { hp: summary.hpRecovered })}</div>`);
@@ -2100,7 +2116,7 @@
     const hasPts = campaign.attr_points > 0 || campaign.talent_points > 0;
 
     m.innerHTML = `
-      <h2 class="text-gold">⚔️ ${tr("victoryTitle", { enemy: eName })}</h2>
+      <h2 class="text-gold">${summary.ambushOneShot ? "🗡️" : "⚔️"} ${titleStr}</h2>
       ${tags.length ? `<div class="victory-badge-row">${tags.join("")}</div>` : ""}
       <div class="victory-stats-grid mono">
         <div class="victory-stat-card">
@@ -2120,7 +2136,7 @@
           <span class="victory-stat-val text-magenta">${summary.battleCrits}</span>
         </div>
       </div>
-      ${summary.leveledUp ? `<div class="victory-levelup-banner">${tr("victoryLevelUp", { lv: summary.newLevel })}</div>` : ""}
+      ${summary.leveledUp ? `<div class="victory-levelup-banner">${tr("victoryLevelUp", { lv: summary.newLevel, tpBonus })}</div>` : ""}
       <div class="modal-section">
         <div style="font-size:0.78rem; color:var(--muted); font-weight:700;">${tr("victoryRewardsHeader")}</div>
         <div class="victory-loot-list">${lootRows.join("")}</div>
@@ -3550,9 +3566,10 @@
     }
 
     // HUD Box 3: Combat Stats, EXP, Attributes
+    const expMax = getExpToNextLevel(campaign.level);
     $("lbl-exp").textContent = tr("exp");
-    $("hud-exp-txt").textContent = `${campaign.exp}/100`;
-    $("bar-exp").style.width = `${campaign.exp}%`;
+    $("hud-exp-txt").textContent = `${campaign.exp}/${expMax}`;
+    $("bar-exp").style.width = `${Math.min(100, Math.round((campaign.exp / expMax) * 100))}%`;
 
     const dBadge = $("hud-diff-badge");
     dBadge.textContent = diffCfg.name[lang];
