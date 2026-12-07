@@ -17,35 +17,15 @@
       <p id="ui-subtitle">百年前深淵裂隙撕開大地，魔物吞沒了十二座先祖要塞。身為女皇親授的最後一位遠征軍指揮官，你將率軍收復失土、重新封印裂隙王座。</p>
     </div>
     <div class="header-actions">
-      <button id="btn-sound" onclick="window.AOA.toggleSound()">🔊 音效：開</button>
-      <button class="teal" onclick="window.AOA.openCodexModal('all')">
-        📖 <span id="lbl-codex">怪物與圖鑑說明</span>
+      <button id="btn-hub" class="btn-subtle" onclick="window.AOA.openHubModal('vault')">
+        📚 <span id="lbl-hub">檔案與圖鑑</span>
       </button>
-      <button class="primary" onclick="window.AOA.openArchiveModal('empire')">
-        📚 <span id="lbl-archive">檔案館</span>
-        <span id="archive-count" class="pill-count mono">0/15</span>
-      </button>
-      <button class="gold" onclick="window.AOA.openVaultModal()">
-        🏦 <span id="lbl-vault">撤離金庫</span>
-        <span id="vault-count" class="pill-count mono">0G</span>
-      </button>
-      <button class="danger" onclick="window.AOA.openNemesisModal()">
-        ☠️ <span id="lbl-nemesis">宿敵名冊</span>
-        <span id="nemesis-count" class="pill-count mono">0</span>
-      </button>
-      <button class="gold" onclick="window.AOA.openLeaderboardModal()">
-        🏅 <span id="lbl-rank">英雄榜</span>
-        <span id="rank-count" class="pill-count mono">0</span>
-      </button>
-      <button class="purple" onclick="window.AOA.openAchievementsModal()">
-        🏆 <span id="lbl-ach">戰績圖鑑</span>
-        <span id="ach-count" class="pill-count mono">0/20</span>
-      </button>
-      <button id="btn-lang" class="teal" onclick="window.AOA.toggleLang()">🌐 English</button>
+      <button id="btn-sound" class="btn-subtle" onclick="window.AOA.toggleSound()">🔊 音效：開</button>
+      <button id="btn-lang" class="btn-subtle" onclick="window.AOA.toggleLang()">🌐 English</button>
       <button id="btn-save" class="success hidden" onclick="window.AOA.saveRun()">
         💾 <span id="lbl-save">存檔</span>
       </button>
-      <button id="btn-menu" class="hidden" onclick="window.AOA.returnToMenu()">
+      <button id="btn-menu" class="btn-subtle hidden" onclick="window.AOA.returnToMenu()">
         🏠 <span id="lbl-menu">返回標題</span>
       </button>
     </div>
@@ -69,19 +49,10 @@
       <!-- Cross-Run Meta Summary Strip -->
       <div id="meta-strip" class="meta-strip"></div>
 
-      <!-- Collapsible World Prologue & Tactical Field Manual -->
-      <div class="guide-toggle-row" style="justify-content:flex-start; flex-wrap:wrap;">
-        <button id="btn-guide-toggle" class="primary btn-sm" onclick="window.AOA.toggleGuide()">
+      <!-- Collapsible World Prologue (Subtle Link) -->
+      <div class="guide-toggle-row">
+        <button id="btn-guide-toggle" class="btn-ghost btn-sm" onclick="window.AOA.toggleGuide()">
           📖 展開世界觀序幕與戰術指南
-        </button>
-        <button class="teal btn-sm" onclick="window.AOA.openCodexModal('monsters')">
-          👹 <span id="lbl-btn-monsters">怪物與強敵圖鑑</span>
-        </button>
-        <button class="gold btn-sm" onclick="window.AOA.openCodexModal('objects')">
-          ⚙️ <span id="lbl-btn-objects">機關、陷阱與圖示說明</span>
-        </button>
-        <button class="purple btn-sm" onclick="window.AOA.openCodexModal('relics')">
-          🔱 <span id="lbl-btn-relics">神裝圖鑑</span>
         </button>
       </div>
       <div id="guide-grid" class="guide-grid hidden"></div>
