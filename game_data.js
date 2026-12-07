@@ -1020,7 +1020,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'The provinces curse our grain levies. Let them curse us while they breathe—if the Rift Spire dims for one night, the ash-wind will reach the capital by dawn.'",
         "ZH": "「各行省都在咒罵皇室的重稅。讓他們咒罵吧，只要他們還能呼吸——若裂隙法陣熄滅哪怕一夜，灰燼風暴在黎明前便會吞沒整座王都。」"
-      }
+      },
+      "minFloor": 1
     },
     {
       "id": "emp_2",
@@ -1032,7 +1033,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'My own brother worked the Ironvein shafts. When the blight broke through, I signed the order to flood the sluices anyway. Three thousand lives to save a million—may history never forgive me.'",
         "ZH": "「我親弟弟就在鐵脈礦坑裡。當腐化湧出時，我仍親手簽下引水封閘的命令。犧牲三千人以換取百萬人生存——願後世永遠不要原諒我。」"
-      }
+      },
+      "minFloor": 4
     },
     {
       "id": "emp_3",
@@ -1044,7 +1046,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'Third year underground. Half the garrison no longer remembers the color of wheat fields. Yet nobody deserts; we have seen what waits behind the Gatehouse.'",
         "ZH": "「駐守地底第三年。半數弟兄已記不清麥田的顏色，卻無一人逃兵——因為我們都親眼見過門樓背後蠢動的東西。」"
-      }
+      },
+      "minFloor": 1
     },
     {
       "id": "emp_4",
@@ -1056,7 +1059,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'Mercy is a luxury for kingdoms without a wound in the earth. Every ruthless verdict I hand down buys the surface one more harvest.'",
         "ZH": "「仁慈，是沒有大地裂口的國度才配享有的奢侈品。我每簽下一道冷酷判決，都在替地表多買來一季收成。」"
-      }
+      },
+      "minFloor": 7
     },
     {
       "id": "emp_5",
@@ -1068,7 +1072,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'If a commander reaches the Throne without losing their heart, tell them: the Crown never sought dominion over the dark—only a way to survive until someone wiser came along.'",
         "ZH": "「若真有指揮官走到王座前仍未失去本心，請告訴他：王室從未渴望統治黑暗，只是在更智慧的答案出現之前，咬牙撐著不讓世界墜落。」"
-      }
+      },
+      "minFloor": 7
     },
     {
       "id": "und_1",
@@ -1080,7 +1085,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'Before the humans built their watchtowers, our clans forged bronze beside the warm vents. We did not invade their vaults—their walls were built across our children's roads.'",
         "ZH": "「在人類築起哨站之前，我們氏族早已沿著地熱裂口鍛造青銅。我們從未入侵王國——是他們的高牆橫斷了我們族人的歸途。」"
-      }
+      },
+      "minFloor": 1
     },
     {
       "id": "und_2",
@@ -1092,7 +1098,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'The iron gate dropped without warning. We hammered for four days until our fists bled. Then the goblins brought us clean water from the lower springs.'",
         "ZH": "「鐵閘毫無預警地落下。我們敲打了整整四天直到雙拳潰爛——最後，竟是地精工匠從下層泉眼送來了乾淨的水。」"
-      }
+      },
+      "minFloor": 4
     },
     {
       "id": "und_3",
@@ -1104,7 +1111,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'We raid the surface convoys because the blight poisoned our mushroom beds. Call us monsters if it eases your blade; a starving clan has no gentler law.'",
         "ZH": "「我們劫掠地面補給，是因為瘴氣毒毀了所有菌田。若稱呼我們為魔物能讓你們揮劍時好受些，那便如此吧；飢餓的氏族別無選擇。」"
-      }
+      },
+      "minFloor": 4
     },
     {
       "id": "und_4",
@@ -1116,7 +1124,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'Half-drawn by an Imperial engineer and a goblin smith. A joint aqueduct could vent the miasma without flooding a single home—rejected by both councils out of fear.'",
         "ZH": "「由帝國工程師與地精鐵匠聯手繪製。這套共同排水系統本可在不淹沒任何家園的前提下排散瘴氣——卻因雙方高層的猜忌而被束之高閣。」"
-      }
+      },
+      "minFloor": 4
     },
     {
       "id": "und_5",
@@ -1128,7 +1137,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'We do not wish to burn Aurelia. We only ask that our survival stop being treated as acceptable collateral.'",
         "ZH": "「我們無意焚毀奧瑞利亞。我們唯一所求，只是別再把我們的存亡視為理所當然的代價。」"
-      }
+      },
+      "minFloor": 7
     },
     {
       "id": "pct_1",
@@ -1140,7 +1150,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'A hundred years ago, the Rift did not open by evil ambition—it was an ancient tectonic scar. Seven guardians stepped into the chasm willingly to hold it shut.'",
         "ZH": "「百年前裂隙撕開並非出於邪惡野心，而是古老地脈的崩裂。七位古靈自願步入深淵，以自身靈魂織成活體封印。」"
-      }
+      },
+      "minFloor": 1
     },
     {
       "id": "pct_2",
@@ -1152,7 +1163,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'Each decade the void gnaws away another piece of my name. When mortals come swinging steel, part of me begs to be slain—yet if I fall unreplaced, the sky will tear.'",
         "ZH": "「每過十年，虛空便啃噬掉我姓名的一角。當凡人舉劍而來，我內心有一半渴望解脫——但我深知，若無人接替便倒下，蒼穹將會撕裂。」"
-      }
+      },
+      "minFloor": 4
     },
     {
       "id": "pct_3",
@@ -1164,7 +1176,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'The First Seal was never meant to be borne by one soul alone. It was designed as a chorus—surface magic and subterranean stonework sharing the weight.'",
         "ZH": "「初代封印原本就不是設計給單一靈魂獨自承擔的。它是一場和聲——需要地表的秘術與地底的石工共同分擔重量。」"
-      }
+      },
+      "minFloor": 7
     },
     {
       "id": "pct_4",
@@ -1176,7 +1189,8 @@ window.GAME_DATA = {
       "text": {
         "EN": "'Written in both Royal Script and Clan Runes: When the Seal weakens, open the doors, call the two peoples together, and weave a new anchor in daylight.'",
         "ZH": "「同時以王室古文與氏族符文刻就：當封印將竭之際，應開啟鐵門，召聚地上與地下兩族，在日光之下共織新的錨點。」"
-      }
+      },
+      "minFloor": 7
     },
     {
       "id": "pct_5",
@@ -1188,68 +1202,68 @@ window.GAME_DATA = {
       "text": {
         "EN": "'Bring this proof to the Twelfth Gate, Commander. Show both Crown and Clan that neither had to bleed alone.'",
         "ZH": "「將這份證據帶到第十二重門前吧，指揮官。讓王室與氏族都看清——從來沒有誰註定該獨自流血。」"
-      }
+      },
+      "minFloor": 7
     }
   ],
   "DILEMMAS": [
     {
-      "id": "dil_sluice",
+      "id": "dil_outpost",
       "floorTrigger": 2,
       "title": {
-        "EN": "The Flooded Sluice",
-        "ZH": "鐵閘前的抉擇"
+        "EN": "The Fallen Vanguard",
+        "ZH": "邊境先鋒的託付"
       },
       "text": {
-        "EN": "An Imperial lieutenant stands by the floodgate lever. Toxic blight is seeping upward toward the barracks, while a dozen goblin families and lost miners shelter below. 'If I don't drop the gate now, the upper garrison falls by nightfall,' he whispers, hands shaking.",
-        "ZH": "一名帝國少尉雙手發抖地按著水閘拉桿。腐化瘴氣正沿水道向兵營蔓延，但下方仍躲著十餘戶地精工匠與失聯礦工。「若現在不關閘，今晚整座上層防線就會淪陷……」他嘶啞地說。"
+        "EN": "You find an Imperial recon squad ambushed by goblins. A gravely wounded scout grips a glowing barrier crystal. 'Leave me, Commander,' he gasps with fierce pride. 'Get this crystal back to the surface spire—if the barrier dims, the villages above won't survive the night!'",
+        "ZH": "你發現一支遭地精伏擊的帝國偵察小隊。重傷的斥候緊緊抱著發光的結界晶石，眼神堅毅：「別管我了，指揮官……把這塊晶石送回上層法陣！只要結界不滅，地表的村莊就能平安度過今夜！」"
       },
       "choices": [
         {
           "label": {
-            "EN": "Seal the floodgate to hold the upper line (Order +2, +35 Gold, +10 Stress)",
-            "ZH": "立刻落下鐵閘穩住上層防線（秩序 +2、獲得 35 金幣、壓力 +10）"
+            "EN": "Honor his duty & secure the barrier crystal (Discipline +2, +30 Gold)",
+            "ZH": "敬佩他的覺悟，優先搶運結界晶石（軍紀 +2、獲得 30 金幣）"
           },
           "stance": "order",
           "tagCls": "stance-order",
           "order": 2,
           "compassion": 0,
           "abyss": 0,
-          "gold": 35,
-          "stress": 10,
-          "lore": "emp_2"
+          "gold": 30,
+          "lore": "emp_1"
         },
         {
           "label": {
-            "EN": "Hold the gate open to evacuate the lower tunnel (Compassion +2, -18 HP, +1 Ration)",
-            "ZH": "冒險撐住鐵閘掩護下層難民撤離（同情 +2、損失 18 生命、獲得 1 份乾糧）"
+            "EN": "Refuse to abandon a comrade & bind his wounds (Mercy +2, -12 HP, +45 EXP)",
+            "ZH": "絕不拋棄同袍，冒險替他包紮撤離（仁心 +2、生命 -12、獲得 45 經驗）"
           },
           "stance": "compassion",
           "tagCls": "stance-compassion",
           "order": 0,
           "compassion": 2,
           "abyss": 0,
-          "hp": -18,
-          "item": "Ration",
-          "lore": "und_2"
+          "hp": -12,
+          "exp": 45,
+          "lore": "emp_3"
         }
       ]
     },
     {
-      "id": "dil_scout",
+      "id": "dil_aqueduct",
       "floorTrigger": 3,
       "title": {
-        "EN": "Wounded Royal Scout",
-        "ZH": "重傷的王國斥候"
+        "EN": "Words in the Dark",
+        "ZH": "水道裡的人類語"
       },
       "text": {
-        "EN": "A dying scout clutches a coded dispatch. 'Either take my rations and finish my patrol report for the Crown... or burn these orders so the garrison doesn't shell the mushroom caves.'",
-        "ZH": "一名垂死的斥候緊握密報：「你可以帶走軍糧、把偵察座標回報王室……或者親手燒了這份地圖，別讓砲隊摧毀地精最後的糧倉。」"
+        "EN": "In the Sunken Aqueduct, you corner a band of goblin raiders beside a floodgate. Suddenly, their leader drops his rusty blade and shouts in broken Imperial tongue: 'No drop gate! Human miners still alive down there!' Your lieutenant scoffs: 'A filthy monster trick—seal the sluice as ordered!'",
+        "ZH": "在沉沒水道，你將一群哥布林掠奪者逼到水閘邊。領頭的哥布林竟突然丟下生鏽短刀，用生澀的帝國語大喊：「別關閘！下面還有你們的人類礦工活著！」隨行副官冷笑：「魔物狡猾的緩兵之計罷了，照軍令封閘！」"
       },
       "choices": [
         {
           "label": {
-            "EN": "Deliver the tactical map to the Garrison (Order +2, Reveal Traps, +25 Gold)",
-            "ZH": "將偵察圖回報戍衛軍團（秩序 +2、揭露本層陷阱、獲得 25 金幣）"
+            "EN": "Dismiss the trick & drop the floodgate by Imperial decree (Discipline +2, Reveal Traps, +25 Gold, +8 Stress)",
+            "ZH": "不信魔物謊言，果斷執行帝國封閘軍令（軍紀 +2、揭露陷阱、金幣 +25、壓力 +8）"
           },
           "stance": "order",
           "tagCls": "stance-order",
@@ -1257,22 +1271,23 @@ window.GAME_DATA = {
           "compassion": 0,
           "abyss": 0,
           "gold": 25,
+          "stress": 8,
           "revealTraps": true,
-          "lore": "emp_1"
+          "lore": "emp_2"
         },
         {
           "label": {
-            "EN": "Burn the strike coordinates & tend his wounds (Compassion +2, -10 Stress, +55 EXP)",
-            "ZH": "焚毀砲擊座標並安撫斥候（同情 +2、壓力 -10、獲得 55 經驗）"
+            "EN": "Hesitate & hold the gate to check the lower tunnel (Mercy +2, -16 HP, +1 Ration)",
+            "ZH": "心生遲疑，撐住鐵閘派人查探下方礦道（仁心 +2、生命 -16、獲得 1 份乾糧）"
           },
           "stance": "compassion",
           "tagCls": "stance-compassion",
           "order": 0,
           "compassion": 2,
           "abyss": 0,
-          "stress": -10,
-          "exp": 55,
-          "lore": "und_3"
+          "hp": -16,
+          "item": "Ration",
+          "lore": "und_2"
         }
       ]
     },
@@ -1280,18 +1295,18 @@ window.GAME_DATA = {
       "id": "dil_foundry",
       "floorTrigger": 4,
       "title": {
-        "EN": "The Living Crucible",
-        "ZH": "灰燼熔爐的代價"
+        "EN": "Welded From the Outside",
+        "ZH": "從外部焊死的避難所"
       },
       "text": {
-        "EN": "In the Foundry stands an ancient brazier fed by Rift embers. Its keeper—a half-petrified alchemist—offers a choice: channel the flame to reinforce Aurelia's barrier, dismantle it to spare the choking tunnels, or drink its power into your own steel.",
-        "ZH": "鑄造廠中央燃著以裂隙餘燼維繫的古老火盆。半石化的守爐人向你低語：你可以強化屏障、熄滅火盆救下窒息的礦道，或將這股異化之火淬入自身兵刃。"
+        "EN": "Deep in the Ashen Foundry, you uncover a miners' shelter welded shut from the OUTSIDE with Imperial iron—its walls covered in desperate human chalk marks, yet beside the vents sit clean water skins woven by goblins. Nearby, a Rift-fed furnace roars to power the surface barrier.",
+        "ZH": "深入灰燼鑄造廠，你發現一間從「外側」被帝國鋼條焊死的礦工避難室。牆上刻滿絕望的人類求救字跡，通風口旁卻整齊放著地精氏族送來的乾淨水囊。一旁，以裂隙餘燼驅動的熔爐正轟鳴運轉以維持地表屏障。"
       },
       "choices": [
         {
           "label": {
-            "EN": "Feed the barrier furnace (Order +2, +20 Max HP)",
-            "ZH": "將能源導入王國屏障熔爐（秩序 +2、最大生命 +20）"
+            "EN": "Keep the furnace roaring—the surface millions depend on it (Discipline +2, +20 Max HP, +8 Stress)",
+            "ZH": "咬牙維持熔爐運轉——地表百萬人的性命全繫於此（軍紀 +2、最大生命 +20、壓力 +8）"
           },
           "stance": "order",
           "tagCls": "stance-order",
@@ -1299,12 +1314,13 @@ window.GAME_DATA = {
           "compassion": 0,
           "abyss": 0,
           "maxHp": 20,
-          "lore": "emp_3"
+          "stress": 8,
+          "lore": "und_1"
         },
         {
           "label": {
-            "EN": "Vent the fumes to clear the tunnels (Compassion +2, +40 Hunger, -15 Stress)",
-            "ZH": "打開排氣閥淨化地下礦道（同情 +2、飽食 +40、壓力 -15）"
+            "EN": "Vent the choking fumes to spare the lower tunnels (Mercy +2, +40 Hunger, -15 Stress)",
+            "ZH": "打開排氣閥淨化下方令人窒息的礦道（仁心 +2、飽食 +40、壓力 -15）"
           },
           "stance": "compassion",
           "tagCls": "stance-compassion",
@@ -1313,12 +1329,12 @@ window.GAME_DATA = {
           "abyss": 0,
           "hunger": 40,
           "stress": -15,
-          "lore": "und_4"
+          "lore": "und_3"
         },
         {
           "label": {
-            "EN": "Temper your blade in Abyssal Fire (Abyss +3, +4 ATK, -15 HP, +16 Stress)",
-            "ZH": "以深淵藍火淬鍊兵刃（深淵共鳴 +3、攻擊 +4、生命 -15、壓力 +16）"
+            "EN": "Temper your steel in the Rift's blue fire (Resonance +3, +4 ATK, -15 HP, +16 Stress)",
+            "ZH": "將深淵藍火淬入自身兵刃（共鳴 +3、攻擊 +4、生命 -15、壓力 +16）"
           },
           "stance": "abyss",
           "tagCls": "stance-abyss",
@@ -1336,18 +1352,18 @@ window.GAME_DATA = {
       "id": "dil_prisoner",
       "floorTrigger": 6,
       "title": {
-        "EN": "The Captive Goblin Forgemaster",
-        "ZH": "被囚的地精鍛造長"
+        "EN": "The Captive Forgemaster",
+        "ZH": "黑曜牢房的老鐵匠"
       },
       "text": {
-        "EN": "Behind Obsidian bars sits an elderly goblin smith who knows the forgotten stonework of the First Seal. The garrison jailed him fearing sabotage, yet his tools could mend your armor—or spark a revolt.",
-        "ZH": "黑曜牢房內關著一位通曉初代石工技藝的地精長老。戍衛軍因擔憂破壞防線而將其拘禁，但他手中的鍛造密技或許正是解開封印的關鍵。"
+        "EN": "Inside an Obsidian cell sits an elderly goblin smith. He does not bare fangs; instead, he slides a yellowed blueprint through the bars—co-signed by an Imperial engineer and a goblin chief. A joint aqueduct could have vented the blight without drowning anyone, yet both high councils rejected it out of fear.",
+        "ZH": "黑曜牢房內坐著一位年邁的地精鍛造長。他沒有展露敵意，只是從鐵欄遞出一張泛黃圖紙——上頭竟同時簽著帝國工程師與地精長老的名字。這套共同排水系統本可不犧牲任何人，卻因雙方高層的猜忌而被封存。"
       },
       "choices": [
         {
           "label": {
-            "EN": "Keep him detained & requisition his blueprints (Order +2, +45 Gold, +1 TP)",
-            "ZH": "維持羈押並徵用其鍛造圖紙（秩序 +2、金幣 +45、天賦點 +1）"
+            "EN": "Cannot risk sabotage—keep him detained & take the blueprint (Discipline +2, +45 Gold, +1 TP)",
+            "ZH": "戰事當前不能冒險——維持羈押並帶走圖紙（軍紀 +2、金幣 +45、天賦點 +1）"
           },
           "stance": "order",
           "tagCls": "stance-order",
@@ -1356,12 +1372,12 @@ window.GAME_DATA = {
           "abyss": 0,
           "gold": 45,
           "tp": 1,
-          "lore": "und_1"
+          "lore": "und_4"
         },
         {
           "label": {
-            "EN": "Break the lock & escort him to safety (Compassion +3, +3 ATK, -12 Stress)",
-            "ZH": "打開牢門護送長老脫險（同情 +3、攻擊 +3、壓力 -12）"
+            "EN": "Shatter the lock & escort the elder to safety (Mercy +3, +3 ATK, -12 Stress)",
+            "ZH": "砸開牢門，護送這位老鐵匠前往安全通道（仁心 +3、攻擊 +3、壓力 -12）"
           },
           "stance": "compassion",
           "tagCls": "stance-compassion",
@@ -1382,14 +1398,14 @@ window.GAME_DATA = {
         "ZH": "鎖鏈上的遠古守望者"
       },
       "text": {
-        "EN": "A crumbling sentinel of the First Covenant hangs above a chasm, its soul bleeding blue light to hold back the void. 'End my torment, mortal... or bind me tighter with fresh runes.'",
-        "ZH": "初代古約的殘破守望者懸吊在裂谷上方，靈魂正滲出藍光苦苦支撐封印。「終結我的煎熬吧，凡人……或者用新符文將我鎖得更緊。」"
+        "EN": "Above a chasm hangs a crumbling guardian of the First Covenant, its soul bleeding blue light to hold back the void. At last you see the full truth: the Rift was an ancient cataclysm, not a goblin invasion—nor was the Crown cruel for sport. Every harsh edict bought the surface another season of life.",
+        "ZH": "裂谷上方懸吊著初代古約的殘破守望者，靈魂正滲出藍光苦撐封印。直到此刻你才看清全貌：裂隙是百年前的古老天災，並非地精入侵，帝國也非嗜血暴君——每一道冷酷封鎖令，都是為了換取地表百萬人再活過一季。"
       },
       "choices": [
         {
           "label": {
-            "EN": "Reinforce its chains to steady the seal (Order +3, +40 Gold, +15 Stress)",
-            "ZH": "加固符文鎖鏈以維繫地表結界（秩序 +3、金幣 +40、壓力 +15）"
+            "EN": "Reinforce its chains—the surface realm must endure (Discipline +3, +40 Gold, +15 Stress)",
+            "ZH": "加固符文鎖鏈——無論代價多大，地表王國必須存續（軍紀 +3、金幣 +40、壓力 +15）"
           },
           "stance": "order",
           "tagCls": "stance-order",
@@ -1402,8 +1418,8 @@ window.GAME_DATA = {
         },
         {
           "label": {
-            "EN": "Grant mercy & absorb its final memory (Compassion +2, Abyss +2, +1 TP, +80 EXP)",
-            "ZH": "給予安息並承接其臨終記憶（同情 +2、共鳴 +2、天賦點 +1、經驗 +80）"
+            "EN": "Grant it mercy & inherit the memory of the First Pact (Mercy +2, Resonance +2, +1 TP, +80 EXP)",
+            "ZH": "給予安息，承接它關於初代古約的臨終記憶（仁心 +2、共鳴 +2、天賦點 +1、經驗 +80）"
           },
           "stance": "compassion",
           "tagCls": "stance-compassion",
@@ -1416,8 +1432,8 @@ window.GAME_DATA = {
         },
         {
           "label": {
-            "EN": "Commune directly with the Rift behind it (Abyss +4, +3 STR/AGI/INT, +24 Stress)",
-            "ZH": "越過守望者直接聆聽裂隙低語（共鳴 +4、全三維屬性 +3、壓力 +24）"
+            "EN": "Step past the sentinel & commune with the Rift itself (Resonance +4, +3 STR/AGI/INT, +24 Stress)",
+            "ZH": "越過守望者，直接聆聽裂隙深處的古老共鳴（共鳴 +4、全三維 +3、壓力 +24）"
           },
           "stance": "abyss",
           "tagCls": "stance-abyss",
@@ -1434,18 +1450,18 @@ window.GAME_DATA = {
       "id": "dil_inquisition",
       "floorTrigger": 10,
       "title": {
-        "EN": "The Silver Tribunal",
-        "ZH": "白銀審判庭的最後問責"
+        "EN": "The Silver Tribunal's Ledger",
+        "ZH": "白銀審判庭的百年血帳"
       },
       "text": {
-        "EN": "Before the inner sanctum, High Inquisitor Valen's surviving clerks present the Crown's ledger: a century of hard arithmetic that kept the surface alive at the cost of the deep. They ask what verdict you will carry to the Throne.",
-        "ZH": "內殿之前，白銀審判庭的書記官攤開百年帳冊——那是無數次忍痛割捨下層、才換來地表安寧的沉重代價。他們靜靜詢問：你將帶著哪種信念走向王座？"
+        "EN": "Before the inner sanctum, High Inquisitor Valen's clerks lay open the Crown's ledger and the Empress's final letter. There were no easy villains here—only impossible arithmetic between the surface and the deep. Quietly, they ask what conviction you will carry to the Twelfth Gate.",
+        "ZH": "內殿之前，白銀審判庭的書記官平靜攤開百年血帳與末代女皇的遺書。這裡從沒有輕鬆的正邪之分，只有地表與地底之間無解的生死算術。他們輕聲詢問：走到第十二重門前，你最終選擇站在哪一邊？"
       },
       "choices": [
         {
           "label": {
-            "EN": "Uphold the Crown's bitter necessity (Order +3, +1 Greater Potion, +50 Gold)",
-            "ZH": "認同帝國為存續背負的沉重鐵腕（秩序 +3、獲得特效藥水與 50 金幣）"
+            "EN": "Accept the Crown's bitter necessity (Discipline +3, +1 Greater Potion, +50 Gold)",
+            "ZH": "理解並承擔帝國為存續背負的冷酷鐵腕（軍紀 +3、獲得特效藥水與 50 金幣）"
           },
           "stance": "order",
           "tagCls": "stance-order",
@@ -1458,8 +1474,8 @@ window.GAME_DATA = {
         },
         {
           "label": {
-            "EN": "Swear to build a new covenant without scapegoats (Compassion +3, -25 Stress, +1 TP)",
-            "ZH": "立誓尋找不再犧牲少數人的共存之道（同情 +3、壓力 -25、天賦點 +1）"
+            "EN": "Refuse to sacrifice either people—seek a shared covenant (Mercy +3, -25 Stress, +1 TP)",
+            "ZH": "拒絕再犧牲任何一方——尋找地上與地下共存的新古約（仁心 +3、壓力 -25、天賦點 +1）"
           },
           "stance": "compassion",
           "tagCls": "stance-compassion",
@@ -1472,8 +1488,8 @@ window.GAME_DATA = {
         },
         {
           "label": {
-            "EN": "Declare both Crown and Clan relics of a dying age (Abyss +3, +5 ATK, +18 Stress)",
-            "ZH": "宣告舊秩序已死，唯有擁抱裂隙法則（共鳴 +3、攻擊 +5、壓力 +18）"
+            "EN": "Reject both dying orders & remake the realm through the Rift (Resonance +3, +5 ATK, +18 Stress)",
+            "ZH": "宣告舊秩序已走到盡頭，以裂隙之力重塑世界（共鳴 +3、攻擊 +5、壓力 +18）"
           },
           "stance": "abyss",
           "tagCls": "stance-abyss",
@@ -2064,12 +2080,12 @@ window.GAME_DATA = {
     {
       "cls": "",
       "title": {
-        "EN": "I. A World Without Easy Villains",
-        "ZH": "一、沒有純粹反派的絕境"
+        "EN": "I. The Imperial Crusade",
+        "ZH": "一、女皇的收復遠征"
       },
       "body": {
-        "EN": "A century after the Rift tore open beneath Aurelia, the Empire enforces brutal border lockdowns to keep the surface alive, Subterranean Clans fight for survival behind sealed sluices, and ancient Wardens bleed to hold the chasm shut. Your choices across 12 floors—and the Lore Shards you uncover—shape five distinct endings.",
-        "ZH": "裂隙撕開百年，帝國為保地表百萬生靈被迫鐵腕封鎖，地下遺民與地精氏族為活命奮力抗爭，遠古守望者則在王座苦撐封印。你在 12 層間的兩難抉擇與收集到的「故事碎片」，將導向五種截然不同的命運結局。"
+        "EN": "A century ago, monsters surged from the Rift beneath Aurelia. Generations of Imperial garrisons bled in the dark to shield the surface realm. Lead your vanguard across twelve fallen bastions, defeat the Wardens sealing each gate, and recover lost field logs from the depths.",
+        "ZH": "百年前裂隙湧出無數魔物，帝國歷代戍衛軍浴血死守才保住地表和平。你將率軍深入十二座淪陷要塞、討伐盤踞各層的守關領主，並沿途回收失落軍團遺留的戰地殘頁，為王國重燃榮光。"
       }
     },
     {
@@ -2098,7 +2114,7 @@ window.GAME_DATA = {
   "I18N": {
     "EN": {
       "title": "ASHES OF AURELIA",
-      "subtitle": "Beneath a fractured realm, Crown, Clan, and Ancient Wardens each fight for what they cannot bear to lose. Lead the expedition across twelve bastions—and into the Endless Abyss.",
+      "subtitle": "A century ago, the Abyssal Rift tore open beneath Aurelia and drowned twelve ancestral bastions in monsters. As the Crown's last Expedition Commander, reclaim the realm and seal the Throne.",
       "sfxOn": "🔊 Sound: ON",
       "sfxOff": "🔇 Sound: OFF",
       "archiveBtn": "Archive",
@@ -2110,7 +2126,7 @@ window.GAME_DATA = {
       "resumeBtn": "Resume Expedition",
       "langBtn": "🌐 繁體中文",
       "menuHeading": "Command the Expedition",
-      "menuDesc": "Reclaim twelve subterranean bastions or extract with treasures to arm the next generation. Every choice leaves its mark.",
+      "menuDesc": "Reclaim all twelve fallen bastions for the Empire, or evacuate with relics to arm the next vanguard. Glory to Aurelia.",
       "guideToggleShow": "📖 Read World Lore & Tactical Field Manual",
       "guideToggleHide": "📖 Hide Field Manual",
       "pickDiff": "Step 1 — Select Expedition Difficulty",
@@ -2134,9 +2150,9 @@ window.GAME_DATA = {
       "str": "STR",
       "agi": "AGI",
       "int": "INT",
-      "order": "Order",
-      "compassion": "Compassion",
-      "abyss": "Abyss",
+      "order": "Discipline",
+      "compassion": "Mercy",
+      "abyss": "Resonance",
       "turn": "Turn {n}",
       "vision": "Vision {v}",
       "floorBanner": "FLOOR {f} — {name}",
@@ -2374,7 +2390,7 @@ window.GAME_DATA = {
     },
     "ZH": {
       "title": "灰燼邊境：十重堡壘",
-      "subtitle": "大地裂隙撕開百年，王室、地下氏族與遠古守望者各自背負無法退讓的信念。率軍深入十二座地下要塞，在無盡深淵前寫下屬於你的抉擇。",
+      "subtitle": "百年前深淵裂隙撕開大地，魔物吞沒了十二座先祖要塞。身為女皇親授的最後一位遠征軍指揮官，你將率軍收復失土、重新封印裂隙王座。",
       "sfxOn": "🔊 音效：開",
       "sfxOff": "🔇 音效：關",
       "archiveBtn": "檔案館",
@@ -2386,7 +2402,7 @@ window.GAME_DATA = {
       "resumeBtn": "繼續上次遠征",
       "langBtn": "🌐 English",
       "menuHeading": "展開遠征",
-      "menuDesc": "攻克十二層主線要塞並挑戰無盡深淵，或從撤離傳送門滿載而歸。每一個立場抉擇都將改寫結局。",
+      "menuDesc": "為帝國奪回十二座淪陷的地下要塞，或透過撤離傳送門帶回神裝武裝後繼者。榮光歸於奧瑞利亞。",
       "guideToggleShow": "📖 展開世界觀序幕與戰術指南",
       "guideToggleHide": "📖 收合戰術指南",
       "pickDiff": "第一步 — 選擇遠征難度",
@@ -2410,8 +2426,8 @@ window.GAME_DATA = {
       "str": "力量",
       "agi": "敏捷",
       "int": "智力",
-      "order": "秩序",
-      "compassion": "同情",
+      "order": "軍紀",
+      "compassion": "仁心",
       "abyss": "共鳴",
       "turn": "第 {n} 回合",
       "vision": "視野 {v} 格",
