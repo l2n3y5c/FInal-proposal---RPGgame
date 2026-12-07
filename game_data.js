@@ -2694,7 +2694,14 @@ window.GAME_DATA = {
       "tmLoseRation": "😂 YOU LOSE! ({p} loses to {m}) — 'Oof, tragic. Here, take a pity Travel Ration so you don't starve on me.'",
       "duckUseLog": "🦆 QUACK!! The Rubber Duck #404 confuses {count} nearby foe(s) and soothes 15 Stress!",
       "duckGoldLog": "🦆 Rubber Duck #404 squeaks—you somehow found +{gold} stray Gold on the floor!",
-      "testerSpawnTmBtn": "🏛️ Spawn Tester Monument"
+      "testerSpawnTmBtn": "🏛️ Spawn Tester Monument",
+      "hubBtn": "Archive & Codex",
+      "hubVault": "Vault",
+      "hubArchive": "Archive",
+      "hubNemesis": "Nemeses",
+      "hubRank": "Hall of Fame",
+      "hubAch": "Chronicle",
+      "hubCodex": "Codex"
     },
     "ZH": {
       "title": "灰燼邊境：十二重堡壘",
@@ -3115,7 +3122,14 @@ window.GAME_DATA = {
       "tmLoseRation": "😂 你輸了！（{p} 輸給 {m}）——「噗，猜拳都能輸……看你這麼可憐，賞你一塊旅行乾糧別餓死在路上啦！」",
       "duckUseLog": "🦆 呱！！除錯黃色小鴨發出魔性叫聲，震懾了周圍 {count} 名敵人並撫平 15 點壓力！",
       "duckGoldLog": "🦆 黃色小鴨突然叫了一聲——你在磚縫裡莫名撿到 +{gold} 枚金幣！",
-      "testerSpawnTmBtn": "🏛️ 腳邊生出測試者紀念碑"
+      "testerSpawnTmBtn": "🏛️ 腳邊生出測試者紀念碑",
+      "hubBtn": "檔案與圖鑑",
+      "hubVault": "撤離金庫",
+      "hubArchive": "檔案館",
+      "hubNemesis": "宿敵",
+      "hubRank": "英雄榜",
+      "hubAch": "戰績",
+      "hubCodex": "怪物與神裝圖鑑"
     }
   },
   "INCANTATIONS": {
