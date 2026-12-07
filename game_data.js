@@ -2432,7 +2432,7 @@ window.GAME_DATA = {
       "incantTier1": "Tier I • Short",
       "incantTier2": "Tier II • Medium",
       "incantTier3": "Tier III • Forbidden",
-      "incantTypeHint": "Type the exact chant before time runs out, then press Enter (or finish typing)!",
+      "incantTypeHint": "Case-insensitive! On desktop, pressing English keys works directly even in Chinese IME mode!",
       "incantInputPlaceholder": "TYPE CHANT HERE...",
       "incantTimeLeft": "Time: {sec}s",
       "incantCancel": "Cancel Chant",
@@ -2537,7 +2537,17 @@ window.GAME_DATA = {
       "steleRewardGold": "Hidden cache opens: +65 Gold & +1 Noise Decoy Stone (+45 EXP)!",
       "vaultHintDoorLocked": "The Vault Door (L) has an outer mechanical lock! Pull the blue Rune Lever (⚙) first.",
       "puzzleSolvedTag": "🗿 Stele Solved",
-      "vaultCipherReadyTag": "🔐 Vault Cipher Ready (Go to L)"
+      "vaultCipherReadyTag": "🔐 Vault Cipher Ready (Go to L)",
+      "marketBagHeader": "Your Satchel ({cur}/{max})",
+      "marketGearHeader": "Equipped Relics",
+      "marketOwnedQty": "Owned: {n}",
+      "incantTierChaos": "Chaos • Random",
+      "incantCdReady": "CD {cd}",
+      "incantCdWait": "CD {cd} left",
+      "incantRandomPreview": "8 RANDOM LETTERS",
+      "incantSuccessHp": "✨ [{spell}] restores +{hp} HP!",
+      "incantSuccessWeaken": "✨ [{spell}] chills {enemy}, cutting its ATK!",
+      "incantSuccessShatter": "✨ [{spell}] shattered all of {enemy}'s Armor!"
     },
     "ZH": {
       "title": "灰燼邊境：十重堡壘",
@@ -2754,7 +2764,7 @@ window.GAME_DATA = {
       "incantTier1": "一階・短咒",
       "incantTier2": "二階・中咒",
       "incantTier3": "三階・禁咒",
-      "incantTypeHint": "在倒數歸零前精準輸入上方英文古咒（大小寫皆可，打完自動施放或按 Enter）！",
+      "incantTypeHint": "不分大小寫！電腦版已支援實體鍵位直讀，即使沒切換英文輸入法也能直接按英文鍵施法！",
       "incantInputPlaceholder": "在此輸入咒語……",
       "incantTimeLeft": "剩餘：{sec} 秒",
       "incantCancel": "放棄詠唱",
@@ -2859,7 +2869,17 @@ window.GAME_DATA = {
       "steleRewardGold": "石碑暗格彈開：獲得 65 金幣與 1 顆噪音誘餌石（+45 經驗）！",
       "vaultHintDoorLocked": "密室石門（L）的外層鐵栓仍緊鎖！請先尋找並扳下本層的藍色符文拉桿（⚙）。",
       "puzzleSolvedTag": "🗿 石碑謎題已破解",
-      "vaultCipherReadyTag": "🔐 密室外鎖已開（前往 L 解密）"
+      "vaultCipherReadyTag": "🔐 密室外鎖已開（前往 L 解密）",
+      "marketBagHeader": "目前背包內容物（{cur}/{max}）",
+      "marketGearHeader": "已裝備神裝",
+      "marketOwnedQty": "持有 {n}",
+      "incantTierChaos": "混沌・隨機字母",
+      "incantCdReady": "冷卻 {cd}",
+      "incantCdWait": "冷卻中 ({cd})",
+      "incantRandomPreview": "隨機 8 個英文字母",
+      "incantSuccessHp": "✨ 【{spell}】同時回復了 +{hp} 點生命！",
+      "incantSuccessWeaken": "✨ 【{spell}】寒氣侵襲，大幅削弱了 {enemy} 的攻擊力！",
+      "incantSuccessShatter": "✨ 【{spell}】轟碎了 {enemy} 的全部護甲！"
     }
   },
   "INCANTATIONS": {
@@ -2869,6 +2889,7 @@ window.GAME_DATA = {
         "tier": 1,
         "phrase": "IGNIS",
         "timeSec": 6.5,
+        "cd": 1,
         "dmgMult": 1.45,
         "ignoreArmor": true,
         "stressHeal": 0,
@@ -2878,8 +2899,8 @@ window.GAME_DATA = {
           "ZH": "灰燼火花"
         },
         "desc": {
-          "EN": "Short chant • 1.45× armor-piercing fire damage.",
-          "ZH": "短咒 • 1.45 倍無視護甲烈焰傷害。"
+          "EN": "Short • 1.45× armor-piercing fire damage (CD 1).",
+          "ZH": "短咒 • 1.45 倍無視護甲烈焰傷害（冷卻 1）。"
         }
       },
       {
@@ -2887,6 +2908,7 @@ window.GAME_DATA = {
         "tier": 1,
         "phrase": "FERRUM",
         "timeSec": 6.5,
+        "cd": 2,
         "dmgMult": 1.15,
         "ignoreArmor": false,
         "stressHeal": 0,
@@ -2896,8 +2918,48 @@ window.GAME_DATA = {
           "ZH": "鐵幕護咒"
         },
         "desc": {
-          "EN": "Short chant • 1.15× damage + 1 turn protective ward.",
-          "ZH": "短咒 • 1.15 倍傷害並附帶 1 回合護盾減傷。"
+          "EN": "Short • 1.15× damage + 1 turn protective ward (CD 2).",
+          "ZH": "短咒 • 1.15 倍傷害並展開 1 回合護盾減傷（冷卻 2）。"
+        }
+      },
+      {
+        "id": "vita",
+        "tier": 1,
+        "phrase": "VITA",
+        "timeSec": 6.0,
+        "cd": 2,
+        "dmgMult": 1.05,
+        "ignoreArmor": true,
+        "stressHeal": 0,
+        "shieldTurns": 0,
+        "hpHealPct": 0.16,
+        "name": {
+          "EN": "Vital Gleam",
+          "ZH": "生命微光"
+        },
+        "desc": {
+          "EN": "Short • 1.05× piercing damage & restores 16% Max HP (CD 2).",
+          "ZH": "短咒 • 1.05 倍破甲傷害並回復 16% 最大生命（冷卻 2）。"
+        }
+      },
+      {
+        "id": "gelu",
+        "tier": 1,
+        "phrase": "GELU",
+        "timeSec": 6.0,
+        "cd": 2,
+        "dmgMult": 1.25,
+        "ignoreArmor": true,
+        "stressHeal": 0,
+        "shieldTurns": 0,
+        "weaken": 0.2,
+        "name": {
+          "EN": "Frost Bind",
+          "ZH": "冰霜遲滯"
+        },
+        "desc": {
+          "EN": "Short • 1.25× piercing damage & weakens foe ATK by 20% (CD 2).",
+          "ZH": "短咒 • 1.25 倍破甲傷害並削弱敵人 20% 攻擊（冷卻 2）。"
         }
       }
     ],
@@ -2907,6 +2969,7 @@ window.GAME_DATA = {
         "tier": 2,
         "phrase": "LUX AURELIA",
         "timeSec": 8.0,
+        "cd": 3,
         "dmgMult": 1.85,
         "ignoreArmor": true,
         "stressHeal": 22,
@@ -2916,8 +2979,8 @@ window.GAME_DATA = {
           "ZH": "奧瑞利亞聖光"
         },
         "desc": {
-          "EN": "Medium chant • 1.85× piercing damage & clears 22 Stress.",
-          "ZH": "中咒 • 1.85 倍破甲傷害，同時淨化 22 點理智壓力。"
+          "EN": "Medium • 1.85× piercing damage & clears 22 Stress (CD 3).",
+          "ZH": "中咒 • 1.85 倍破甲傷害，同時淨化 22 點理智壓力（冷卻 3）。"
         }
       },
       {
@@ -2925,6 +2988,7 @@ window.GAME_DATA = {
         "tier": 2,
         "phrase": "UMBRA SCINDE",
         "timeSec": 8.0,
+        "cd": 3,
         "dmgMult": 2.15,
         "ignoreArmor": true,
         "stressHeal": 0,
@@ -2934,8 +2998,71 @@ window.GAME_DATA = {
           "ZH": "裂影斬咒"
         },
         "desc": {
-          "EN": "Medium chant • 2.15× piercing damage scaling with INT.",
-          "ZH": "中咒 • 2.15 倍高爆發破甲斬擊（受智力加成）。"
+          "EN": "Medium • 2.15× high-burst piercing slash (CD 3).",
+          "ZH": "中咒 • 2.15 倍高爆發破甲斬擊（冷卻 3）。"
+        }
+      },
+      {
+        "id": "sanguis_vita",
+        "tier": 2,
+        "phrase": "SANGUIS VITA",
+        "timeSec": 8.2,
+        "cd": 4,
+        "dmgMult": 1.65,
+        "ignoreArmor": true,
+        "stressHeal": 0,
+        "shieldTurns": 0,
+        "lifesteal": 0.35,
+        "name": {
+          "EN": "Crimson Siphon",
+          "ZH": "嗜血汲魂"
+        },
+        "desc": {
+          "EN": "Medium • 1.65× piercing damage & drains 35% of dmg as HP (CD 4).",
+          "ZH": "中咒 • 1.65 倍破甲傷害，並將 35% 傷害轉化為自身生命（冷卻 4）。"
+        }
+      },
+      {
+        "id": "fulgur_fracta",
+        "tier": 2,
+        "phrase": "FULGUR FRACTA",
+        "timeSec": 8.5,
+        "cd": 4,
+        "dmgMult": 1.75,
+        "ignoreArmor": true,
+        "stressHeal": 0,
+        "shieldTurns": 0,
+        "shatterArmor": true,
+        "name": {
+          "EN": "Shatterbolt",
+          "ZH": "裂甲雷霆"
+        },
+        "desc": {
+          "EN": "Medium • 1.75× piercing damage & permanently shatters enemy Armor (CD 4).",
+          "ZH": "中咒 • 1.75 倍破甲雷擊，並永久擊碎敵人全部護甲（冷卻 4）。"
+        }
+      }
+    ],
+    "chaos": [
+      {
+        "id": "chaos_glyph",
+        "tier": 2,
+        "phrase": "RANDOM",
+        "randomLen": 8,
+        "timeSec": 8.5,
+        "cd": 3,
+        "dmgMult": 2.45,
+        "ignoreArmor": true,
+        "stressHeal": 0,
+        "shieldTurns": 0,
+        "randomBonus": true,
+        "name": {
+          "EN": "Chaos Glyph (Random Letters)",
+          "ZH": "混沌亂碼咒（隨機字母）"
+        },
+        "desc": {
+          "EN": "Random 8 A–Z letters each cast! 2.45× piercing DMG + random blessing (Heal / Calm / Ward) (CD 3).",
+          "ZH": "每次施放隨機生成 8 個英文字母！2.45 倍破甲爆發＋隨機附贈回血／降壓／護盾（冷卻 3）。"
         }
       }
     ],
@@ -2945,6 +3072,7 @@ window.GAME_DATA = {
         "tier": 3,
         "phrase": "EX CINERE SURGO AURELIA",
         "timeSec": 10.5,
+        "cd": 6,
         "dmgMult": 3.1,
         "ignoreArmor": true,
         "stressHeal": 18,
@@ -2954,8 +3082,28 @@ window.GAME_DATA = {
           "ZH": "灰燼超新星"
         },
         "desc": {
-          "EN": "Forbidden chant • Cataclysmic 3.1× piercing burst & -18 Stress!",
-          "ZH": "禁咒 • 毀滅級 3.1 倍無視護甲爆發並清除 18 點壓力！"
+          "EN": "Forbidden • Cataclysmic 3.1× piercing burst & -18 Stress (CD 6).",
+          "ZH": "禁咒 • 毀滅級 3.1 倍無視護甲爆發並清除 18 點壓力（冷卻 6）。"
+        }
+      },
+      {
+        "id": "sol_invictus",
+        "tier": 3,
+        "phrase": "SOL INVICTUS CUSTODI ME",
+        "timeSec": 10.5,
+        "cd": 5,
+        "dmgMult": 2.25,
+        "ignoreArmor": true,
+        "stressHeal": 0,
+        "shieldTurns": 2,
+        "hpHealPct": 0.25,
+        "name": {
+          "EN": "Solar Bastion",
+          "ZH": "永日聖盾"
+        },
+        "desc": {
+          "EN": "Forbidden • 2.25× piercing burst, 2-turn Iron Ward & +25% Max HP heal (CD 5).",
+          "ZH": "禁咒 • 2.25 倍破甲爆發＋2 回合護盾＋回復 25% 最大生命（冷卻 5）。"
         }
       }
     ]
