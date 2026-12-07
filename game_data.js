@@ -2189,7 +2189,7 @@ window.GAME_DATA = {
       "noIncense": "No Calming Incense, or your mind is already calm.",
       "tonicMsg": "Drank Power Tonic! Permanently gained +4 ATK.",
       "mysteryDrink": "You uncork the {vial}... It is [{eff}]! {desc}",
-      "lvlUp": "RANK UP! Reached Lv.{lv} (+10 Max HP, +2 ATK, +1 Talent Point, +2 Attribute Points)!",
+      "lvlUp": "RANK UP! Reached Lv.{lv} (+8 Max HP, +1 AP{tpBonus})!",
       "afflictTrigger": "MIND SHATTERED! At 100 Stress, you fall into [{aff}]!",
       "afflictCure": "Your breathing steadies—[{aff}] has subsided.",
       "paranoidRefuse": "PARANOID! You slap the bottle away, convinced it is poisoned!",
@@ -2353,8 +2353,8 @@ window.GAME_DATA = {
       "victoryCrits": "Critical Hits",
       "victoryRewardsHeader": "Spoils & Battle Summary",
       "victoryGold": "🪙 Gold Earned: +{gold}",
-      "victoryExp": "✨ Experience: +{exp} EXP ({cur}/100)",
-      "victoryLevelUp": "⭐ RANK PROMOTED! Reached Lv.{lv} (+10 Max HP, +2 ATK, +1 TP, +2 AP)",
+      "victoryExp": "✨ Experience: +{exp} EXP ({cur}/{max})",
+      "victoryLevelUp": "⭐ RANK PROMOTED! Reached Lv.{lv} (+8 Max HP, +1 AP{tpBonus})",
       "victoryLootRelic": "🔱 Legendary Relic Acquired: [{gear}]",
       "victoryLootReclaim": "☠️ Vengeance Reclaimed: [{gear}]",
       "victoryLootItem": "🎒 Supply Dropped: [{item}]",
@@ -2368,7 +2368,9 @@ window.GAME_DATA = {
       "victoryTagSlime": "✨ Golden Slime Bonus",
       "victoryTagBoss": "👑 Floor Warden",
       "victoryTagFoe": "👹 Executioner Slain",
-      "victoryTagNemesis": "☠️ Nemesis Avenged"
+      "victoryTagNemesis": "☠️ Nemesis Avenged",
+      "victoryTitleAmbushKill": "AMBUSH ASSASSINATION — {enemy}",
+      "victoryTagAmbushKill": "🗡️ Instant Ambush Kill"
     },
     "ZH": {
       "title": "灰燼邊境：十重堡壘",
@@ -2463,7 +2465,7 @@ window.GAME_DATA = {
       "noIncense": "沒有安神薰香，或你目前神智清醒。",
       "tonicMsg": "飲用力量藥劑！基礎攻擊永久 +4。",
       "mysteryDrink": "你拔開【{vial}】飲下……竟是【{eff}】！{desc}",
-      "lvlUp": "戰功晉升！達到 Lv.{lv}（最大生命 +10、攻擊 +2、天賦點 +1、屬性點 +2）！",
+      "lvlUp": "戰功晉升！達到 Lv.{lv}（最大生命 +8、屬性點 +1{tpBonus}）！",
       "afflictTrigger": "理智崩潰！壓力爆表，指揮官陷入【{aff}】狀態！",
       "afflictCure": "呼吸漸趨平穩——【{aff}】狀態已解除。",
       "paranoidRefuse": "偏執發作！你一把拍開藥瓶，深信裡面被人下了毒！",
@@ -2627,8 +2629,8 @@ window.GAME_DATA = {
       "victoryCrits": "暴擊次數",
       "victoryRewardsHeader": "戰利品與戰後結算",
       "victoryGold": "🪙 獲得金幣：+{gold}",
-      "victoryExp": "✨ 獲得經驗：+{exp} EXP（目前 {cur}/100）",
-      "victoryLevelUp": "⭐ 戰功晉升！達到 Lv.{lv}（最大生命 +10、攻擊 +2、天賦點 +1、屬性點 +2）",
+      "victoryExp": "✨ 獲得經驗：+{exp} EXP（目前 {cur}/{max}）",
+      "victoryLevelUp": "⭐ 戰功晉升！達到 Lv.{lv}（最大生命 +8、屬性點 +1{tpBonus}）",
       "victoryLootRelic": "🔱 獲得傳奇神裝：【{gear}】",
       "victoryLootReclaim": "☠️ 血仇奪回神裝：【{gear}】",
       "victoryLootItem": "🎒 戰場掉落補給：【{item}】",
@@ -2642,7 +2644,9 @@ window.GAME_DATA = {
       "victoryTagSlime": "✨ 黃金史萊姆額外賞金",
       "victoryTagBoss": "👑 守關領主",
       "victoryTagFoe": "👹 處刑者擊破",
-      "victoryTagNemesis": "☠️ 宿敵大仇得報"
+      "victoryTagNemesis": "☠️ 宿敵大仇得報",
+      "victoryTitleAmbushKill": "偷襲一擊秒殺 — {enemy}",
+      "victoryTagAmbushKill": "🗡️ 偷襲一擊必殺"
     }
   },
   "INCANTATIONS": {
