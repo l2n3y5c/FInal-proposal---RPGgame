@@ -169,7 +169,12 @@
   }
 
   function pickRandomUnownedLore() {
-    const missing = DATA.LORE_SHARDS.filter(s => !meta.lore.includes(s.id));
+    const curFloor = (gameState && gameState.campaign) ? gameState.campaign.floor : 1;
+    // Prefer shards unlocked for current story act so early floors never spoil late-game twists
+    let missing = DATA.LORE_SHARDS.filter(s => !meta.lore.includes(s.id) && (s.minFloor || 1) <= curFloor);
+    if (!missing.length) {
+      missing = DATA.LORE_SHARDS.filter(s => !meta.lore.includes(s.id));
+    }
     if (!missing.length) return null;
     return missing[Math.floor(Math.random() * missing.length)];
   }
