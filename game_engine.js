@@ -16,6 +16,7 @@
   let lang = "ZH";
   let selectedDiff = "1";
   let guideOpen = false;
+  let legendOpen = false;
   let soundEnabled = true;
   let audioCtx = null;
 
@@ -24,6 +25,10 @@
   let activeModal = null; // { type, data }
   let trapFlashTimer = null;
   let incantState = null; // { mode: "pick"|"typing", spell, typed, endTime, totalMs, timerId }
+  let testerUnlocked = sessionStorage.getItem("aoa_tester_unlocked") === "1";
+  let testerMode = sessionStorage.getItem("aoa_tester_mode") === "1";
+  let titleTapCount = 0;
+  let titleTapTimer = null;
 
   function clearIncantTimer() {
     if (incantState && incantState.timerId) {
@@ -98,7 +103,9 @@
       forbiddenCasts: 0,
       sheepCount: 0,
       endings: [],
-      deepestFloor: 0
+      deepestFloor: 0,
+      lastCommanderName: "",
+      leaderboard: []
     };
   }
 
@@ -115,6 +122,8 @@
         if (!merged.discoveredGear.includes(gId)) merged.discoveredGear.push(gId);
       }
       if (!DATA.TITLES[merged.equippedTitle]) merged.equippedTitle = "novice";
+      if (!Array.isArray(merged.leaderboard)) merged.leaderboard = [];
+      if (typeof merged.lastCommanderName !== "string") merged.lastCommanderName = "";
       return merged;
     } catch (_) {
       return defaultMeta();
@@ -263,14 +272,19 @@
   }
 
   function getShopQuotaMax(c = gameState.campaign) {
-    let q = getDiffCfg(c).shop_quota;
+    let q = getDiffCfg(c).shop_quota + Math.floor(Math.max(0, (c.floor || 1) - 1) / 3);
     if ((c.skills && (c.skills.a_transmute || 0) >= 2)) q += 1;
     return q;
   }
 
+  function getBagLimit() {
+    return (gameState && gameState.player && gameState.player.bagLimit) ? gameState.player.bagLimit : CFG.BAG_LIMIT;
+  }
+
   function getCommanderName(c = gameState.campaign) {
     const cls = DATA.CLASSES[c.class_id].name[lang];
-    return lang === "ZH" ? `指揮官（${cls}）` : `Commander (${cls})`;
+    const base = (c && c.commander_name && c.commander_name.trim()) ? c.commander_name.trim() : tr("defaultCmdName");
+    return lang === "ZH" ? `${base}（${cls}）` : `${base} (${cls})`;
   }
 
   function addStress(rawAmt) {
@@ -333,7 +347,7 @@
 
   function addToBag(itemId) {
     const { player } = gameState;
-    if (player.inventory.length >= CFG.BAG_LIMIT) return false;
+    if (player.inventory.length >= getBagLimit()) return false;
     player.inventory.push(itemId);
     return true;
   }
@@ -485,25 +499,33 @@
       if (ap) altar = { x: ap[0], y: ap[1] };
     }
 
-    // Ancestral Gravestone (uses fallen grave if available, else veteran grave on floors 3, 6, 9)
+    // Ancestral Gravestone (70% own grave if available, 30% stranger grave with epitaph)
     let shrine = null;
-    const matchGrave = meta.graves.find(g => g.floor === floor) || meta.graves[0];
-    if (matchGrave && (matchGrave.floor === floor || floor % 2 === 1)) {
-      const sp = takeTile(false);
-      if (sp) shrine = { x: sp[0], y: sp[1], used: false, grave: matchGrave };
-    } else if (floor >= 3 && floor % 3 === 0) {
+    const hasOwnGraves = meta.graves && meta.graves.length > 0;
+    const spawnShrine = hasOwnGraves ? (floor % 2 === 1 || meta.graves.some(g => g.floor === floor)) : (floor >= 2 && floor % 2 === 0);
+    if (spawnShrine) {
       const sp = takeTile(false);
       if (sp) {
-        shrine = {
-          x: sp[0], y: sp[1], used: false,
-          grave: {
-            nameEN: "Unknown First-Legion Captain",
-            nameZH: "無名先鋒軍百夫長",
-            floor,
-            causeKey: "causeStarve"
-          }
-        };
+        const useOwn = hasOwnGraves && Math.random() < 0.70;
+        if (useOwn) {
+          const ownG = meta.graves.find(g => g.floor === floor) || meta.graves[Math.floor(Math.random() * meta.graves.length)];
+          shrine = { x: sp[0], y: sp[1], used: false, isOwn: true, grave: ownG };
+        } else {
+          const poolS = DATA.STRANGER_GRAVES || [];
+          const stG = poolS[Math.floor(Math.random() * poolS.length)] || {
+            nameEN: "Unknown First-Legion Captain", nameZH: "無名先鋒軍百夫長",
+            floor, causeKey: "causeStarve", epitaphEN: "They died before they could utter a final word.", epitaphZH: "這人臨死之前沒說上話。"
+          };
+          shrine = { x: sp[0], y: sp[1], used: false, isOwn: false, grave: stG };
+        }
       }
+    }
+
+    // Ultra-rare Easter Egg: Tester's Monument (~8% chance per floor)
+    let monument = null;
+    if (Math.random() < 0.08) {
+      const mp = takeTile(false, 2);
+      if (mp) monument = { x: mp[0], y: mp[1], used: false };
     }
 
     // Chests (1 guaranteed high-tier chest inside locked vault + 2 normal chests with 18% Mimic chance)
@@ -549,7 +571,7 @@
     // Probabilistic Merchant Relic Stock (Floor 4+: 35% chance to stock 1 random relic)
     let shopRelicId = null;
     if (floor >= 4 && Math.random() < 0.35) {
-      const rKeys = Object.keys(DATA.LEGENDARY_GEAR);
+      const rKeys = Object.keys(DATA.LEGENDARY_GEAR).filter(id => !DATA.LEGENDARY_GEAR[id].exclusive);
       shopRelicId = rKeys[Math.floor(Math.random() * rKeys.length)];
     }
 
@@ -681,6 +703,7 @@
         merchant,
         altar,
         shrine,
+        monument,
         chests,
         barrels,
         traps,
@@ -757,6 +780,7 @@
         x: 1,
         y: 1,
         inventory: inv,
+        bagLimit: CFG.BAG_LIMIT,
         gear: [],
         companions: []
       },
@@ -765,6 +789,9 @@
         diff_key: selectedDiff,
         class_id: classId,
         class_name: cfg.name.EN,
+        commander_name: (meta.lastCommanderName || "").trim(),
+        is_debug: !!testerMode,
+        lb_recorded: false,
         floor: 1,
         mapSize: size,
         turns: 0,
@@ -1014,13 +1041,15 @@
     campaign.turns += 1;
     tickCooldownsAndEffects();
 
-    // Hunger drain
-    const drain = campaign.class_name === "Shadow Ranger" ? 1 : 2;
+    // Hunger drain (balanced: normal -1/turn, Ranger -1 every 2 turns)
+    const drain = campaign.class_name === "Shadow Ranger" ? (campaign.turns % 2 === 0 ? 1 : 0) : 1;
     if (campaign.hunger > 0) {
-      campaign.hunger = Math.max(0, campaign.hunger - drain);
-      if (campaign.hunger === 0) addLog(tr("starveWarn"), "log-red");
+      if (drain > 0) {
+        campaign.hunger = Math.max(0, campaign.hunger - drain);
+        if (campaign.hunger === 0) addLog(tr("starveWarn"), "log-red");
+      }
     } else {
-      const starveDmg = 4;
+      const starveDmg = 3;
       player.hp -= starveDmg;
       SFX.hurt();
       addLog(tr("starveDmg", { dmg: starveDmg }), "log-red");
@@ -1136,6 +1165,19 @@
         }
       }
 
+      // Passive Rubber Duck #404 stray gold
+      if (hasGear("rubber_duck") && Math.random() < 0.08) {
+        const dg = gainGold(3 + Math.floor(Math.random() * 6));
+        addLog(tr("duckGoldLog", { gold: dg }), "log-yellow");
+      }
+
+      // Ultra-Rare Tester's Monument
+      if (campaign.monument && !campaign.monument.used && campaign.monument.x === px && campaign.monument.y === py) {
+        openMonumentModal();
+        renderAll();
+        return;
+      }
+
       // Ancestral Gravestone
       if (campaign.shrine && !campaign.shrine.used && campaign.shrine.x === px && campaign.shrine.y === py) {
         openShrineModal();
@@ -1202,7 +1244,7 @@
 
     if (isVault) {
       // Secret Cipher Vault: Rare Relic (F3+ 12%, F7+ 18%, +5% with Vault Sovereign title)
-      const unownedGear = Object.keys(DATA.LEGENDARY_GEAR).filter(id => !player.gear.includes(id));
+      const unownedGear = Object.keys(DATA.LEGENDARY_GEAR).filter(id => !DATA.LEGENDARY_GEAR[id].exclusive && !player.gear.includes(id));
       const relicChance = campaign.floor >= 3
         ? (campaign.floor >= 7 ? 0.18 : 0.12) + (meta.equippedTitle === "connoisseur" ? 0.05 : 0)
         : 0;
@@ -1718,6 +1760,35 @@
       campaign.cooldowns[gearId] = gear.cd;
       campaign.stealthTurns = Math.max(campaign.stealthTurns, 5);
       addLog(tr("voidCloakUse"), "log-teal");
+    } else if (gearId === "rubber_duck") {
+      SFX.sheep();
+      campaign.cooldowns[gearId] = gear.cd;
+      addStress(-15);
+      let count = 0;
+      const dmg = 18 + campaign.floor * 4;
+      for (let i = campaign.roamers.length - 1; i >= 0; i--) {
+        const m = campaign.roamers[i];
+        if (Math.abs(m.x - player.x) + Math.abs(m.y - player.y) <= 3) {
+          m.hp -= dmg;
+          count++;
+          if (m.hp <= 0) {
+            campaign.roamers.splice(i, 1);
+            campaign.kills += 1;
+            gainGold(m.gold);
+            gainExp(28);
+          } else {
+            relocateEntityAway(m);
+          }
+        }
+      }
+      for (const s of campaign.stalkers) {
+        if (Math.abs(s.x - player.x) + Math.abs(s.y - player.y) <= 3) {
+          s.hp = Math.max(1, s.hp - dmg);
+          relocateEntityAway(s);
+          count++;
+        }
+      }
+      addLog(tr("duckUseLog", { count }), "log-yellow");
     }
     renderAll();
   }
@@ -2172,7 +2243,7 @@
       totalGold = gainGold(45 + campaign.floor * 6 + bonusGold);
       totalExp = 65;
       gainExp(totalExp);
-      const unowned = Object.keys(DATA.LEGENDARY_GEAR).filter(id => !player.gear.includes(id));
+      const unowned = Object.keys(DATA.LEGENDARY_GEAR).filter(id => !DATA.LEGENDARY_GEAR[id].exclusive && !player.gear.includes(id));
       if (campaign.floor >= 2 && unowned.length && Math.random() < 0.10) {
         const gId = unowned[Math.floor(Math.random() * unowned.length)];
         equipLegendaryGear(gId);
@@ -2188,7 +2259,7 @@
       totalGold = gainGold(110 + campaign.floor * 15 + bonusGold);
       totalExp = 140;
       gainExp(totalExp);
-      const unownedFoe = Object.keys(DATA.LEGENDARY_GEAR).filter(id => !player.gear.includes(id));
+      const unownedFoe = Object.keys(DATA.LEGENDARY_GEAR).filter(id => !DATA.LEGENDARY_GEAR[id].exclusive && !player.gear.includes(id));
       if (unownedFoe.length && Math.random() < 0.25) {
         const gId = unownedFoe[Math.floor(Math.random() * unownedFoe.length)];
         equipLegendaryGear(gId);
@@ -2953,7 +3024,7 @@
 
     const satchelPanelHtml = `
       <div class="modal-section" style="padding:0.6rem 0.75rem;">
-        <div style="font-size:0.76rem; color:var(--muted); font-weight:700;">🎒 ${tr("marketBagHeader", { cur: player.inventory.length, max: CFG.BAG_LIMIT })}</div>
+        <div style="font-size:0.76rem; color:var(--muted); font-weight:700;">🎒 ${tr("marketBagHeader", { cur: player.inventory.length, max: getBagLimit() })}</div>
         <div class="bag-list" style="margin-top:0.35rem;">${bagChipsHtml}</div>
         ${gearChipsHtml}
       </div>
@@ -2998,8 +3069,15 @@
         `;
       }
     } else {
+      const curMax = getBagLimit();
+      const bagUpgrades = Math.max(0, Math.floor((curMax - CFG.BAG_LIMIT) / 4));
+      const bagMaxed = curMax >= 28;
+      const expandCost = Math.round((90 + bagUpgrades * 55) * discount);
       bodyHtml = `
         <div class="modal-actions">
+          <button class="teal" ${bagMaxed ? "disabled" : ""} onclick="window.AOA.buyBagExpansion(${expandCost}, ${fromCamp})">
+            ${bagMaxed ? tr("bagExpandMax", { max: curMax }) : tr("bagExpandBtn", { cost: expandCost })}
+          </button>
           <button class="purple" onclick="window.AOA.appraiseVials(${fromCamp})">${tr("appraiseBtn")}</button>
           <button class="gold" onclick="window.AOA.gambleDice(${fromCamp})">${tr("gambleBtn")}</button>
         </div>
@@ -3010,7 +3088,7 @@
     m.className = "modal modal-gold";
     m.innerHTML = `
       <h2 class="text-green">${tr("marketTitle", { loc, inf: inflation.toFixed(2) })}</h2>
-      <div style="font-size:0.88rem; color:var(--gold); font-weight:700;">🪙 ${tr("gold")}: ${player.gold} | 🎒 ${player.inventory.length}/${CFG.BAG_LIMIT}</div>
+      <div style="font-size:0.88rem; color:var(--gold); font-weight:700;">🪙 ${tr("gold")}: ${player.gold} | 🎒 ${player.inventory.length}/${getBagLimit()}</div>
       ${satchelPanelHtml}
       <div class="modal-tabs">
         <button class="modal-tab ${tab === "supplies" ? "active" : ""}" onclick="window.AOA.openMarketModal(${fromCamp}, 'supplies')">${tr("tabSupplies")}</button>
@@ -3058,6 +3136,18 @@
     unid.forEach(id => { if (!campaign.identifiedVials.includes(id)) campaign.identifiedVials.push(id); });
     renderAll();
     openMarketModal(fromCamp, "services", tr("appraiseDone"));
+  }
+
+  function buyBagExpansion(cost, fromCamp) {
+    const { player } = gameState;
+    const curMax = getBagLimit();
+    if (curMax >= 28) return;
+    if (player.gold < cost) { SFX.wall(); return openMarketModal(fromCamp, "services", tr("noGoldBag")); }
+    SFX.levelUp();
+    player.gold -= cost;
+    player.bagLimit = curMax + 4;
+    renderAll();
+    openMarketModal(fromCamp, "services", tr("bagExpandDone", { max: player.bagLimit }));
   }
 
   function gambleDice(fromCamp) {
@@ -3264,8 +3354,8 @@
     if (!Array.isArray(data.revealedSlots)) data.revealedSlots = [];
     activeModal = { type: "vaultCipher", data };
 
-    const hintCost = 60 + campaign.floor * 10;
-    const skipCost = 160 + campaign.floor * 25;
+    const hintCost = 140 + campaign.floor * 25;
+    const skipCost = 380 + campaign.floor * 60;
     const left = Math.max(0, data.maxTries - data.history.length);
     const slotsHtml = Array.from({ length: secret.length }, (_, i) => {
       const val = data.guess[i] || "";
@@ -3496,8 +3586,8 @@
     const st = campaign.puzzleStele;
     if (!st || st.solved) return;
     activeModal = { type: "stelePuzzle", data: { note, hintIdx } };
-    const hintCost = 55 + campaign.floor * 8;
-    const skipCost = 150 + campaign.floor * 20;
+    const hintCost = 130 + campaign.floor * 22;
+    const skipCost = 350 + campaign.floor * 55;
     const m = document.getElementById("modal-content");
     m.className = "modal modal-purple";
     m.innerHTML = `
@@ -3621,6 +3711,7 @@
     if (campaign.floor >= 10) {
       showEndingScreen("wanderer", false);
     } else {
+      recordRunToLeaderboard("extract", "");
       showToast(`🌀 +${bankGold} ${tr("gold")} -> ${tr("vaultBtn")}!`, "toast-lore");
       returnToMenu();
     }
@@ -3633,12 +3724,18 @@
     const g = sh.grave;
     const gName = lang === "ZH" ? g.nameZH : g.nameEN;
     const causeTxt = g.causeKey === "causeEnemy" ? tr("causeEnemy", { enemy: g.causeEnemy || "Foe" }) : tr(g.causeKey || "causeStarve");
+    const epitaph = (lang === "ZH" ? (g.epitaphZH || g.epitaph) : (g.epitaphEN || g.epitaph)) || tr("epitaphDefault");
+    const tagTxt = sh.isOwn ? tr("shrineOwnTag") : tr("shrineStrangerTag");
     const m = document.getElementById("modal-content");
     m.className = "modal";
     m.innerHTML = `
-      <h2>${tr("shrineTitle")}</h2>
+      <h2>${tr("shrineTitle")} <span class="region-chip" style="font-size:0.72rem;">${tagTxt}</span></h2>
       <div class="modal-section">
         <p style="font-size:0.88rem;">${tr("shrineDesc", { name: gName, floor: g.floor, cause: causeTxt })}</p>
+        <div class="lore-quote" style="margin-top:0.55rem;">
+          <div style="font-size:0.74rem; color:var(--gold); margin-bottom:0.2rem;">${tr("shrineEpitaphTitle")}</div>
+          「${epitaph}」
+        </div>
       </div>
       <div class="modal-actions">
         <button class="teal" onclick="window.AOA.resolveShrine('pray')">${tr("shrinePray")}</button>
@@ -4019,6 +4116,7 @@
       meta.endings.push(endingId);
       saveMeta();
     }
+    recordRunToLeaderboard("ending", endingId);
     const end = DATA.ENDINGS[endingId];
     activeModal = { type: "endingView", data: { endingId, allowEndless } };
     const m = document.getElementById("modal-content");
@@ -4050,17 +4148,23 @@
     const { campaign } = gameState;
     const cls = DATA.CLASSES[campaign.class_id];
 
-    // Record Ancestral Grave for future runs!
-    meta.graves.unshift({
-      nameEN: `Commander (${cls.name.EN})`,
-      nameZH: `指揮官（${cls.name.ZH}）`,
-      floor: campaign.floor,
-      causeKey,
-      causeEnemy: causeMeta.enemy || "",
-      turns: campaign.turns
-    });
-    if (meta.graves.length > 6) meta.graves.pop();
-    saveMeta();
+    // Record Ancestral Grave & Hall of Fame (skipped if Tester/Debug run)
+    if (!testerMode && !campaign.is_debug) {
+      const customBase = (campaign.commander_name || "").trim();
+      meta.graves.unshift({
+        id: `grave_${Date.now()}`,
+        nameEN: `${customBase || "Commander"} (${cls.name.EN})`,
+        nameZH: `${customBase || "無名指揮官"}（${cls.name.ZH}）`,
+        floor: campaign.floor,
+        causeKey,
+        causeEnemy: causeMeta.enemy || "",
+        epitaph: "",
+        turns: campaign.turns
+      });
+      if (meta.graves.length > 6) meta.graves.pop();
+      saveMeta();
+    }
+    recordRunToLeaderboard("fallen", causeKey === "causeEnemy" ? (causeMeta.enemy || "") : causeKey);
     localStorage.removeItem(CFG.SAVE_KEY);
 
     activeModal = { type: "permadeath", data: { causeKey, causeMeta } };
@@ -4083,11 +4187,478 @@
         </p>
         <p style="margin-top:0.45rem; font-size:0.82rem; color:var(--gold);">${tr("pdPurge")}</p>
       </div>
+      ${(!testerMode && !campaign.is_debug && meta.graves.length) ? `
+        <div class="modal-section">
+          <div style="font-size:0.8rem; color:var(--cyan); font-weight:700; margin-bottom:0.4rem;">${tr("epitaphLabel")}</div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <input id="input-epitaph" class="cmd-name-input" type="text" maxlength="60" placeholder="${tr("epitaphPlaceholder")}" value="${meta.graves[0].epitaph || ""}" />
+            <button class="teal btn-sm" onclick="window.AOA.saveLatestEpitaph()">${tr("epitaphSaveBtn")}</button>
+          </div>
+        </div>
+      ` : ""}
       <div class="modal-actions">
-        <button class="danger" onclick="window.AOA.returnToMenu()">${tr("returnTitleBtn")}</button>
+        <button class="danger" onclick="window.AOA.saveLatestEpitaph(true); window.AOA.returnToMenu()">${tr("returnTitleBtn")}</button>
       </div>
     `;
     document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  /* ==============================
+     COMMANDER NAME, HALL OF FAME & SECRET TESTER CHANNEL
+     ============================== */
+  function setCommanderNameInput(val) {
+    meta.lastCommanderName = (val || "").slice(0, 18);
+    saveMeta();
+  }
+
+  function calculateRunScore(outcome) {
+    if (!gameState) return 0;
+    const { player, campaign } = gameState;
+    const diffMult = campaign.diff_key === "2" ? 1.35 : 1.0;
+    const outcomeBonus = outcome === "ending" ? 800 : (outcome === "extract" ? 250 : 0);
+    const parTurns = Math.max(15, campaign.floor * 32);
+    const speedMult = Math.max(0.65, Math.min(1.40, 1.25 - (campaign.turns / parTurns) * 0.25));
+    const raw =
+      campaign.floor * 150 +
+      campaign.kills * 12 +
+      campaign.crits * 5 +
+      player.gold +
+      player.gear.length * 120 +
+      outcomeBonus;
+    return Math.round(raw * diffMult * speedMult);
+  }
+
+  function recordRunToLeaderboard(outcome, detail = "") {
+    if (!gameState) return;
+    const { player, campaign } = gameState;
+    if (campaign.lb_recorded) return;
+    campaign.lb_recorded = true;
+
+    if (testerMode || campaign.is_debug) {
+      showToast(tr("lbSkippedTester"), "toast-purple");
+      return;
+    }
+
+    const score = calculateRunScore(outcome);
+    const nameStr = (campaign.commander_name || "").trim() || tr("defaultCmdName");
+    const entry = {
+      id: `lb_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+      name: nameStr,
+      classId: campaign.class_id,
+      diffKey: campaign.diff_key,
+      floor: campaign.floor,
+      kills: campaign.kills,
+      gold: player.gold,
+      relics: player.gear.length,
+      turns: campaign.turns,
+      outcome,
+      detail,
+      score,
+      date: new Date().toISOString().slice(0, 10)
+    };
+    meta.leaderboard.push(entry);
+    meta.leaderboard.sort((a, b) => b.score - a.score);
+    if (meta.leaderboard.length > 15) meta.leaderboard.length = 15;
+    saveMeta();
+    showToast(tr("lbRecordedToast", { score }), "");
+  }
+
+  function openLeaderboardModal() {
+    activeModal = { type: "leaderboard", data: {} };
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-gold";
+
+    const listHtml = meta.leaderboard.length
+      ? `<div class="lb-list">${meta.leaderboard.map((e, idx) => {
+          const rank = idx + 1;
+          const rankCls = rank <= 3 ? `rank-${rank}` : "";
+          const medal = rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : `#${rank}`));
+          const clsName = DATA.CLASSES[e.classId] ? DATA.CLASSES[e.classId].name[lang] : e.classId;
+          const diffName = DATA.DIFFICULTIES[e.diffKey] ? DATA.DIFFICULTIES[e.diffKey].name[lang] : e.diffKey;
+          const outLabel = e.outcome === "ending" ? tr("lbOutcomeEnding") : (e.outcome === "extract" ? tr("lbOutcomeExtract") : tr("lbOutcomeFallen"));
+          return `
+            <div class="lb-row ${rankCls}">
+              <div style="display:flex; align-items:center; gap:0.55rem; flex:1; min-width:190px;">
+                <span class="lb-rank-badge mono">${medal}</span>
+                <div>
+                  <div><strong>${e.name}</strong> <span class="text-cyan" style="font-size:0.78rem;">(${clsName})</span></div>
+                  <div class="text-muted mono" style="font-size:0.72rem;">
+                    ${diffName} • F${e.floor} • ⏱️${e.turns}T • ${outLabel} • ⚔️${e.kills} • 🪙${e.gold} • ${e.date}
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.4rem;">
+                <strong class="text-gold mono" style="font-size:0.95rem;">${e.score}</strong>
+                <button class="btn-sm" onclick="window.AOA.copyLeaderboardEntry('${e.id}')">${tr("lbCopyBtn")}</button>
+                ${testerUnlocked ? `<button class="danger btn-sm" onclick="window.AOA.deleteLeaderboardEntry('${e.id}')">${tr("testerDeleteRow")}</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("")}</div>`
+      : `<div class="modal-section text-muted" style="font-size:0.85rem;">${tr("lbEmpty")}</div>`;
+
+    m.innerHTML = `
+      <h2 class="text-gold">${tr("lbTitle")}</h2>
+      <p style="font-size:0.78rem; color:var(--muted);">${tr("lbSub")}</p>
+      ${listHtml}
+      <div class="modal-actions">
+        <button class="primary" onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function copyLeaderboardEntry(id) {
+    const e = meta.leaderboard.find(x => x.id === id);
+    if (!e) return;
+    const clsName = DATA.CLASSES[e.classId] ? DATA.CLASSES[e.classId].name[lang] : e.classId;
+    const diffName = DATA.DIFFICULTIES[e.diffKey] ? DATA.DIFFICULTIES[e.diffKey].name[lang] : e.diffKey;
+    const outLabel = e.outcome === "ending" ? tr("lbOutcomeEnding") : (e.outcome === "extract" ? tr("lbOutcomeExtract") : tr("lbOutcomeFallen"));
+    const txt = `[${tr("title")}] ${e.name} (${clsName}) | ${diffName} | Floor ${e.floor} | ${e.turns} Turns | ${outLabel} | Score: ${e.score}`;
+    try {
+      navigator.clipboard.writeText(txt);
+      showToast(tr("lbCopiedToast"), "toast-lore");
+    } catch (_) {
+      window.prompt("Copy:", txt);
+    }
+  }
+
+  function deleteLeaderboardEntry(id) {
+    if (!testerUnlocked) return;
+    meta.leaderboard = meta.leaderboard.filter(x => x.id !== id);
+    saveMeta();
+    renderAll();
+    openLeaderboardModal();
+  }
+
+  /* Secret Tester / Debug Channel (Hidden from normal players) */
+  function handleTitleSecretTap() {
+    titleTapCount += 1;
+    if (titleTapTimer) clearTimeout(titleTapTimer);
+    if (titleTapCount >= 5) {
+      titleTapCount = 0;
+      openTesterModal();
+      return;
+    }
+    titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 2200);
+  }
+
+  function openTesterModal(errNote = "") {
+    if (!testerUnlocked) {
+      activeModal = { type: "testerPass", data: { errNote } };
+      const m = document.getElementById("modal-content");
+      m.className = "modal modal-purple";
+      m.innerHTML = `
+        <h2 class="text-magenta">${tr("testerPassTitle")}</h2>
+        <p style="font-size:0.82rem; color:var(--muted);">${tr("testerPassDesc")}</p>
+        ${errNote ? `<div class="modal-section text-red" style="font-size:0.82rem;">${errNote}</div>` : ""}
+        <div class="modal-section">
+          <input id="tester-pass-input" class="cmd-name-input mono" style="width:100%;" type="password" placeholder="${tr("testerPassPlaceholder")}" />
+        </div>
+        <div class="modal-actions">
+          <button class="purple" onclick="window.AOA.submitTesterPasscode()">${tr("testerPassUnlock")}</button>
+          <button onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
+        </div>
+      `;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+      setTimeout(() => {
+        const inp = document.getElementById("tester-pass-input");
+        if (inp) {
+          inp.focus();
+          inp.addEventListener("keydown", e => { if (e.key === "Enter") submitTesterPasscode(); });
+        }
+      }, 20);
+      return;
+    }
+
+    activeModal = { type: "tester", data: {} };
+    const inRun = !!gameState;
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-purple";
+    m.innerHTML = `
+      <h2 class="text-magenta">${tr("testerTitle")}</h2>
+      <div class="modal-section" style="border-color:${testerMode ? "var(--green)" : "var(--border)"};">
+        <div style="font-size:0.84rem; font-weight:700; color:${testerMode ? "var(--green)" : "var(--muted)"};">
+          ${testerMode ? tr("testerModeOn") : tr("testerModeOff")}
+        </div>
+        <div style="margin-top:0.5rem;">
+          <button class="${testerMode ? "success" : "purple"} btn-sm" onclick="window.AOA.toggleTesterMode()">${tr("testerToggleBtn")}</button>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div style="font-size:0.78rem; color:var(--cyan); font-weight:700;">${tr("testerSectionTools")}</div>
+        ${inRun ? `
+          <div class="tester-grid">
+            <button class="success btn-sm" onclick="window.AOA.testerHealFull()">${tr("testerHealBtn")}</button>
+            <button class="gold btn-sm" onclick="window.AOA.testerGiveResources()">${tr("testerGoldBtn")}</button>
+            <button class="primary btn-sm" onclick="window.AOA.testerRevealMap()">${tr("testerMapBtn")}</button>
+            <button class="purple btn-sm" onclick="window.AOA.testerGiveRelic()">${tr("testerRelicBtn")}</button>
+            <button class="teal btn-sm" onclick="window.AOA.testerSpawnAlly()">${tr("testerAllyBtn")}</button>
+            <button class="gold btn-sm" onclick="window.AOA.testerSpawnMonument()">${tr("testerSpawnTmBtn")}</button>
+          </div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-top:0.65rem;">${tr("testerJumpLabel")}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.3rem;">
+            ${[1, 4, 6, 8, 10, 12, 13].map(fl => `<button class="btn-sm mono" onclick="window.AOA.testerJumpFloor(${fl})">F${fl}</button>`).join("")}
+          </div>
+        ` : `<div class="text-muted" style="font-size:0.8rem; margin-top:0.35rem;">${tr("testerNoRun")}</div>`}
+      </div>
+      <div class="modal-actions">
+        <button class="danger" onclick="window.AOA.testerClearLeaderboard()">${tr("testerCleanLb")}</button>
+        <button onclick="window.AOA.testerHideChannel()">${tr("testerExitSession")}</button>
+        <button class="primary" onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function submitTesterPasscode() {
+    const inp = document.getElementById("tester-pass-input");
+    const val = (inp ? inp.value : "").trim().toUpperCase();
+    if (val === "AURELIA" || val === "DEBUG") {
+      testerUnlocked = true;
+      testerMode = true;
+      sessionStorage.setItem("aoa_tester_unlocked", "1");
+      sessionStorage.setItem("aoa_tester_mode", "1");
+      if (gameState) gameState.campaign.is_debug = true;
+      SFX.levelUp();
+      renderAll();
+      openTesterModal();
+    } else {
+      SFX.wall();
+      openTesterModal(tr("testerPassWrong"));
+    }
+  }
+
+  function toggleTesterMode() {
+    if (!testerUnlocked) return;
+    testerMode = !testerMode;
+    sessionStorage.setItem("aoa_tester_mode", testerMode ? "1" : "0");
+    if (testerMode && gameState) gameState.campaign.is_debug = true;
+    SFX.step();
+    renderAll();
+    openTesterModal();
+  }
+
+  function markDebugRun() {
+    testerMode = true;
+    sessionStorage.setItem("aoa_tester_mode", "1");
+    if (gameState) gameState.campaign.is_debug = true;
+  }
+
+  function testerHealFull() {
+    if (!testerUnlocked || !gameState) return;
+    markDebugRun();
+    gameState.player.hp = gameState.player.max_hp;
+    gameState.campaign.hunger = gameState.campaign.max_hunger;
+    gameState.campaign.stress = 0;
+    gameState.campaign.affliction = null;
+    SFX.heal();
+    renderAll();
+    openTesterModal();
+  }
+
+  function testerGiveResources() {
+    if (!testerUnlocked || !gameState) return;
+    markDebugRun();
+    gameState.player.gold += 500;
+    gameState.campaign.attr_points += 3;
+    gameState.campaign.talent_points += 3;
+    SFX.chest();
+    renderAll();
+    openTesterModal();
+  }
+
+  function testerRevealMap() {
+    if (!testerUnlocked || !gameState) return;
+    markDebugRun();
+    const { campaign } = gameState;
+    const all = [];
+    for (let y = 0; y < campaign.mapSize; y++) for (let x = 0; x < campaign.mapSize; x++) all.push(`${x},${y}`);
+    campaign.explored = all;
+    campaign.traps.forEach(t => { t.revealed = true; });
+    SFX.portal();
+    renderAll();
+    openTesterModal();
+  }
+
+  function testerGiveRelic() {
+    if (!testerUnlocked || !gameState) return;
+    markDebugRun();
+    const unowned = Object.keys(DATA.LEGENDARY_GEAR).filter(id => !gameState.player.gear.includes(id));
+    if (unowned.length) {
+      equipLegendaryGear(unowned[Math.floor(Math.random() * unowned.length)]);
+      SFX.levelUp();
+    }
+    renderAll();
+    openTesterModal();
+  }
+
+  function testerSpawnAlly() {
+    if (!testerUnlocked || !gameState) return;
+    markDebugRun();
+    const { player, campaign } = gameState;
+    const tpl = DATA.COMPANIONS[Math.floor(Math.random() * DATA.COMPANIONS.length)];
+    const fl = Math.max(4, campaign.floor);
+    const hp = Math.round(tpl.hpBase + fl * tpl.hpScale);
+    const atk = Math.round(tpl.atkBase + fl * tpl.atkScale);
+    campaign.strays = campaign.strays || [];
+    campaign.strays.push({
+      uid: `dbg_ally_${Date.now()}`,
+      id: tpl.id,
+      icon: tpl.icon,
+      name: tpl.name,
+      role: tpl.role,
+      x: player.x,
+      y: player.y,
+      hp,
+      maxHp: hp,
+      atk,
+      pierce: !!tpl.pierce,
+      range: tpl.range || 1,
+      upkeepGold: tpl.upkeepGold,
+      upkeepHunger: tpl.upkeepHunger
+    });
+    SFX.chest();
+    closeModal();
+    openStrayModal(campaign.strays[campaign.strays.length - 1].uid);
+    renderAll();
+  }
+
+  function testerJumpFloor(targetFloor) {
+    if (!testerUnlocked || !gameState) return;
+    markDebugRun();
+    const { player, campaign } = gameState;
+    const diffCfg = getDiffCfg(campaign);
+    campaign.floor = targetFloor;
+    campaign.boss_defeated = false;
+    campaign.uiDevoured = { map: false, hp: false, devouredBy: null };
+    campaign.shop_buys_left = getShopQuotaMax(campaign);
+    player.x = 1;
+    player.y = 1;
+    const { size, grid, entities } = generateFloor(targetFloor, diffCfg);
+    campaign.mapSize = size;
+    campaign.explored = ["1,1"];
+    gameState.dungeon = grid;
+    Object.assign(campaign, entities);
+    updateExplored();
+    SFX.portal();
+    closeModal();
+    renderAll();
+  }
+
+  function testerClearLeaderboard() {
+    if (!testerUnlocked) return;
+    meta.leaderboard = [];
+    saveMeta();
+    SFX.boom();
+    showToast(tr("testerCleanLbDone"), "toast-purple");
+    renderAll();
+    openTesterModal();
+  }
+
+  function saveLatestEpitaph(silent = false) {
+    const inp = document.getElementById("input-epitaph");
+    if (!inp || !meta.graves || !meta.graves.length) return;
+    const txt = inp.value.trim().slice(0, 60);
+    meta.graves[0].epitaph = txt;
+    saveMeta();
+    if (!silent) {
+      SFX.chest();
+      showToast(tr("epitaphSavedToast"), "toast-lore");
+    }
+  }
+
+  /* Ultra-Rare Easter Egg: Tester's Monument (Rock-Paper-Scissors) */
+  function openMonumentModal(resultMsg = "", finished = false) {
+    activeModal = { type: "monument", data: { resultMsg, finished } };
+    const m = document.getElementById("modal-content");
+    m.className = "modal modal-purple";
+    m.innerHTML = `
+      <h2 class="text-gold">${tr("tmTitle")}</h2>
+      <div class="lore-quote">${tr("tmIntro")}</div>
+      ${resultMsg ? `<div class="modal-section" style="font-size:0.86rem; border-color:var(--gold);">${resultMsg}</div>` : ""}
+      ${!finished ? `
+        <div class="modal-actions-row">
+          <button class="primary" onclick="window.AOA.playMonumentRps('rock')">${tr("tmRock")}</button>
+          <button class="gold" onclick="window.AOA.playMonumentRps('paper')">${tr("tmPaper")}</button>
+          <button class="purple" onclick="window.AOA.playMonumentRps('scissors')">${tr("tmScissors")}</button>
+        </div>
+      ` : ""}
+      <div class="modal-actions">
+        <button class="primary" onclick="window.AOA.closeModal()">${tr("closeBtn")}</button>
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function playMonumentRps(choice) {
+    const { player, campaign } = gameState;
+    const opts = ["rock", "paper", "scissors"];
+    const ai = opts[Math.floor(Math.random() * 3)];
+    const labelOf = c => c === "rock" ? tr("tmRock") : (c === "paper" ? tr("tmPaper") : tr("tmScissors"));
+
+    if (choice === ai) {
+      SFX.step();
+      return openMonumentModal(tr("tmTie", { p: labelOf(choice), m: labelOf(ai) }), false);
+    }
+
+    const win = (choice === "rock" && ai === "scissors") || (choice === "paper" && ai === "rock") || (choice === "scissors" && ai === "paper");
+    if (campaign.monument) campaign.monument.used = true;
+
+    if (win) {
+      const giveRelic = !hasGear("rubber_duck") && Math.random() < 0.45;
+      if (giveRelic) {
+        SFX.levelUp();
+        equipLegendaryGear("rubber_duck");
+        const msg = tr("tmWinRelic", { p: labelOf(choice), m: labelOf(ai), gear: HELPERS.getItemName("rubber_duck", lang) });
+        addLog(msg, "log-yellow");
+        renderAll();
+        return openMonumentModal(msg, true);
+      } else {
+        SFX.heal();
+        player.hp = Math.min(player.max_hp, player.hp + Math.round(player.max_hp * 0.70));
+        campaign.hunger = Math.min(campaign.max_hunger, campaign.hunger + 60);
+        addStress(-40);
+        const msg = tr("tmWinBless", { p: labelOf(choice), m: labelOf(ai) });
+        addLog(msg, "log-green");
+        renderAll();
+        return openMonumentModal(msg, true);
+      }
+    } else {
+      SFX.sheep();
+      if (Math.random() < 0.60) {
+        addToBag("Ration");
+        const msg = tr("tmLoseRation", { p: labelOf(choice), m: labelOf(ai) });
+        addLog(msg, "log-yellow");
+        renderAll();
+        return openMonumentModal(msg, true);
+      } else {
+        const msg = tr("tmLoseLaugh", { p: labelOf(choice), m: labelOf(ai) });
+        addLog(msg, "log-magenta");
+        renderAll();
+        return openMonumentModal(msg, true);
+      }
+    }
+  }
+
+  function testerSpawnMonument() {
+    if (!testerUnlocked || !gameState) return;
+    markDebugRun();
+    const { player, campaign } = gameState;
+    campaign.monument = { x: player.x, y: player.y, used: false };
+    SFX.portal();
+    closeModal();
+    openMonumentModal();
+    renderAll();
+  }
+
+  function testerHideChannel() {
+    testerUnlocked = false;
+    testerMode = false;
+    sessionStorage.removeItem("aoa_tester_unlocked");
+    sessionStorage.removeItem("aoa_tester_mode");
+    closeModal();
+    renderAll();
   }
 
   /* Meta Modals: Vault, Archive, Nemesis, Achievements */
@@ -4347,6 +4918,9 @@
     else if (type === "vaultCipher") openVaultCipherModal(data);
     else if (type === "stelePuzzle") openStelePuzzleModal(data.note, data.hintIdx);
     else if (type === "stray") openStrayModal(data.uid);
+    else if (type === "leaderboard") openLeaderboardModal();
+    else if (type === "monument") openMonumentModal(data.resultMsg, data.finished);
+    else if (type === "tester" || type === "testerPass") openTesterModal(data.errNote || "");
   }
 
   function closeModal() {
@@ -4382,6 +4956,12 @@
     $("lbl-nemesis").textContent = tr("nemesisBtn");
     $("nemesis-count").textContent = meta.nemeses.length;
     $("lbl-ach").textContent = tr("achBtn");
+    if ($("lbl-rank")) $("lbl-rank").textContent = tr("rankBtn");
+    if ($("rank-count")) $("rank-count").textContent = meta.leaderboard.length;
+    if ($("btn-tester-pill")) {
+      $("btn-tester-pill").classList.toggle("hidden", !testerUnlocked);
+      $("btn-tester-pill").textContent = testerMode ? "🧪 TESTER: ON" : "🧪 TESTER: OFF";
+    }
     if ($("lbl-codex")) $("lbl-codex").textContent = tr("codexBtn");
     $("ach-count").textContent = `${meta.achievements.length}/${Object.keys(DATA.ACHIEVEMENTS).length}`;
     $("btn-lang").textContent = tr("langBtn");
@@ -4396,6 +4976,12 @@
       $("btn-menu").classList.add("hidden");
 
       $("menu-heading").textContent = tr("menuHeading");
+      if ($("lbl-cmd-name")) $("lbl-cmd-name").textContent = tr("cmdNameLabel");
+      const cmdInp = $("input-cmd-name");
+      if (cmdInp) {
+        cmdInp.placeholder = tr("cmdNamePlaceholder");
+        if (document.activeElement !== cmdInp) cmdInp.value = meta.lastCommanderName || "";
+      }
       $("menu-desc").textContent = tr("menuDesc");
       $("btn-resume").classList.toggle("hidden", !localStorage.getItem(CFG.SAVE_KEY));
       $("btn-guide-toggle").textContent = guideOpen ? tr("guideToggleHide") : tr("guideToggleShow");
@@ -4476,7 +5062,7 @@
     document.body.classList.toggle("hp-blind-critical", !!uiDev.hp && (player.hp / player.max_hp <= 0.35));
 
     // HUD Box 1: Class, Title, HP
-    $("hud-class").textContent = `Lv.${campaign.level} ${DATA.CLASSES[campaign.class_id].name[lang]}`;
+    $("hud-class").textContent = `Lv.${campaign.level} ${getCommanderName(campaign)}`;
     const tObj = DATA.TITLES[meta.equippedTitle] || DATA.TITLES.novice;
     $("hud-title-pill").textContent = `🎖️ ${tObj.name[lang]}`;
     const stEl = $("hud-floor-status");
@@ -4664,6 +5250,8 @@
             cls = "tile tile-puzzle"; icon = "🗿"; code = "Q";
           } else if (campaign.strays && campaign.strays.some(s => s.x === x && s.y === y)) {
             cls = "tile tile-ally"; icon = "🤝"; code = "A";
+          } else if (campaign.monument && !campaign.monument.used && campaign.monument.x === x && campaign.monument.y === y) {
+            cls = "tile tile-monument"; icon = "🏛️"; code = "TM";
           } else if (campaign.shrine && !campaign.shrine.used && campaign.shrine.x === x && campaign.shrine.y === y) {
             cls = "tile tile-shrine"; icon = "🪦"; code = "🪦";
           } else if (campaign.altar && campaign.altar.x === x && campaign.altar.y === y) {
@@ -4711,7 +5299,9 @@
     }
     gridEl.innerHTML = cells;
 
-    // Legend
+    // Collapsible Legend
+    if ($("btn-legend-toggle")) $("btn-legend-toggle").textContent = legendOpen ? tr("legendToggleHide") : tr("legendToggleShow");
+    $("legend-grid").classList.toggle("hidden", !legendOpen);
     $("legend-grid").innerHTML = DATA.LEGEND_ITEMS.map(item => `
       <div class="legend-pill">
         <span class="legend-code" style="background:${item.bg}; color:${item.fg};">${item.code}</span>
@@ -4772,7 +5362,7 @@
     // Clickable Bag Items (with Mystery Vial identification state)
     $("lbl-bag").textContent = tr("bagTitle");
     $("bag-count").textContent = player.inventory.length;
-    $("bag-limit").textContent = CFG.BAG_LIMIT;
+    $("bag-limit").textContent = getBagLimit();
     $("bag-list").innerHTML = player.inventory.length
       ? player.inventory.map((id, idx) => {
           const isVial = DATA.MYSTERY_VIALS.some(v => v.id === id);
@@ -4804,6 +5394,11 @@
      KEYBOARD CONTROLS & PUBLIC API
      ============================== */
   window.addEventListener("keydown", e => {
+    if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === "D") {
+      e.preventDefault();
+      openTesterModal();
+      return;
+    }
     if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
     const k = e.key.toUpperCase();
     if (k === "L") return window.AOA.toggleLang();
@@ -4845,6 +5440,11 @@
     },
     toggleGuide() {
       guideOpen = !guideOpen;
+      SFX.step();
+      renderAll();
+    },
+    toggleLegend() {
+      legendOpen = !legendOpen;
       SFX.step();
       renderAll();
     },
@@ -4910,6 +5510,27 @@
     recruitStray,
     refuseStray,
     abandonCompanion,
+    setCommanderNameInput,
+    openLeaderboardModal,
+    copyLeaderboardEntry,
+    deleteLeaderboardEntry,
+    handleTitleSecretTap,
+    openTesterModal,
+    submitTesterPasscode,
+    toggleTesterMode,
+    testerHealFull,
+    testerGiveResources,
+    testerRevealMap,
+    testerGiveRelic,
+    testerSpawnAlly,
+    testerJumpFloor,
+    testerClearLeaderboard,
+    testerSpawnMonument,
+    testerHideChannel,
+    buyBagExpansion,
+    saveLatestEpitaph,
+    openMonumentModal,
+    playMonumentRps,
     closeModal,
     init() {
       renderAll();
