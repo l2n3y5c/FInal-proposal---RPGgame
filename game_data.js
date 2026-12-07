@@ -28,8 +28,8 @@ window.GAME_DATA = {
       "escape_hunter": 0.58,
       "stress_mult": 1.0,
       "desc": {
-        "EN": "12-floor campaign + Endless Abyss. Enemies scale by depth, Stalkers multiply at Floor 4, FOE patrols from Floor 2, and supplies are rationed.",
-        "ZH": "十二層主線與無盡深淵。魔物隨深度強化、第 2 層起巡邏強敵現身、第 4 層起多名獵手合圍、每層補給限量配給。"
+        "EN": "12-floor campaign + Endless Abyss. Tougher high-floor enemies with armor & combat intents, Rune Cipher vaults, rare Relics, and 1 free Ration per floor.",
+        "ZH": "十二層主線與無盡深淵。高層魔物具備厚血護甲與意圖預告、密室設有符文密碼鎖、神裝極為稀有；每進入新層自動配發 1 份乾糧。"
       }
     },
     "2": {
@@ -38,7 +38,7 @@ window.GAME_DATA = {
         "EN": "Nightmare",
         "ZH": "惡夢模式"
       },
-      "stat_mult": 1.25,
+      "stat_mult": 1.3,
       "shop_quota": 1,
       "hunter_frenzy_floor": 3,
       "miasma_floor": 4,
@@ -49,8 +49,8 @@ window.GAME_DATA = {
       "escape_hunter": 0.45,
       "stress_mult": 1.3,
       "desc": {
-        "EN": "1.25× foe strength, faster stress buildup, 1 shop buy per bastion, Floor 3 Stalker bloodlust, and Floor 4 Cursed Miasma.",
-        "ZH": "敵人血攻 1.25 倍、理智壓力累積加快、每層限購 1 件補給、第 3 層獵手狂熱、第 4 層深淵瘴氣。"
+        "EN": "1.30× enemy strength, heavier armor, faster stress buildup, 1 shop buy per floor, Floor 3 Stalker bloodlust & Floor 4 Miasma.",
+        "ZH": "敵人血攻 1.30 倍且護甲更厚、理智壓力累積加快、每層限購 1 件補給、第 3 層獵手狂熱、第 4 層深淵瘴氣。"
       }
     }
   },
@@ -283,7 +283,7 @@ window.GAME_DATA = {
       {
         "id": "v_shield",
         "type": "active",
-        "maxLv": 2,
+        "maxLv": 4,
         "cd": 3,
         "inCombat": true,
         "name": {
@@ -291,14 +291,14 @@ window.GAME_DATA = {
           "ZH": "誓約盾牆"
         },
         "desc": {
-          "EN": "Active (Combat): Brace for 2 turns, cutting damage taken by 55%/70% and reflecting 35%/50%.",
-          "ZH": "主動（戰鬥）：架盾 2 回合，減免 55%/70% 傷害並反彈 35%/50% 傷害。"
+          "EN": "Active (Combat): Brace 2 turns, cutting damage by 40%/50%/60%/70% & reflecting 20%/30%/40%/50%.",
+          "ZH": "主動（戰鬥）：架盾 2 回合，減免 40%/50%/60%/70% 傷害並反彈 20%/30%/40%/50% 傷害。"
         }
       },
       {
         "id": "v_oath",
         "type": "active",
-        "maxLv": 2,
+        "maxLv": 4,
         "cd": 2,
         "inCombat": true,
         "name": {
@@ -306,34 +306,34 @@ window.GAME_DATA = {
           "ZH": "破誓重斬"
         },
         "desc": {
-          "EN": "Active (Combat): Heavy STR blow (1.5×/1.85× ATK); deals +40% extra damage when below 50% HP.",
-          "ZH": "主動（戰鬥）：力量重擊（1.5/1.85 倍傷害），生命低於一半時再增傷 40%。"
+          "EN": "Active (Combat): Heavy STR blow (1.25×/1.45×/1.65×/1.85× ATK); +30% extra damage below 50% HP.",
+          "ZH": "主動（戰鬥）：力量重擊（1.25/1.45/1.65/1.85 倍傷害），生命低於一半時再增傷 30%。"
         }
       },
       {
         "id": "v_fortitude",
         "type": "passive",
-        "maxLv": 2,
+        "maxLv": 4,
         "name": {
           "EN": "Bastion Plate",
           "ZH": "要塞重鎧"
         },
         "desc": {
-          "EN": "Passive: Lv1 +30 Max HP | Lv2 +60 Max HP and -35% trap damage.",
-          "ZH": "被動：Lv1 最大生命 +30｜Lv2 最大生命 +60 且陷阱傷害減免 35%。"
+          "EN": "Passive: +15 Max HP & -10% trap damage per level (up to +60 HP, -40% trap dmg).",
+          "ZH": "被動：每級最大生命 +15、陷阱傷害減免 10%（滿級 +60 生命、減免 40% 陷阱傷）。"
         }
       },
       {
         "id": "v_resolve",
         "type": "passive",
-        "maxLv": 2,
+        "maxLv": 4,
         "name": {
           "EN": "Unbroken Vow",
           "ZH": "不屈誓言"
         },
         "desc": {
-          "EN": "Passive: Lv1 -6 Stress on kill | Lv2 -10 Stress & +12 HP on kill.",
-          "ZH": "被動：Lv1 擊殺降壓 6 點｜Lv2 擊殺降壓 10 點並額外回血 12 點。"
+          "EN": "Passive: -3/-5/-7/-10 Stress on kill; Lv3/Lv4 also restore +6/+12 HP on kill.",
+          "ZH": "被動：擊殺降壓 3/5/7/10 點；Lv3/Lv4 額外回血 6/12 點。"
         }
       }
     ],
@@ -341,7 +341,7 @@ window.GAME_DATA = {
       {
         "id": "r_smoke",
         "type": "active",
-        "maxLv": 2,
+        "maxLv": 4,
         "cd": 4,
         "inCombat": false,
         "name": {
@@ -349,14 +349,14 @@ window.GAME_DATA = {
           "ZH": "煙霧遁形"
         },
         "desc": {
-          "EN": "Active (Explore): Vanish in stealth for 2/3 turns, breaking Stalker & FOE pursuit and guaranteeing Ambush.",
-          "ZH": "主動（探索）：隱入煙霧 2/3 回合，甩開獵手與處刑者視線，並必定觸發背刺伏擊。"
+          "EN": "Active (Explore): Stealth 1/2/2/3 turns (CD 5/4/4/3), breaking pursuit & guaranteeing Ambush.",
+          "ZH": "主動（探索）：潛行 1/2/2/3 回合（冷卻 5/4/4/3），甩開追兵並必定觸發背刺伏擊。"
         }
       },
       {
         "id": "r_snipe",
         "type": "active",
-        "maxLv": 2,
+        "maxLv": 4,
         "cd": 3,
         "inCombat": true,
         "name": {
@@ -364,34 +364,34 @@ window.GAME_DATA = {
           "ZH": "穿甲狙擊"
         },
         "desc": {
-          "EN": "Active (Combat): Guaranteed critical strike scaling with AGI (1.7×/2.1× ATK) that ignores armor.",
-          "ZH": "主動（戰鬥）：無視敵方防禦的必中暴擊（1.7/2.1 倍傷害），受敏捷加成。"
+          "EN": "Active (Combat): Armor-piercing shot (1.20×/1.35×/1.50×/1.65× ATK, AGI-scaled) with +20% Crit chance.",
+          "ZH": "主動（戰鬥）：無視護甲狙擊（1.20/1.35/1.50/1.65 倍傷害，受敏捷加成），暴擊率額外 +20%。"
         }
       },
       {
         "id": "r_keen",
         "type": "passive",
-        "maxLv": 2,
+        "maxLv": 4,
         "name": {
           "EN": "Trap Intuition",
           "ZH": "險境直覺"
         },
         "desc": {
-          "EN": "Passive: Lv1 +10% Dodge & longer trap flash | Lv2 +18% Dodge & +1 Vision.",
-          "ZH": "被動：Lv1 閃避 +10% 且延長陷阱閃現｜Lv2 閃避 +18% 且視野 +1 格。"
+          "EN": "Passive: +5%/+10%/+14%/+18% Dodge; Lv2+ longer trap flash; Lv4 +1 Vision.",
+          "ZH": "被動：閃避 +5%/10%/14%/18%；Lv2 起延長陷阱閃現；Lv4 視野 +1 格。"
         }
       },
       {
         "id": "r_scav",
         "type": "passive",
-        "maxLv": 2,
+        "maxLv": 4,
         "name": {
           "EN": "Shadow Plunder",
           "ZH": "暗影掠奪"
         },
         "desc": {
-          "EN": "Passive: Lv1 +15 Gold/kill & +20% Ambush dmg | Lv2 +25 Gold/kill & +40% Ambush dmg.",
-          "ZH": "被動：Lv1 擊殺 +15 金幣且伏擊增傷 20%｜Lv2 擊殺 +25 金幣且伏擊增傷 40%。"
+          "EN": "Passive: +8/+14/+20/+26 Gold/kill & +10%/+20%/+30%/+40% Ambush damage.",
+          "ZH": "被動：擊殺 +8/14/20/26 金幣，伏擊傷害額外 +10%/20%/30%/40%。"
         }
       }
     ],
@@ -399,7 +399,7 @@ window.GAME_DATA = {
       {
         "id": "a_acid",
         "type": "active",
-        "maxLv": 2,
+        "maxLv": 4,
         "cd": 2,
         "inCombat": true,
         "name": {
@@ -407,14 +407,14 @@ window.GAME_DATA = {
           "ZH": "腐蝕酸瓶"
         },
         "desc": {
-          "EN": "Active (Combat): INT-scaled acid burn (1.4×/1.75×) that weakens enemy ATK by 25%/35% for the fight.",
-          "ZH": "主動（戰鬥）：智力腐蝕傷害（1.4/1.75 倍），並使敵人本戰攻擊力降低 25%/35%。"
+          "EN": "Active (Combat): Piercing acid (1.15×/1.35×/1.55×/1.75×, INT-scaled) & weakens foe ATK by 15%/22%/29%/35%.",
+          "ZH": "主動（戰鬥）：破甲酸液（1.15/1.35/1.55/1.75 倍，受智力加成），並削弱敵人攻擊 15%/22%/29%/35%。"
         }
       },
       {
         "id": "a_incense",
         "type": "active",
-        "maxLv": 2,
+        "maxLv": 4,
         "cd": 4,
         "inCombat": false,
         "name": {
@@ -422,34 +422,34 @@ window.GAME_DATA = {
           "ZH": "安神煉香"
         },
         "desc": {
-          "EN": "Active (Explore): Soothe 32/48 Stress (+INT) and clear Affliction if Stress drops below 70.",
-          "ZH": "主動（探索）：大幅降低 32/48 點壓力（受智力加成），壓力降至 70 以下即解除崩潰。"
+          "EN": "Active (Explore): Soothe 20/30/40/50 Stress (+INT) and clear Affliction below 70 Stress.",
+          "ZH": "主動（探索）：降低 20/30/40/50 點壓力（受智力加成），壓力低於 70 即解除崩潰。"
         }
       },
       {
         "id": "a_transmute",
         "type": "passive",
-        "maxLv": 2,
+        "maxLv": 4,
         "name": {
           "EN": "Golden Alembic",
           "ZH": "點金蒸餾器"
         },
         "desc": {
-          "EN": "Passive: Lv1 +1 Shop Quota & auto-appraise vials | Lv2 2× Stronghold Tribute & +15% Potion heal.",
-          "ZH": "被動：Lv1 每層限購 +1 且自動鑑定未知藥瓶｜Lv2 堡壘稅收翻倍且藥水補血 +15%。"
+          "EN": "Passive: Lv1 Auto-appraise vials | Lv2 +1 Shop Quota | Lv3 +20% Potion heal | Lv4 1.6× Tribute.",
+          "ZH": "被動：Lv1 自動鑑定藥瓶｜Lv2 限購 +1｜Lv3 藥水補血 +20%｜Lv4 堡壘稅收 1.6 倍。"
         }
       },
       {
         "id": "a_ward",
         "type": "passive",
-        "maxLv": 2,
+        "maxLv": 4,
         "name": {
           "EN": "Hermetic Ward",
           "ZH": "秘術護幕"
         },
         "desc": {
-          "EN": "Passive: Lv1 -25% Stress taken | Lv2 -40% Stress taken & +15 Max HP.",
-          "ZH": "被動：Lv1 理智壓力減免 25%｜Lv2 理智壓力減免 40% 且最大生命 +15。"
+          "EN": "Passive: -12%/-22%/-32%/-40% Stress taken; Lv3/Lv4 also grant +10/+20 Max HP.",
+          "ZH": "被動：理智壓力減免 12%/22%/32%/40%；Lv3/Lv4 額外最大生命 +10/+20。"
         }
       }
     ]
@@ -627,7 +627,7 @@ window.GAME_DATA = {
   "LEGENDARY_GEAR": {
     "ash_cleaver": {
       "id": "ash_cleaver",
-      "price": 155,
+      "price": 520,
       "type": "active",
       "cd": 6,
       "icon": "🔱",
@@ -638,11 +638,23 @@ window.GAME_DATA = {
       "desc": {
         "EN": "Active (CD 6): Incinerates all nearby Goblins & Shadow Stalkers within 2 tiles, and blasts Bosses/FOEs for heavy damage.",
         "ZH": "主動（冷卻 6 回合）：瞬間焚滅周圍 2 格內所有哥布林與暗影獵手，並重創領主與處刑者。"
+      },
+      "obtain": {
+        "EN": "Floor 4+ Merchants (35% stock chance, 1 random relic), Floor 3+ Secret Vault Chests (12–18%), Floor 2+ Mimics (10%), or Abyssal Executioner FOE (25%).",
+        "ZH": "第 4 層起黑市／軍需官機率進貨（每層 35% 機率隨機上架 1 件）、第 3 層起密室密碼寶庫（12～18%）、第 2 層起擬態怪（10%）或擊殺處刑者 FOE（25%）。"
+      },
+      "tip": {
+        "EN": "Drop a Noise Decoy Stone to pull multiple foes and Shadow Stalkers within 2 tiles, then sweep them all in one burst.",
+        "ZH": "搭配【噪音誘餌石】將周圍魔物與多名暗影獵手聚攏至 2 格內，再開杖一口氣焚滅收割大量經驗與金幣。"
+      },
+      "lore": {
+        "EN": "Forged from a shattered Rift Spire rod; its cinders still remember the first siege of the Border Garrison.",
+        "ZH": "以初代裂隙法陣的斷裂導桿重鑄而成，杖端餘燼至今仍迴盪著邊境初戰的烈焰。"
       }
     },
     "void_cloak": {
       "id": "void_cloak",
-      "price": 145,
+      "price": 460,
       "type": "active",
       "cd": 8,
       "icon": "🧥",
@@ -653,11 +665,23 @@ window.GAME_DATA = {
       "desc": {
         "EN": "Active (CD 8): Become unseen for 5 turns. Shadow Stalkers & Executioners lose your scent, and your next strike is an Ambush.",
         "ZH": "主動（冷卻 8 回合）：進入 5 回合潛行狀態，獵手與處刑者徹底失去目標，且下次接敵必觸發背刺伏擊。"
+      },
+      "obtain": {
+        "EN": "Floor 4+ Merchants (35% stock chance, 1 random relic), Floor 3+ Secret Vault Chests (12–18%), Floor 2+ Mimics (10%), or Abyssal Executioner FOE (25%).",
+        "ZH": "第 4 層起黑市／軍需官機率進貨（每層 35% 機率隨機上架 1 件）、第 3 層起密室密碼寶庫（12～18%）、第 2 層起擬態怪（10%）或擊殺處刑者 FOE（25%）。"
+      },
+      "tip": {
+        "EN": "Activate to slip past a patrolling Abyssal Executioner (FOE) or guarantee a 1.35× Ambush Strike against Floor Wardens.",
+        "ZH": "被巡邏處刑者（FOE）或多名獵手夾擊時啟動即可瞬間脫身，也能用來對守關領主穩定打出先攻伏擊。"
+      },
+      "lore": {
+        "EN": "Woven from the hush between footsteps in the Whispering Crypt—even bloodhounds lose the scent of its wearer.",
+        "ZH": "織入低語地穴寂靜陰影的披風；披上它的人連氣味與腳步都會暫時從現實中抹除。"
       }
     },
     "eternal_torch": {
       "id": "eternal_torch",
-      "price": 135,
+      "price": 420,
       "type": "passive",
       "icon": "🔥",
       "name": {
@@ -667,11 +691,23 @@ window.GAME_DATA = {
       "desc": {
         "EN": "Passive: Permanently dispels Cursed Miasma, grants +2 Vision radius, and halves darkness stress gain.",
         "ZH": "被動：永久驅散深層詛咒瘴氣、視野半徑額外 +2 格，並使黑暗壓力累積減半。"
+      },
+      "obtain": {
+        "EN": "Floor 4+ Merchants (35% stock chance, 1 random relic), Floor 3+ Secret Vault Chests (12–18%), Floor 2+ Mimics (10%), or Abyssal Executioner FOE (25%).",
+        "ZH": "第 4 層起黑市／軍需官機率進貨（每層 35% 機率隨機上架 1 件）、第 3 層起密室密碼寶庫（12～18%）、第 2 層起擬態怪（10%）或擊殺處刑者 FOE（25%）。"
+      },
+      "tip": {
+        "EN": "Essential for Floor 6+ Cursed Miasma—dispels the vision penalty, spots flashing traps earlier, and slows darkness stress.",
+        "ZH": "深入第 6 層「深淵瘴氣」後的開荒神物：完全抵銷視野縮減、提早照出閃現陷阱並讓黑暗壓力減半。"
+      },
+      "lore": {
+        "EN": "Lit from the Empress's vigil brazier; its pale flame burns without oil even in the suffocating air of the Twelfth Gate.",
+        "ZH": "取自王都守夜火盆的永燃聖火，無需燈油，即使在窒息的第十二重門深處仍能照亮前路。"
       }
     },
     "oath_aegis": {
       "id": "oath_aegis",
-      "price": 150,
+      "price": 480,
       "type": "passive",
       "icon": "🛡️",
       "name": {
@@ -681,6 +717,18 @@ window.GAME_DATA = {
       "desc": {
         "EN": "Passive: +40 Max HP, -20% incoming combat damage, and immunity to Shadow Stalker backstabs.",
         "ZH": "被動：最大生命 +40、戰鬥受傷減免 20%，並完全免疫暗影獵手的撤退背刺。"
+      },
+      "obtain": {
+        "EN": "Floor 4+ Merchants (35% stock chance, 1 random relic), Floor 3+ Secret Vault Chests (12–18%), Floor 2+ Mimics (10%), or Abyssal Executioner FOE (25%).",
+        "ZH": "第 4 層起黑市／軍需官機率進貨（每層 35% 機率隨機上架 1 件）、第 3 層起密室密碼寶庫（12～18%）、第 2 層起擬態怪（10%）或擊殺處刑者 FOE（25%）。"
+      },
+      "tip": {
+        "EN": "Pairs with Vanguard's Shield Wall or Blood Chalice Pact—lets you retreat from Shadow Stalkers with zero backstab damage.",
+        "ZH": "與鐵衛盾牆或鮮血聖杯契約相性極佳；面對多隻暗影獵手時可無傷撤退，不再怕 15% 背刺暴斃。"
+      },
+      "lore": {
+        "EN": "Carved with both Imperial script and subterranean clan runes—a relic from the forgotten days when both peoples stood watch together.",
+        "ZH": "盾面同時刻著帝國古文與地精氏族符文，見證了兩族曾並肩守夜的遙遠過去。"
       }
     }
   },
@@ -1073,7 +1121,7 @@ window.GAME_DATA = {
         "EN": "'If a commander reaches the Throne without losing their heart, tell them: the Crown never sought dominion over the dark—only a way to survive until someone wiser came along.'",
         "ZH": "「若真有指揮官走到王座前仍未失去本心，請告訴他：王室從未渴望統治黑暗，只是在更智慧的答案出現之前，咬牙撐著不讓世界墜落。」"
       },
-      "minFloor": 7
+      "minFloor": 9
     },
     {
       "id": "und_1",
@@ -1164,7 +1212,7 @@ window.GAME_DATA = {
         "EN": "'Each decade the void gnaws away another piece of my name. When mortals come swinging steel, part of me begs to be slain—yet if I fall unreplaced, the sky will tear.'",
         "ZH": "「每過十年，虛空便啃噬掉我姓名的一角。當凡人舉劍而來，我內心有一半渴望解脫——但我深知，若無人接替便倒下，蒼穹將會撕裂。」"
       },
-      "minFloor": 4
+      "minFloor": 6
     },
     {
       "id": "pct_3",
@@ -1190,7 +1238,7 @@ window.GAME_DATA = {
         "EN": "'Written in both Royal Script and Clan Runes: When the Seal weakens, open the doors, call the two peoples together, and weave a new anchor in daylight.'",
         "ZH": "「同時以王室古文與氏族符文刻就：當封印將竭之際，應開啟鐵門，召聚地上與地下兩族，在日光之下共織新的錨點。」"
       },
-      "minFloor": 7
+      "minFloor": 9
     },
     {
       "id": "pct_5",
@@ -1203,7 +1251,7 @@ window.GAME_DATA = {
         "EN": "'Bring this proof to the Twelfth Gate, Commander. Show both Crown and Clan that neither had to bleed alone.'",
         "ZH": "「將這份證據帶到第十二重門前吧，指揮官。讓王室與氏族都看清——從來沒有誰註定該獨自流血。」"
       },
-      "minFloor": 7
+      "minFloor": 9
     }
   ],
   "DILEMMAS": [
@@ -1596,68 +1644,44 @@ window.GAME_DATA = {
     "slayer": {
       "id": "slayer",
       "name": {
-        "EN": "Nemesis Bane",
-        "ZH": "宿敵終結者"
-      },
-      "perk": {
-        "EN": "+15% Damage vs Stalkers, Bosses & Nemeses.",
-        "ZH": "對暗影獵手、領主與宿敵傷害 +15%。"
-      },
-      "unlockAch": "blood_debt"
-    },
-    "extractor": {
-      "id": "extractor",
-      "name": {
-        "EN": "Cautious Raider",
-        "ZH": "謹慎拾荒者"
-      },
-      "perk": {
-        "EN": "Extraction Vault keeps 95% Gold instead of 80%.",
-        "ZH": "透過撤離門逃生時可保留 95% 金幣（原為 80%）。"
-      },
-      "unlockAch": "clean_extract"
-    },
-    "tactician": {
-      "id": "tactician",
-      "name": {
-        "EN": "Puppeteer of Chaos",
-        "ZH": "亂局操盤手"
-      },
-      "perk": {
-        "EN": "Start every run with +1 extra Noise Decoy Stone.",
-        "ZH": "每次開局額外攜帶 1 顆噪音誘餌石。"
-      },
-      "unlockAch": "infight_watch"
-    },
-    "madking": {
-      "id": "madking",
-      "name": {
-        "EN": "Crowned in Madness",
-        "ZH": "瘋王之怒"
-      },
-      "perk": {
-        "EN": "+20% Critical Damage while Stress >= 60.",
-        "ZH": "壓力達 60 以上時，暴擊傷害額外 +20%。"
-      },
-      "unlockAch": "mad_king"
-    },
-    "foebreaker": {
-      "id": "foebreaker",
-      "name": {
         "EN": "Executioner's Ruin",
         "ZH": "處刑者剋星"
       },
       "perk": {
-        "EN": "+15 Max HP & +2 STR at start of every run.",
-        "ZH": "每次開局額外獲得最大生命 +15 與力量 +2。"
+        "EN": "+15 Max HP & +12% Damage vs Stalkers, Bosses & Nemeses.",
+        "ZH": "開局最大生命 +15，且對獵手、領主與宿敵傷害 +12%。"
       },
       "unlockAch": "foe_breaker"
+    },
+    "extractor": {
+      "id": "extractor",
+      "name": {
+        "EN": "Master Raider",
+        "ZH": "深淵大盜"
+      },
+      "perk": {
+        "EN": "Extraction Vault keeps 92% Gold instead of 80%.",
+        "ZH": "透過撤離門逃生時可保留 92% 金幣（原為 80%）。"
+      },
+      "unlockAch": "clean_extract"
+    },
+    "sage": {
+      "id": "sage",
+      "name": {
+        "EN": "Rune Scholar",
+        "ZH": "符文學者"
+      },
+      "perk": {
+        "EN": "+2 INT & +1 extra attempt on Rune Cipher Locks.",
+        "ZH": "開局智力 +2，破解密室符文密碼鎖時額外 +1 次機會。"
+      },
+      "unlockAch": "puzzle_sage"
     },
     "chronicler": {
       "id": "chronicler",
       "name": {
         "EN": "Keeper of Truths",
-        "ZH": "灰燼史官"
+        "ZH": "全知史官"
       },
       "perk": {
         "EN": "-15% Stress buildup from all sources.",
@@ -1665,72 +1689,72 @@ window.GAME_DATA = {
       },
       "unlockAch": "lore_collector"
     },
-    "headstrong": {
-      "id": "headstrong",
+    "connoisseur": {
+      "id": "connoisseur",
       "name": {
-        "EN": "Stone-Headed",
-        "ZH": "鐵頭先鋒"
+        "EN": "Vault Sovereign",
+        "ZH": "秘寶主宰"
       },
       "perk": {
-        "EN": "+10 Max HP (Earned by bumping into walls 10 times).",
-        "ZH": "最大生命 +10（靠鐵頭撞牆練出來的）。"
+        "EN": "+25 Starting Gold & +5% Relic drop chance from Vaults.",
+        "ZH": "開局額外攜帶 25 金幣，且密室寶庫開出神裝機率額外 +5%。"
       },
-      "unlockAch": "wall_bonk"
+      "unlockAch": "relic_hoarder"
     }
   },
   "ACHIEVEMENTS": {
     "first_blood": {
       "title": {
-        "EN": "First Blood",
-        "ZH": "初試鋒芒"
+        "EN": "Veteran of Fifty",
+        "ZH": "百戰老兵"
       },
       "desc": {
-        "EN": "Defeat your first creature in the depths.",
-        "ZH": "擊敗第一隻潛伏於地牢的魔物。"
+        "EN": "Slay 50 creatures across your expeditions.",
+        "ZH": "跨局累計擊殺 50 隻地牢魔物。"
       },
       "easter": false
     },
     "mimic_slayer": {
       "title": {
-        "EN": "Bite Back",
-        "ZH": "以牙還牙"
+        "EN": "Mimic Hunter",
+        "ZH": "擬態獵手"
       },
       "desc": {
-        "EN": "Survive and slay a Mimic disguised as a chest.",
-        "ZH": "擊殺偽裝成寶箱的擬態寶箱怪。"
+        "EN": "Survive and slay 3 Mimics across your expeditions.",
+        "ZH": "跨局累計擊殺 3 隻擬態寶箱怪。"
       },
       "easter": false
     },
     "barrel_boom": {
       "title": {
-        "EN": "Powder Keg Virtuoso",
+        "EN": "Demolition Expert",
         "ZH": "爆破藝術家"
       },
       "desc": {
-        "EN": "Detonate a Powder Barrel to blast nearby enemies.",
-        "ZH": "引爆火藥桶炸傷或擊殺周圍魔物。"
+        "EN": "Blast 3+ foes with a single Powder Barrel, or detonate 10 barrels total.",
+        "ZH": "單顆火藥桶同時炸傷 3 名以上敵人，或累計引爆 10 次火藥桶。"
       },
       "easter": false
     },
     "infight_watch": {
       "title": {
-        "EN": "Watching Tigers Fight",
+        "EN": "Puppeteer of Chaos",
         "ZH": "坐山觀虎鬥"
       },
       "desc": {
-        "EN": "Witness hostile factions kill each other in the dungeon.",
-        "ZH": "親眼目睹不同派系魔物在迷宮中互相打死。"
+        "EN": "Witness hostile factions kill each other 5 times.",
+        "ZH": "累計親眼目睹 5 次不同派系魔物互相擊殺。"
       },
       "easter": true
     },
     "clean_extract": {
       "title": {
-        "EN": "Live to Spend Another Day",
-        "ZH": "留得青山在"
+        "EN": "Master Raider",
+        "ZH": "滿載而歸"
       },
       "desc": {
-        "EN": "Extract through a Portal carrying 150+ Gold or Legendary Gear.",
-        "ZH": "攜帶 150 以上金幣或傳奇神裝成功從撤離傳送門逃生。"
+        "EN": "Extract through a Portal carrying 350+ Gold or 2+ Legendary Relics.",
+        "ZH": "攜帶 350 以上金幣或 2 件以上傳奇神裝成功從撤離門逃生。"
       },
       "easter": false
     },
@@ -1740,19 +1764,19 @@ window.GAME_DATA = {
         "ZH": "血債血償"
       },
       "desc": {
-        "EN": "Hunt down a promoted Nemesis and reclaim stolen gear.",
-        "ZH": "擊殺前世宿敵，奪回遭掠奪的榮譽或裝備。"
+        "EN": "Slay a promoted Nemesis and reclaim a stolen Legendary Relic.",
+        "ZH": "擊殺前世宿敵，並從牠身上奪回遭掠奪的傳奇神裝。"
       },
       "easter": true
     },
     "foe_breaker": {
       "title": {
-        "EN": "Impossible Prey",
+        "EN": "Executioner's Ruin",
         "ZH": "弒神之舉"
       },
       "desc": {
         "EN": "Slay a patrolling Abyssal Executioner (FOE) in combat.",
-        "ZH": "正面擊倒超高難度的巡邏強敵「深淵處刑者」。"
+        "ZH": "正面擊倒巡邏強敵「深淵處刑者 (FOE)」。"
       },
       "easter": true
     },
@@ -1769,23 +1793,23 @@ window.GAME_DATA = {
     },
     "pact_bearer": {
       "title": {
-        "EN": "Ink of Blood",
-        "ZH": "鮮血簽約人"
+        "EN": "Pact-Bound Sovereign",
+        "ZH": "禁忌行者"
       },
       "desc": {
-        "EN": "Swear an Abyssal Pact at a Blood Altar.",
-        "ZH": "在血祭壇簽訂一項高風險高報酬的深淵契約。"
+        "EN": "Reach any Floor 12 ending while bound by 2 or more Abyssal Pacts.",
+        "ZH": "同時背負 2 項以上深淵契約並攻克第 12 層達成結局。"
       },
       "easter": false
     },
     "lore_collector": {
       "title": {
-        "EN": "Fragments of the Ash",
-        "ZH": "真相拼圖師"
+        "EN": "Complete Chronicle",
+        "ZH": "全知史官"
       },
       "desc": {
-        "EN": "Collect 6 or more Lore Shards in the Archive.",
-        "ZH": "在灰燼檔案館累積收集 6 份以上故事碎片。"
+        "EN": "Collect all 15/15 Lore Shards in the Ashen Archive.",
+        "ZH": "在灰燼檔案館集齊全部 15/15 份故事碎片。"
       },
       "easter": false
     },
@@ -1795,8 +1819,8 @@ window.GAME_DATA = {
         "ZH": "以頭搶地（隱藏彩蛋）"
       },
       "desc": {
-        "EN": "Stubbornly walk into fortress walls 10 times in one run.",
-        "ZH": "在單局遠征中執著地撞擊堡壘石牆 10 次。"
+        "EN": "Stubbornly walk into fortress walls 25 times in a single run.",
+        "ZH": "在單局遠征中執著地撞擊堡壘石牆 25 次。"
       },
       "easter": true
     },
@@ -1806,7 +1830,7 @@ window.GAME_DATA = {
         "ZH": "灰燼之冠"
       },
       "desc": {
-        "EN": "Reach any ending at Floor 12 (or beyond).",
+        "EN": "Conquer Floor 12 and reach any ending.",
         "ZH": "攻克第 12 層裂隙王座並達成任一結局。"
       },
       "easter": false
@@ -1817,8 +1841,8 @@ window.GAME_DATA = {
         "ZH": "終端機大魔導"
       },
       "desc": {
-        "EN": "Successfully cast the Forbidden Incantation without a typo.",
-        "ZH": "零失誤限時輸入並成功施放【禁咒・灰燼超新星】。"
+        "EN": "Cast the Forbidden Incantation without a typo 3 times.",
+        "ZH": "跨局累計零失誤施放 3 次【禁咒・灰燼超新星】。"
       },
       "easter": false
     },
@@ -1828,10 +1852,76 @@ window.GAME_DATA = {
         "ZH": "咩咩大法師（隱藏彩蛋）"
       },
       "desc": {
-        "EN": "Miscast an incantation and turn yourself into a bleating sheep.",
-        "ZH": "施法手抖唸錯古咒，不小心把自己變成一隻綿羊。"
+        "EN": "Miscast an incantation and turn into a bleating sheep 3 times.",
+        "ZH": "累計 3 次施法手抖唸錯古咒把自己變成綿羊。"
       },
       "easter": true
+    },
+    "vault_cracker": {
+      "title": {
+        "EN": "Master Safecracker",
+        "ZH": "密室解鎖大師"
+      },
+      "desc": {
+        "EN": "Crack 5 Secret Vault Rune Cipher Locks across your expeditions.",
+        "ZH": "跨局累計破解 5 座密室符文密碼鎖。"
+      },
+      "easter": false
+    },
+    "puzzle_sage": {
+      "title": {
+        "EN": "Labyrinth Sage",
+        "ZH": "迷宮智者"
+      },
+      "desc": {
+        "EN": "Solve 8 Ancient Rune Stele puzzles across your expeditions.",
+        "ZH": "跨局累計破解 8 座古代符文石碑謎題。"
+      },
+      "easter": false
+    },
+    "relic_hoarder": {
+      "title": {
+        "EN": "Relic Connoisseur",
+        "ZH": "神裝鑑賞家"
+      },
+      "desc": {
+        "EN": "Discover all 4 Legendary Relics in the Relics Codex.",
+        "ZH": "在神裝圖鑑中完整收錄全部 4 件傳奇神裝。"
+      },
+      "easter": false
+    },
+    "iron_stomach": {
+      "title": {
+        "EN": "Fighting on Empty",
+        "ZH": "飢腸轆轆的勝者"
+      },
+      "desc": {
+        "EN": "Defeat a Floor Warden while at 0 Hunger.",
+        "ZH": "在飽食度歸零（0）的飢餓狀態下擊敗守關領主。"
+      },
+      "easter": true
+    },
+    "flawless_warden": {
+      "title": {
+        "EN": "Untouchable Tactician",
+        "ZH": "無傷破陣"
+      },
+      "desc": {
+        "EN": "Defeat a Floor 6+ Warden without taking a single point of damage.",
+        "ZH": "在第 6 層以上未承受任何傷害擊敗一位守關領主。"
+      },
+      "easter": false
+    },
+    "abyss_walker": {
+      "title": {
+        "EN": "Walker of the Endless",
+        "ZH": "無盡深淵行者"
+      },
+      "desc": {
+        "EN": "Reach Floor 16 in the Endless Abyss.",
+        "ZH": "深入無盡深淵並抵達第 16 層。"
+      },
+      "easter": false
     }
   },
   "LEGEND_ITEMS": [
@@ -1966,8 +2056,23 @@ window.GAME_DATA = {
       },
       "cat": "interact",
       "detail": {
-        "EN": "Rune Lever & Sealed Stone Door (L). Blue levers unlock the secret vault room; Gold Seal Levers (Floor 3+) weaken the Floor Warden and disarm traps—and on Floor 6+ require syncing two levers before the timer expires!",
-        "ZH": "符文拉桿與封印石門（L）。藍色拉桿開啟右上密室寶庫；第 3 層起追加「金色封印拉桿」，扳下可削弱本層領主並解除一半陷阱，第 6 層起更需在限時內雙拉桿同步！"
+        "EN": "Rune Lever & Cipher Vault Door (L). Pull the blue lever to unseal the outer lock, then crack the Mastermind Rune Cipher on the stone door (L) to raid the secret vault! Gold Seal Levers (Floor 3+) weaken the Warden.",
+        "ZH": "符文拉桿與密碼密室門（L）。先扳下藍色拉桿解除外鎖，再前往石門（L）破解「符文邏輯密碼鎖」方可進入密室！第 3 層起另有金色封印拉桿可削弱領主。"
+      }
+    },
+    {
+      "code": "Q",
+      "icon": "🗿",
+      "bg": "rgba(188,140,255,0.24)",
+      "fg": "#e9d5ff",
+      "label": {
+        "EN": "Rune Stele",
+        "ZH": "謎題石碑"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Ancient Rune Stele (Floor 2+). Solve its Lights-Out Matrix or Rune Logic puzzle to gain tactical rewards—like revealing the entire floor, shattering the Warden's armor, or soothing Stress—without spending a single HP!",
+        "ZH": "古代謎題石碑（第 2 層起）。解開「3×3 熄燈矩陣」或「符文邏輯推演」即可免戰鬥獲得強力戰術回報：全圖透視、削弱領主護甲、大幅降壓回血或額外屬性點！"
       }
     },
     {
@@ -2350,9 +2455,9 @@ window.GAME_DATA = {
       "blindHpHeartHint": "💓 Your vision pulses crimson—you are critically wounded!",
       "codexBtn": "Monsters & Rules",
       "codexTitle": "FIELD CODEX — MONSTERS, SYMBOLS & RULES",
-      "codexTabAll": "All Symbols (16)",
+      "codexTabAll": "All Symbols (17)",
       "codexTabMonsters": "Foes & Factions (6)",
-      "codexTabObjects": "Traps, Levers & Objects (10)",
+      "codexTabObjects": "Puzzles, Traps & Objects (11)",
       "codexTabRules": "Core Mechanics",
       "leverVaultTag": "⚙️ Vault Lever: {status}",
       "leverSealTag": "🔮 Seal Lever: {status}",
@@ -2386,7 +2491,53 @@ window.GAME_DATA = {
       "victoryTagFoe": "👹 Executioner Slain",
       "victoryTagNemesis": "☠️ Nemesis Avenged",
       "victoryTitleAmbushKill": "AMBUSH ASSASSINATION — {enemy}",
-      "victoryTagAmbushKill": "🗡️ Instant Ambush Kill"
+      "victoryTagAmbushKill": "🗡️ Instant Ambush Kill",
+      "codexTabRelics": "Legendary Relics ({n}/{tot})",
+      "relicCodexBtn": "Relics Codex",
+      "monsterCodexBtn": "Monsters & Foes",
+      "objectCodexBtn": "Traps, Levers & Icons",
+      "relicCodexProgress": "Discovered {n}/{tot} Legendary Relics",
+      "relicCodexBonus": "Complete 4/4: Permanent -10% Relic price at all merchants!",
+      "relicCodexBonusActive": "✨ Collection Complete! Permanent -10% Relic price active!",
+      "relicDiscovered": "✨ Discovered",
+      "relicUndiscovered": "🔒 Not Yet Obtained",
+      "relicTypeActive": "Active (CD {cd})",
+      "relicTypePassive": "Passive",
+      "relicPriceTag": "Base Price: {p} Gold",
+      "relicObtainLabel": "How to Obtain",
+      "relicTipLabel": "Tactical Tip",
+      "relicEquippedNow": "Equipped in Run",
+      "relicInVault": "Stored in Vault",
+      "relicDiscoveredToast": "🔱 Relics Codex Updated: [{gear}]!",
+      "floorRationAuto": "🍖 Quartermaster Supply: Received +1 Travel Ration upon descending to Floor {f}!",
+      "floorRationEatAuto": "🍖 Satchel full—you immediately ate your Floor {f} issue Ration (+45 Hunger)!",
+      "relicNoStockEarly": "🔒 Abyssal Relic caravans only reach Floor 4 and deeper.",
+      "relicNoStockToday": "📦 No Legendary Relics arrived in this floor's smuggler shipment (35% chance per floor from F4+).",
+      "relicStockBanner": "✨ Rare Arrival! Only 1 Legendary Relic is in stock on this floor:",
+      "intentLabel": "Next Enemy Intent",
+      "intentStrike": "⚔️ Preparing a standard strike (~{dmg} DMG)",
+      "intentHeavy": "🔥 CHARGING HEAVY BLOW (~{dmg} DMG)! Brace, Ward, or Retreat!",
+      "intentGuard": "🛡️ RAISING IRON GUARD (-60% normal attack DMG — use Armor-Piercing Skills or Chant!)",
+      "intentStress": "🧠 GATHERING DREAD AURA (+{st} Stress & strike)",
+      "guardReducedMsg": "🛡️ {enemy}'s Iron Guard deflected 60% of your normal blow!",
+      "vaultOuterUnlocked": "⚙️ Outer seal disengaged! Now approach the Vault Door (L) to crack its Rune Cipher Lock!",
+      "vaultCipherTitle": "🔐 SECRET VAULT — RUNE CIPHER LOCK",
+      "vaultCipherDesc": "Deduce the hidden {len}-rune sequence! After each guess: Green [A] = right rune in right slot; Gold [B] = right rune in wrong slot. ({left} tries left)",
+      "vaultCipherSubmit": "🔓 Test Sequence",
+      "vaultCipherClear": "Clear",
+      "vaultCipherSuccess": "🔓 CIPHER CRACKED! The Vault stone door grinds open — claim the secret chamber!",
+      "vaultCipherFail": "⚡ WRONG SEQUENCE! Arcane backlash zaps you (+8 Stress, -6 HP) and scrambles the lock!",
+      "steleTitle": "🗿 ANCIENT RUNE STELE",
+      "steleLightsDesc": "Tap any rune tile to flip itself and its 4 orthogonal neighbors. Illuminate ALL 9 tiles to awaken the stele's blessing! (Moves: {moves})",
+      "steleResetBtn": "↺ Reset Board",
+      "steleSolvedLog": "🗿 RUNE STELE SOLVED! {reward}",
+      "steleRewardMap": "Full floor map & all hidden traps permanently revealed (+45 EXP)!",
+      "steleRewardWarden": "Floor Warden's armor shattered & ATK weakened by 15% (+1 AP)!",
+      "steleRewardHeal": "Soothing light restores +30 HP & clears 28 Stress (+50 EXP)!",
+      "steleRewardGold": "Hidden cache opens: +65 Gold & +1 Noise Decoy Stone (+45 EXP)!",
+      "vaultHintDoorLocked": "The Vault Door (L) has an outer mechanical lock! Pull the blue Rune Lever (⚙) first.",
+      "puzzleSolvedTag": "🗿 Stele Solved",
+      "vaultCipherReadyTag": "🔐 Vault Cipher Ready (Go to L)"
     },
     "ZH": {
       "title": "灰燼邊境：十重堡壘",
@@ -2626,9 +2777,9 @@ window.GAME_DATA = {
       "blindHpHeartHint": "💓 螢幕邊緣泛起劇烈紅光與心跳聲——你的傷勢已岌岌可危！",
       "codexBtn": "怪物與圖鑑說明",
       "codexTitle": "遠征軍戰術圖鑑 — 怪物生態與地圖符號說明",
-      "codexTabAll": "全部符號總覽 (16)",
+      "codexTabAll": "全部符號總覽 (17)",
       "codexTabMonsters": "怪物與強敵圖鑑 (6)",
-      "codexTabObjects": "機關、陷阱與設施 (10)",
+      "codexTabObjects": "解謎、陷阱與設施 (11)",
       "codexTabRules": "核心生存法則",
       "leverVaultTag": "⚙️ 密室拉桿：{status}",
       "leverSealTag": "🔮 封印拉桿：{status}",
@@ -2662,7 +2813,53 @@ window.GAME_DATA = {
       "victoryTagFoe": "👹 處刑者擊破",
       "victoryTagNemesis": "☠️ 宿敵大仇得報",
       "victoryTitleAmbushKill": "偷襲一擊秒殺 — {enemy}",
-      "victoryTagAmbushKill": "🗡️ 偷襲一擊必殺"
+      "victoryTagAmbushKill": "🗡️ 偷襲一擊必殺",
+      "codexTabRelics": "神裝圖鑑 ({n}/{tot})",
+      "relicCodexBtn": "神裝圖鑑",
+      "monsterCodexBtn": "怪物與強敵圖鑑",
+      "objectCodexBtn": "機關、陷阱與圖示說明",
+      "relicCodexProgress": "已收錄 {n}/{tot} 件傳奇神裝",
+      "relicCodexBonus": "集齊 4/4：跨局永久解鎖黑市／軍需官神裝九折優惠！",
+      "relicCodexBonusActive": "✨ 神裝圖鑑已集齊！全場商販神裝永久九折生效中！",
+      "relicDiscovered": "✨ 已收錄",
+      "relicUndiscovered": "🔒 尚未獲得",
+      "relicTypeActive": "主動技（冷卻 {cd} 回合）",
+      "relicTypePassive": "永久被動",
+      "relicPriceTag": "定價：{p} 金幣",
+      "relicObtainLabel": "取得途徑",
+      "relicTipLabel": "戰術建議",
+      "relicEquippedNow": "本局裝備中",
+      "relicInVault": "已存入撤離金庫",
+      "relicDiscoveredToast": "🔱 神裝圖鑑已收錄：【{gear}】！",
+      "floorRationAuto": "🍖 遠征軍需配給：抵達第 {f} 層，自動獲得 1 份【旅行乾糧】！",
+      "floorRationEatAuto": "🍖 行囊已滿，現場吃下第 {f} 層配給乾糧（飽食度 +45）！",
+      "relicNoStockEarly": "🔒 深淵高階商隊僅在第 4 層以後出沒，前 3 層無法購入傳奇神裝。",
+      "relicNoStockToday": "📦 本層商販今日並未進貨傳奇神裝（第 4 層起每層 35% 機率隨機進貨 1 件）。",
+      "relicStockBanner": "✨ 稀有進貨！本層商販限量上架 1 件傳奇神裝：",
+      "intentLabel": "敵人下回合意圖",
+      "intentStrike": "⚔️ 準備發動常規攻擊（預估 ~{dmg} 傷）",
+      "intentHeavy": "🔥 蓄力毀滅重擊（預估 ~{dmg} 傷）！建議架盾、詠唱鐵幕護咒或撤退！",
+      "intentGuard": "🛡️ 舉盾防禦架勢（普攻減傷 60% —— 建議改用破甲技能或詠唱古咒貫穿！）",
+      "intentStress": "🧠 凝聚深淵威壓（附加 +{st} 理智壓力並攻擊）",
+      "guardReducedMsg": "🛡️ {enemy} 的鐵壁架勢格擋了 60% 普攻傷害！",
+      "vaultOuterUnlocked": "⚙️ 外層機械鎖已解除！請前往右上角密室石門（L）破解「符文密碼鎖」即可入內！",
+      "vaultCipherTitle": "🔐 密室寶庫 — 符文邏輯密碼鎖",
+      "vaultCipherDesc": "推敲出隱藏的 {len} 位符文順序！每次驗證提示：綠標 [A]＝符文與位置全對；金標 [B]＝符文正確但位置不對。（剩餘 {left} 次機會）",
+      "vaultCipherSubmit": "🔓 驗證符文順序",
+      "vaultCipherClear": "清除重選",
+      "vaultCipherSuccess": "🔓 密碼破解成功！密室石門轟然開啟，快進去搜刮秘藏吧！",
+      "vaultCipherFail": "⚡ 符文排斥反噬！石門放電造成 -6 生命、+8 壓力，密碼已重新洗牌（可再次挑戰）。",
+      "steleTitle": "🗿 古代符文謎題石碑",
+      "steleLightsDesc": "點擊任一符文格，會同時翻轉「自己與上下左右」相鄰格的明暗。將全部 9 格點亮即可解開封印！（已走步數：{moves}）",
+      "steleResetBtn": "↺ 重置盤面",
+      "steleSolvedLog": "🗿 破解古代石碑謎題！{reward}",
+      "steleRewardMap": "獲得全圖透視與永久陷阱揭露（+45 經驗）！",
+      "steleRewardWarden": "震碎本層領主護甲並削弱其 15% 攻擊（+1 屬性點）！",
+      "steleRewardHeal": "聖光湧現：回復 +30 生命、清除 28 點壓力（+50 經驗）！",
+      "steleRewardGold": "石碑暗格彈開：獲得 65 金幣與 1 顆噪音誘餌石（+45 經驗）！",
+      "vaultHintDoorLocked": "密室石門（L）的外層鐵栓仍緊鎖！請先尋找並扳下本層的藍色符文拉桿（⚙）。",
+      "puzzleSolvedTag": "🗿 石碑謎題已破解",
+      "vaultCipherReadyTag": "🔐 密室外鎖已開（前往 L 解密）"
     }
   },
   "INCANTATIONS": {
