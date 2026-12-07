@@ -1537,11 +1537,11 @@
     };
     activeModal = { type: "combat", data: {} };
 
-    // Free Ambush Opening Strike!
+    // Ambush Opening Strike (1.35x tactical first strike instead of instant one-shot)
     if (isAmbush) {
       SFX.crit();
       const eName = getCombatEnemyName(activeCombat);
-      let dmg = Math.round(getPlayerAtk() * getPlayerCritMult());
+      let dmg = Math.round(getPlayerAtk() * 1.35);
       const scavLv = getSkillLv("r_scav");
       if (scavLv === 1) dmg = Math.round(dmg * 1.2);
       else if (scavLv >= 2) dmg = Math.round(dmg * 1.4);
@@ -1551,6 +1551,7 @@
       activeCombat.battleLogs.unshift({ text: tr("ambushNotice"), cls: "log-teal" });
       activeCombat.battleLogs.unshift({ text: tr("critMsg", { enemy: eName, dmg }), cls: "log-yellow" });
       if (activeCombat.enemyHp <= 0) {
+        showToast(`🗡️ ${lang === "ZH" ? "一擊伏殺" : "Ambush Kill"}: ${eName} (-${dmg})!`, "toast-lore");
         return resolveCombatVictory();
       }
     } else {
