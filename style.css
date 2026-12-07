@@ -1908,3 +1908,113 @@ main {
   color: #f5d0fe;
   animation: pulseGold 1.6s infinite;
 }
+
+/* v15 Clean Minimal Header, Unified Hub & Single-Viewport Title Screen */
+header {
+  padding: 0.7rem 1.35rem;
+  gap: 0.75rem;
+}
+
+.brand p {
+  font-size: 0.78rem;
+  margin-top: 0.1rem;
+  max-width: 620px;
+}
+
+button.btn-subtle {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--border);
+  color: #c9d1d9;
+  font-weight: 600;
+}
+
+button.btn-subtle:hover:not(:disabled) {
+  background: var(--panel-hover);
+  border-color: var(--border-bright);
+  color: var(--text);
+}
+
+button.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  padding: 0.22rem 0.4rem;
+}
+
+button.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: transparent;
+  color: var(--cyan);
+}
+
+/* Compact Title Screen so Difficulty + 3 Classes fit in one viewport */
+#view-menu.card {
+  padding: 1rem 1.2rem;
+}
+
+#view-menu .meta-strip {
+  margin: 0.65rem 0 0.45rem;
+  gap: 0.5rem;
+}
+
+#view-menu .meta-chip {
+  padding: 0.42rem 0.65rem;
+  background: rgba(7, 10, 15, 0.65);
+}
+
+#view-menu .commander-name-box {
+  margin-top: 0.45rem;
+  padding: 0.45rem 0.75rem;
+}
+
+#view-menu .section-heading {
+  margin: 0.75rem 0 0.4rem;
+}
+
+#view-menu .diff-grid {
+  margin-bottom: 0.65rem;
+  gap: 0.65rem;
+}
+
+#view-menu .diff-card {
+  padding: 0.65rem 0.85rem;
+}
+
+#view-menu .class-grid {
+  gap: 0.75rem;
+}
+
+#view-menu .class-card {
+  padding: 0.85rem 0.95rem;
+  gap: 0.55rem;
+}
+
+/* Unified Hub Top Navigation Bar inside Meta Modals */
+.hub-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.hub-nav-btn {
+  padding: 0.3rem 0.62rem;
+  font-size: 0.76rem;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 6px;
+}
+
+.hub-nav-btn:hover {
+  color: var(--text);
+  border-color: var(--border-bright);
+}
+
+.hub-nav-btn.active {
+  background: rgba(57, 197, 207, 0.14);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
