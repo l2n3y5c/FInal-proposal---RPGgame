@@ -1,0 +1,2709 @@
+/* ==========================================================================
+   Ashes of Aurelia — Complete Bilingual Data Layer (game_data.js)
+   12-Floor Campaign + Endless Abyss, 3-Faction Ecology, Class Skill Trees,
+   Legendary Relics, Abyssal Pacts, 15 Lore Shards, Dilemmas, 5 Endings,
+   Terminal Typing Incantations & Meta UI Devour Curses
+   ========================================================================== */
+
+window.GAME_DATA = {
+  "CONFIG": {
+    "SAVE_KEY": "ashes_of_aurelia_run_v4",
+    "META_KEY": "ashes_of_aurelia_meta_v4",
+    "MAIN_FLOORS": 12,
+    "BAG_LIMIT": 12,
+    "STRESS_MAX": 100
+  },
+  "DIFFICULTIES": {
+    "1": {
+      "id": "HARDCORE",
+      "name": {
+        "EN": "Hardcore",
+        "ZH": "困難模式"
+      },
+      "stat_mult": 1.0,
+      "shop_quota": 2,
+      "hunter_frenzy_floor": 5,
+      "miasma_floor": 6,
+      "trap_base": 10,
+      "trap_scale": 3,
+      "trap_hunger": 14,
+      "escape_normal": 0.7,
+      "escape_hunter": 0.58,
+      "stress_mult": 1.0,
+      "desc": {
+        "EN": "12-floor campaign + Endless Abyss. Enemies scale by depth, Stalkers multiply at Floor 4, FOE patrols from Floor 2, and supplies are rationed.",
+        "ZH": "十二層主線與無盡深淵。魔物隨深度強化、第 2 層起巡邏強敵現身、第 4 層起多名獵手合圍、每層補給限量配給。"
+      }
+    },
+    "2": {
+      "id": "NIGHTMARE",
+      "name": {
+        "EN": "Nightmare",
+        "ZH": "惡夢模式"
+      },
+      "stat_mult": 1.25,
+      "shop_quota": 1,
+      "hunter_frenzy_floor": 3,
+      "miasma_floor": 4,
+      "trap_base": 14,
+      "trap_scale": 4,
+      "trap_hunger": 18,
+      "escape_normal": 0.52,
+      "escape_hunter": 0.45,
+      "stress_mult": 1.3,
+      "desc": {
+        "EN": "1.25× foe strength, faster stress buildup, 1 shop buy per bastion, Floor 3 Stalker bloodlust, and Floor 4 Cursed Miasma.",
+        "ZH": "敵人血攻 1.25 倍、理智壓力累積加快、每層限購 1 件補給、第 3 層獵手狂熱、第 4 層深淵瘴氣。"
+      }
+    }
+  },
+  "REGIONS": [
+    {
+      "id": "border",
+      "min": 1,
+      "max": 3,
+      "name": {
+        "EN": "Border Garrison",
+        "ZH": "邊境戍衛區"
+      }
+    },
+    {
+      "id": "foundry",
+      "min": 4,
+      "max": 6,
+      "name": {
+        "EN": "Ashen Industrial Belt",
+        "ZH": "灰燼工業帶"
+      }
+    },
+    {
+      "id": "sanctum",
+      "min": 7,
+      "max": 9,
+      "name": {
+        "EN": "Forbidden Sanctum",
+        "ZH": "禁忌聖域"
+      }
+    },
+    {
+      "id": "throne",
+      "min": 10,
+      "max": 12,
+      "name": {
+        "EN": "Throne & Rift Core",
+        "ZH": "王座與裂隙核心"
+      }
+    },
+    {
+      "id": "endless",
+      "min": 13,
+      "max": 999,
+      "name": {
+        "EN": "Endless Abyss",
+        "ZH": "無盡深淵"
+      }
+    }
+  ],
+  "STRONGHOLDS": {
+    "1": {
+      "EN": "Outpost Watchtower",
+      "ZH": "前哨哨站"
+    },
+    "2": {
+      "EN": "Ironvein Barracks",
+      "ZH": "鐵脈兵營"
+    },
+    "3": {
+      "EN": "Sunken Aqueduct",
+      "ZH": "沉沒水道"
+    },
+    "4": {
+      "EN": "Ashen Foundry",
+      "ZH": "灰燼鑄造廠"
+    },
+    "5": {
+      "EN": "Whispering Crypt",
+      "ZH": "低語地穴"
+    },
+    "6": {
+      "EN": "Obsidian Bastion",
+      "ZH": "黑曜堡壘"
+    },
+    "7": {
+      "EN": "Crimson Armory",
+      "ZH": "猩紅軍械庫"
+    },
+    "8": {
+      "EN": "Blighted Sanctum",
+      "ZH": "枯萎聖所"
+    },
+    "9": {
+      "EN": "Abyssal Gatehouse",
+      "ZH": "深淵門樓"
+    },
+    "10": {
+      "EN": "Silver Inquisition Hall",
+      "ZH": "白銀審判庭"
+    },
+    "11": {
+      "EN": "Praetorian Cloister",
+      "ZH": "禁衛迴廊"
+    },
+    "12": {
+      "EN": "Throne of the Rift",
+      "ZH": "裂隙王座"
+    }
+  },
+  "BOSS_NAMES": {
+    "1": {
+      "EN": "Watchtower Captain",
+      "ZH": "哨站鐵甲隊長"
+    },
+    "2": {
+      "EN": "Ironvein Forge-Chief",
+      "ZH": "鐵脈鍛造長"
+    },
+    "3": {
+      "EN": "Sluicebone Keeper",
+      "ZH": "水道骸骨守門人"
+    },
+    "4": {
+      "EN": "Cinder-Kiln Overseer",
+      "ZH": "灰爐監工長"
+    },
+    "5": {
+      "EN": "Cantor of Whispers",
+      "ZH": "低語詠嘆者"
+    },
+    "6": {
+      "EN": "Obsidian Bulwark",
+      "ZH": "黑曜重盾領主"
+    },
+    "7": {
+      "EN": "Crimson Quartermaster",
+      "ZH": "猩紅軍械總管"
+    },
+    "8": {
+      "EN": "Blighted Prelate",
+      "ZH": "枯萎大祭司"
+    },
+    "9": {
+      "EN": "Gatewarden of Chains",
+      "ZH": "鎖鏈門樓守衛"
+    },
+    "10": {
+      "EN": "High Inquisitor Valen",
+      "ZH": "白銀大審判官・瓦倫"
+    },
+    "11": {
+      "EN": "First Praetorian Shade",
+      "ZH": "初代禁衛殘影"
+    },
+    "12": {
+      "EN": "Sovereign of the Living Seal",
+      "ZH": "活體封印之王"
+    }
+  },
+  "CLASSES": {
+    "1": {
+      "id": "vanguard",
+      "name": {
+        "EN": "Vanguard",
+        "ZH": "鐵衛騎士"
+      },
+      "hp": 135,
+      "atk": 13,
+      "str": 8,
+      "agi": 4,
+      "int": 4,
+      "gold": 65,
+      "hunger": 105,
+      "vision": 2,
+      "passive": {
+        "EN": "Iron Will: Mend 10 HP after every victorious battle.",
+        "ZH": "鋼鐵意志：每場戰鬥勝利後回復 10 點生命。"
+      },
+      "items": [
+        "Health Potion",
+        "Health Potion",
+        "Ration",
+        "Decoy Stone"
+      ]
+    },
+    "2": {
+      "id": "ranger",
+      "name": {
+        "EN": "Shadow Ranger",
+        "ZH": "暗影遊俠"
+      },
+      "hp": 100,
+      "atk": 17,
+      "str": 5,
+      "agi": 9,
+      "int": 4,
+      "gold": 65,
+      "hunger": 120,
+      "vision": 3,
+      "passive": {
+        "EN": "Pathfinder: Half hunger drain per step, +1 Vision, and keen trap sense.",
+        "ZH": "荒野求生：每步飽食消耗減半、視野 +1 格，對隱形陷阱有更長警覺。"
+      },
+      "items": [
+        "Health Potion",
+        "Ration",
+        "Ration",
+        "Decoy Stone"
+      ]
+    },
+    "3": {
+      "id": "alchemist",
+      "name": {
+        "EN": "Alchemist",
+        "ZH": "煉金學者"
+      },
+      "hp": 105,
+      "atk": 14,
+      "str": 4,
+      "agi": 5,
+      "int": 9,
+      "gold": 115,
+      "hunger": 100,
+      "vision": 2,
+      "passive": {
+        "EN": "Equivalent Exchange: +40% Potion & Incense potency and 20% off all merchants.",
+        "ZH": "等價交換：藥水與安神香效果 +40%，所有商販全面八折。"
+      },
+      "items": [
+        "Greater Potion",
+        "Calming Incense",
+        "Ration",
+        "Flare Scroll"
+      ]
+    }
+  },
+  "CLASS_SKILLS": {
+    "1": [
+      {
+        "id": "v_shield",
+        "type": "active",
+        "maxLv": 2,
+        "cd": 3,
+        "inCombat": true,
+        "name": {
+          "EN": "Shield Wall",
+          "ZH": "誓約盾牆"
+        },
+        "desc": {
+          "EN": "Active (Combat): Brace for 2 turns, cutting damage taken by 55%/70% and reflecting 35%/50%.",
+          "ZH": "主動（戰鬥）：架盾 2 回合，減免 55%/70% 傷害並反彈 35%/50% 傷害。"
+        }
+      },
+      {
+        "id": "v_oath",
+        "type": "active",
+        "maxLv": 2,
+        "cd": 2,
+        "inCombat": true,
+        "name": {
+          "EN": "Oathbreaker Cleave",
+          "ZH": "破誓重斬"
+        },
+        "desc": {
+          "EN": "Active (Combat): Heavy STR blow (1.5×/1.85× ATK); deals +40% extra damage when below 50% HP.",
+          "ZH": "主動（戰鬥）：力量重擊（1.5/1.85 倍傷害），生命低於一半時再增傷 40%。"
+        }
+      },
+      {
+        "id": "v_fortitude",
+        "type": "passive",
+        "maxLv": 2,
+        "name": {
+          "EN": "Bastion Plate",
+          "ZH": "要塞重鎧"
+        },
+        "desc": {
+          "EN": "Passive: Lv1 +30 Max HP | Lv2 +60 Max HP and -35% trap damage.",
+          "ZH": "被動：Lv1 最大生命 +30｜Lv2 最大生命 +60 且陷阱傷害減免 35%。"
+        }
+      },
+      {
+        "id": "v_resolve",
+        "type": "passive",
+        "maxLv": 2,
+        "name": {
+          "EN": "Unbroken Vow",
+          "ZH": "不屈誓言"
+        },
+        "desc": {
+          "EN": "Passive: Lv1 -6 Stress on kill | Lv2 -10 Stress & +12 HP on kill.",
+          "ZH": "被動：Lv1 擊殺降壓 6 點｜Lv2 擊殺降壓 10 點並額外回血 12 點。"
+        }
+      }
+    ],
+    "2": [
+      {
+        "id": "r_smoke",
+        "type": "active",
+        "maxLv": 2,
+        "cd": 4,
+        "inCombat": false,
+        "name": {
+          "EN": "Smoke Veil",
+          "ZH": "煙霧遁形"
+        },
+        "desc": {
+          "EN": "Active (Explore): Vanish in stealth for 2/3 turns, breaking Stalker & FOE pursuit and guaranteeing Ambush.",
+          "ZH": "主動（探索）：隱入煙霧 2/3 回合，甩開獵手與處刑者視線，並必定觸發背刺伏擊。"
+        }
+      },
+      {
+        "id": "r_snipe",
+        "type": "active",
+        "maxLv": 2,
+        "cd": 3,
+        "inCombat": true,
+        "name": {
+          "EN": "Piercing Shot",
+          "ZH": "穿甲狙擊"
+        },
+        "desc": {
+          "EN": "Active (Combat): Guaranteed critical strike scaling with AGI (1.7×/2.1× ATK) that ignores armor.",
+          "ZH": "主動（戰鬥）：無視敵方防禦的必中暴擊（1.7/2.1 倍傷害），受敏捷加成。"
+        }
+      },
+      {
+        "id": "r_keen",
+        "type": "passive",
+        "maxLv": 2,
+        "name": {
+          "EN": "Trap Intuition",
+          "ZH": "險境直覺"
+        },
+        "desc": {
+          "EN": "Passive: Lv1 +10% Dodge & longer trap flash | Lv2 +18% Dodge & +1 Vision.",
+          "ZH": "被動：Lv1 閃避 +10% 且延長陷阱閃現｜Lv2 閃避 +18% 且視野 +1 格。"
+        }
+      },
+      {
+        "id": "r_scav",
+        "type": "passive",
+        "maxLv": 2,
+        "name": {
+          "EN": "Shadow Plunder",
+          "ZH": "暗影掠奪"
+        },
+        "desc": {
+          "EN": "Passive: Lv1 +15 Gold/kill & +20% Ambush dmg | Lv2 +25 Gold/kill & +40% Ambush dmg.",
+          "ZH": "被動：Lv1 擊殺 +15 金幣且伏擊增傷 20%｜Lv2 擊殺 +25 金幣且伏擊增傷 40%。"
+        }
+      }
+    ],
+    "3": [
+      {
+        "id": "a_acid",
+        "type": "active",
+        "maxLv": 2,
+        "cd": 2,
+        "inCombat": true,
+        "name": {
+          "EN": "Corrosive Flask",
+          "ZH": "腐蝕酸瓶"
+        },
+        "desc": {
+          "EN": "Active (Combat): INT-scaled acid burn (1.4×/1.75×) that weakens enemy ATK by 25%/35% for the fight.",
+          "ZH": "主動（戰鬥）：智力腐蝕傷害（1.4/1.75 倍），並使敵人本戰攻擊力降低 25%/35%。"
+        }
+      },
+      {
+        "id": "a_incense",
+        "type": "active",
+        "maxLv": 2,
+        "cd": 4,
+        "inCombat": false,
+        "name": {
+          "EN": "Tranquil Censer",
+          "ZH": "安神煉香"
+        },
+        "desc": {
+          "EN": "Active (Explore): Soothe 32/48 Stress (+INT) and clear Affliction if Stress drops below 70.",
+          "ZH": "主動（探索）：大幅降低 32/48 點壓力（受智力加成），壓力降至 70 以下即解除崩潰。"
+        }
+      },
+      {
+        "id": "a_transmute",
+        "type": "passive",
+        "maxLv": 2,
+        "name": {
+          "EN": "Golden Alembic",
+          "ZH": "點金蒸餾器"
+        },
+        "desc": {
+          "EN": "Passive: Lv1 +1 Shop Quota & auto-appraise vials | Lv2 2× Stronghold Tribute & +15% Potion heal.",
+          "ZH": "被動：Lv1 每層限購 +1 且自動鑑定未知藥瓶｜Lv2 堡壘稅收翻倍且藥水補血 +15%。"
+        }
+      },
+      {
+        "id": "a_ward",
+        "type": "passive",
+        "maxLv": 2,
+        "name": {
+          "EN": "Hermetic Ward",
+          "ZH": "秘術護幕"
+        },
+        "desc": {
+          "EN": "Passive: Lv1 -25% Stress taken | Lv2 -40% Stress taken & +15 Max HP.",
+          "ZH": "被動：Lv1 理智壓力減免 25%｜Lv2 理智壓力減免 40% 且最大生命 +15。"
+        }
+      }
+    ]
+  },
+  "ITEMS": {
+    "Health Potion": {
+      "name": {
+        "EN": "Health Potion",
+        "ZH": "治療藥水"
+      },
+      "price": 24,
+      "icon": "🧪",
+      "desc": {
+        "EN": "Restores 35 HP (+INT bonus).",
+        "ZH": "回復 35 點生命（受智力加成）。"
+      }
+    },
+    "Greater Potion": {
+      "name": {
+        "EN": "Greater Potion",
+        "ZH": "特效藥水"
+      },
+      "price": 46,
+      "icon": "⚗️",
+      "desc": {
+        "EN": "Restores 70 HP (+INT bonus).",
+        "ZH": "回復 70 點生命（受智力加成）。"
+      }
+    },
+    "Ration": {
+      "name": {
+        "EN": "Travel Ration",
+        "ZH": "旅行乾糧"
+      },
+      "price": 15,
+      "icon": "🍖",
+      "desc": {
+        "EN": "Restores 45 Hunger.",
+        "ZH": "回復 45 點飽食度。"
+      }
+    },
+    "Calming Incense": {
+      "name": {
+        "EN": "Calming Incense",
+        "ZH": "安神薰香"
+      },
+      "price": 28,
+      "icon": "🕯️",
+      "desc": {
+        "EN": "Reduces 32 Stress (+INT) and helps cure Affliction.",
+        "ZH": "降低 32 點壓力（受智力加成），可協助解除崩潰。"
+      }
+    },
+    "Power Tonic": {
+      "name": {
+        "EN": "Power Tonic",
+        "ZH": "力量藥劑"
+      },
+      "price": 48,
+      "icon": "⚡",
+      "desc": {
+        "EN": "Permanently increases ATK by +4.",
+        "ZH": "永久提升 4 點基礎攻擊力。"
+      }
+    },
+    "Decoy Stone": {
+      "name": {
+        "EN": "Noise Decoy Stone",
+        "ZH": "噪音誘餌石"
+      },
+      "price": 22,
+      "icon": "🪨",
+      "desc": {
+        "EN": "Drops a ringing stone at your feet, luring nearby foes together to provoke faction infighting.",
+        "ZH": "在腳下放置鳴響誘餌，吸引周圍魔物聚集並引發不同派系互相廝殺。"
+      }
+    },
+    "Flare Scroll": {
+      "name": {
+        "EN": "Flare Scroll",
+        "ZH": "照明捲軸"
+      },
+      "price": 32,
+      "icon": "📜",
+      "desc": {
+        "EN": "Illuminates the entire floor map and permanently exposes hidden traps.",
+        "ZH": "照亮整層地牢格局，並永久揭露本層所有隱形陷阱。"
+      }
+    },
+    "Blink Scroll": {
+      "name": {
+        "EN": "Blink Scroll",
+        "ZH": "折躍捲軸"
+      },
+      "price": 38,
+      "icon": "🌀",
+      "desc": {
+        "EN": "Instantly blinks you to a distant safe corridor—ideal for escaping an Executioner.",
+        "ZH": "瞬間傳送至遠處安全走廊，適合在被處刑者堵死時脫困。"
+      }
+    }
+  },
+  "MYSTERY_VIALS": [
+    {
+      "id": "crimson_vial",
+      "name": {
+        "EN": "Bubbling Crimson Vial",
+        "ZH": "沸騰的緋紅藥瓶"
+      }
+    },
+    {
+      "id": "violet_vial",
+      "name": {
+        "EN": "Murky Violet Vial",
+        "ZH": "渾濁的紫光藥瓶"
+      }
+    },
+    {
+      "id": "silver_vial",
+      "name": {
+        "EN": "Frost-Silver Vial",
+        "ZH": "寒霜銀輝藥瓶"
+      }
+    },
+    {
+      "id": "amber_vial",
+      "name": {
+        "EN": "Glowing Amber Vial",
+        "ZH": "微光琥珀藥瓶"
+      }
+    }
+  ],
+  "MYSTERY_EFFECTS": {
+    "miracle_heal": {
+      "name": {
+        "EN": "Elixir of Renewal",
+        "ZH": "再生聖露"
+      },
+      "desc": {
+        "EN": "Restores 85% Max HP & +30 Hunger!",
+        "ZH": "瞬間回復 85% 生命並補充 30 點飽食！"
+      }
+    },
+    "essence_surge": {
+      "name": {
+        "EN": "Draught of Titans",
+        "ZH": "泰坦精萃"
+      },
+      "desc": {
+        "EN": "Permanently grants +2 STR, +2 AGI, +2 INT!",
+        "ZH": "永久提升力量、敏捷、智力各 +2！"
+      }
+    },
+    "tranquil_draught": {
+      "name": {
+        "EN": "Waters of Lethe",
+        "ZH": "忘川寧神水"
+      },
+      "desc": {
+        "EN": "Clears 55 Stress and cures Affliction!",
+        "ZH": "清除 55 點理智壓力並立即解除崩潰！"
+      }
+    },
+    "abyssal_bile": {
+      "name": {
+        "EN": "Abyssal Bile",
+        "ZH": "深淵腐液"
+      },
+      "desc": {
+        "EN": "Burns 18 HP and adds +22 Stress—bitter venom!",
+        "ZH": "灼傷 18 點生命並增加 22 點壓力——竟是劇毒！"
+      }
+    }
+  },
+  "LEGENDARY_GEAR": {
+    "ash_cleaver": {
+      "id": "ash_cleaver",
+      "price": 155,
+      "type": "active",
+      "cd": 6,
+      "icon": "🔱",
+      "name": {
+        "EN": "Ashen Purger Staff",
+        "ZH": "灰燼清道杖"
+      },
+      "desc": {
+        "EN": "Active (CD 6): Incinerates all nearby Goblins & Shadow Stalkers within 2 tiles, and blasts Bosses/FOEs for heavy damage.",
+        "ZH": "主動（冷卻 6 回合）：瞬間焚滅周圍 2 格內所有哥布林與暗影獵手，並重創領主與處刑者。"
+      }
+    },
+    "void_cloak": {
+      "id": "void_cloak",
+      "price": 145,
+      "type": "active",
+      "cd": 8,
+      "icon": "🧥",
+      "name": {
+        "EN": "Voidshroud Cloak",
+        "ZH": "虛空隱匿斗篷"
+      },
+      "desc": {
+        "EN": "Active (CD 8): Become unseen for 5 turns. Shadow Stalkers & Executioners lose your scent, and your next strike is an Ambush.",
+        "ZH": "主動（冷卻 8 回合）：進入 5 回合潛行狀態，獵手與處刑者徹底失去目標，且下次接敵必觸發背刺伏擊。"
+      }
+    },
+    "eternal_torch": {
+      "id": "eternal_torch",
+      "price": 135,
+      "type": "passive",
+      "icon": "🔥",
+      "name": {
+        "EN": "Everflame Torch",
+        "ZH": "永燃聖火把"
+      },
+      "desc": {
+        "EN": "Passive: Permanently dispels Cursed Miasma, grants +2 Vision radius, and halves darkness stress gain.",
+        "ZH": "被動：永久驅散深層詛咒瘴氣、視野半徑額外 +2 格，並使黑暗壓力累積減半。"
+      }
+    },
+    "oath_aegis": {
+      "id": "oath_aegis",
+      "price": 150,
+      "type": "passive",
+      "icon": "🛡️",
+      "name": {
+        "EN": "Aegis of the First Pact",
+        "ZH": "初代誓約聖盾"
+      },
+      "desc": {
+        "EN": "Passive: +40 Max HP, -20% incoming combat damage, and immunity to Shadow Stalker backstabs.",
+        "ZH": "被動：最大生命 +40、戰鬥受傷減免 20%，並完全免疫暗影獵手的撤退背刺。"
+      }
+    }
+  },
+  "PACTS": {
+    "blood_chalice": {
+      "id": "blood_chalice",
+      "icon": "🩸",
+      "name": {
+        "EN": "Chalice of Crimson",
+        "ZH": "鮮血聖杯"
+      },
+      "boon": {
+        "EN": "+65% Attack Damage in combat.",
+        "ZH": "所有戰鬥攻擊傷害大幅提升 +65%。"
+      },
+      "curse": {
+        "EN": "All healing potions restore 50% less HP.",
+        "ZH": "所有治療藥水的回血效果減半。"
+      }
+    },
+    "blind_prophet": {
+      "id": "blind_prophet",
+      "icon": "👁️",
+      "name": {
+        "EN": "Pact of the Blind Seer",
+        "ZH": "盲眼先知之契"
+      },
+      "boon": {
+        "EN": "All chests, traps, levers & portals are permanently revealed across every floor.",
+        "ZH": "永久看穿整層所有寶箱、陷阱、拉桿與撤離門的位置。"
+      },
+      "curse": {
+        "EN": "Direct torch Vision is locked to 1 tile.",
+        "ZH": "你的火把視野半徑永遠鎖定為 1 格。"
+      }
+    },
+    "gilded_burden": {
+      "id": "gilded_burden",
+      "icon": "👑",
+      "name": {
+        "EN": "Pact of Avarice",
+        "ZH": "黃金重負之契"
+      },
+      "boon": {
+        "EN": "+100% Gold earned from kills, chests & tribute.",
+        "ZH": "擊殺、寶箱與堡壘稅收獲得的金幣翻倍（+100%）。"
+      },
+      "curse": {
+        "EN": "Carrying over 150 Gold inflicts +3 Stress every 4 turns.",
+        "ZH": "身上攜帶超過 150 金幣時，每 4 回合額外承受 +3 理智壓力。"
+      }
+    }
+  },
+  "FACTIONS": {
+    "goblin": {
+      "name": {
+        "EN": "Subterranean Clan",
+        "ZH": "地精氏族"
+      },
+      "color": "faction-goblin"
+    },
+    "undead": {
+      "name": {
+        "EN": "Fallen Legion",
+        "ZH": "亡靈軍團"
+      },
+      "color": "faction-undead"
+    },
+    "beast": {
+      "name": {
+        "EN": "Rift Beasts",
+        "ZH": "深淵魔獸"
+      },
+      "color": "faction-beast"
+    }
+  },
+  "MONSTERS": {
+    "goblin_raider": {
+      "id": "goblin_raider",
+      "faction": "goblin",
+      "icon": "👺",
+      "code": "G",
+      "tileCls": "tile-goblin",
+      "name": {
+        "EN": "Goblin Raider",
+        "ZH": "哥布林掠奪者"
+      },
+      "hpBase": 28,
+      "hpScale": 7,
+      "atkBase": 7,
+      "atkScale": 2,
+      "stressAtk": 2,
+      "gold": 12,
+      "minFloor": 1
+    },
+    "goblin_shaman": {
+      "id": "goblin_shaman",
+      "faction": "goblin",
+      "icon": "🧙",
+      "code": "S",
+      "tileCls": "tile-goblin",
+      "name": {
+        "EN": "Goblin Hex-Shaman",
+        "ZH": "哥布林咒術薩滿"
+      },
+      "hpBase": 24,
+      "hpScale": 6,
+      "atkBase": 6,
+      "atkScale": 2,
+      "stressAtk": 8,
+      "gold": 16,
+      "minFloor": 2
+    },
+    "skeleton_knight": {
+      "id": "skeleton_knight",
+      "faction": "undead",
+      "icon": "💀",
+      "code": "K",
+      "tileCls": "tile-undead",
+      "name": {
+        "EN": "Skeleton Garrison",
+        "ZH": "骸骨戍衛劍士"
+      },
+      "hpBase": 36,
+      "hpScale": 9,
+      "atkBase": 8,
+      "atkScale": 2,
+      "stressAtk": 3,
+      "gold": 15,
+      "minFloor": 1,
+      "armor": 3
+    },
+    "soul_wraith": {
+      "id": "soul_wraith",
+      "faction": "undead",
+      "icon": "👻",
+      "code": "W",
+      "tileCls": "tile-undead",
+      "name": {
+        "EN": "Mourning Wraith",
+        "ZH": "哀嚎噬魂怨靈"
+      },
+      "hpBase": 26,
+      "hpScale": 7,
+      "atkBase": 7,
+      "atkScale": 2,
+      "stressAtk": 11,
+      "gold": 18,
+      "minFloor": 3
+    },
+    "blight_hound": {
+      "id": "blight_hound",
+      "faction": "beast",
+      "icon": "🐕",
+      "code": "R",
+      "tileCls": "tile-beast",
+      "name": {
+        "EN": "Blight Hound",
+        "ZH": "腐化獵犬"
+      },
+      "hpBase": 30,
+      "hpScale": 8,
+      "atkBase": 10,
+      "atkScale": 2.4,
+      "stressAtk": 4,
+      "gold": 16,
+      "minFloor": 2
+    },
+    "gargoyle": {
+      "id": "gargoyle",
+      "faction": "beast",
+      "icon": "🦇",
+      "code": "V",
+      "tileCls": "tile-beast",
+      "name": {
+        "EN": "Ashen Gargoyle",
+        "ZH": "灰燼石像鬼"
+      },
+      "hpBase": 46,
+      "hpScale": 11,
+      "atkBase": 9,
+      "atkScale": 2.5,
+      "stressAtk": 5,
+      "gold": 22,
+      "minFloor": 4,
+      "armor": 5
+    }
+  },
+  "NEMESIS_NAMES": {
+    "EN": [
+      "Karg",
+      "Vexis",
+      "Marrow",
+      "Skarn",
+      "Draven",
+      "Griz",
+      "Thorn",
+      "Vael"
+    ],
+    "ZH": [
+      "喀爾",
+      "維克西斯",
+      "骨髓",
+      "斯卡恩",
+      "德雷文",
+      "格里茲",
+      "棘刺",
+      "瓦爾"
+    ]
+  },
+  "NEMESIS_EPITHETS": {
+    "EN": [
+      "the Commander-Bane",
+      "the Oath-Reaper",
+      "the Iron-Eater",
+      "the Torch-Snuffer",
+      "the Blood-Promoted"
+    ],
+    "ZH": [
+      "斬將者",
+      "噬誓者",
+      "碎甲者",
+      "熄燈者",
+      "血勳晉升者"
+    ]
+  },
+  "NEMESIS_TRAITS": [
+    {
+      "id": "vampiric",
+      "name": {
+        "EN": "Life-Drinker",
+        "ZH": "嗜血奪命"
+      },
+      "desc": {
+        "EN": "Heals for 25% of damage dealt.",
+        "ZH": "每次攻擊將吸取傷害值 25% 回復自身生命。"
+      }
+    },
+    {
+      "id": "dread",
+      "name": {
+        "EN": "Mind-Breaker",
+        "ZH": "破心威壓"
+      },
+      "desc": {
+        "EN": "Attacks inflict +8 extra Stress.",
+        "ZH": "每次攻擊額外附加 8 點理智壓力。"
+      }
+    },
+    {
+      "id": "plated",
+      "name": {
+        "EN": "War-Forged Plate",
+        "ZH": "戰利重甲"
+      },
+      "desc": {
+        "EN": "Reduces incoming hits by 6 damage.",
+        "ZH": "身披戰利甲冑，每次受擊減免 6 點傷害。"
+      }
+    }
+  ],
+  "AFFLICTIONS": {
+    "paranoid": {
+      "id": "paranoid",
+      "name": {
+        "EN": "Paranoid",
+        "ZH": "偏執多疑"
+      },
+      "desc": {
+        "EN": "Suspicious of every bottle—35% chance to refuse potions or rations.",
+        "ZH": "懷疑補給已被下毒，使用藥水或乾糧時有 35% 機率拒絕服從指令。"
+      }
+    },
+    "fearful": {
+      "id": "fearful",
+      "name": {
+        "EN": "Fearful",
+        "ZH": "驚惶恐懼"
+      },
+      "desc": {
+        "EN": "Hands tremble (-15% ATK) and 22% chance to recoil backward when stepping.",
+        "ZH": "雙手顫抖（攻擊 -15%），移動時有 22% 機率因恐懼朝反方向退縮。"
+      }
+    },
+    "frenzied": {
+      "id": "frenzied",
+      "name": {
+        "EN": "Frenzied",
+        "ZH": "嗜血狂亂"
+      },
+      "desc": {
+        "EN": "+30% ATK, but refuses to retreat in combat and loses 5% Max HP each attack.",
+        "ZH": "攻擊暴增 +30%，但戰鬥中拒絕撤退且每次揮擊反噬自身 5% 最大生命。"
+      }
+    }
+  },
+  "LORE_CATEGORIES": {
+    "empire": {
+      "name": {
+        "EN": "Imperial Garrison Ledger",
+        "ZH": "帝國戍衛密錄"
+      },
+      "bonus": {
+        "EN": "Complete 5/5: Permanent +15 Max HP & +10% Stronghold Tribute.",
+        "ZH": "集齊 5/5：跨局永久最大生命 +15，堡壘稅收 +10%。"
+      }
+    },
+    "underfolk": {
+      "name": {
+        "EN": "Underfolk Testimonies",
+        "ZH": "地下遺民見證"
+      },
+      "bonus": {
+        "EN": "Complete 5/5: Permanent +12% Damage vs Subterranean & Beast foes + Decoy bonus.",
+        "ZH": "集齊 5/5：跨局對地精與魔獸傷害 +12%，誘餌範圍更廣。"
+      }
+    },
+    "pact": {
+      "name": {
+        "EN": "The First Covenant",
+        "ZH": "初代活體古約"
+      },
+      "bonus": {
+        "EN": "Collect 4/5+: Unlocks the True Coexistence path at Floor 12 & -15% Stress.",
+        "ZH": "集滿 4/5 以上：於第 12 層王座解鎖【破壁同行】真結局選項，且全場壓力 -15%。"
+      }
+    }
+  },
+  "LORE_SHARDS": [
+    {
+      "id": "emp_1",
+      "cat": "empire",
+      "title": {
+        "EN": "Seal-Keeper's Tax Edict",
+        "ZH": "結界稅令殘頁"
+      },
+      "text": {
+        "EN": "'The provinces curse our grain levies. Let them curse us while they breathe—if the Rift Spire dims for one night, the ash-wind will reach the capital by dawn.'",
+        "ZH": "「各行省都在咒罵皇室的重稅。讓他們咒罵吧，只要他們還能呼吸——若裂隙法陣熄滅哪怕一夜，灰燼風暴在黎明前便會吞沒整座王都。」"
+      }
+    },
+    {
+      "id": "emp_2",
+      "cat": "empire",
+      "title": {
+        "EN": "Order to Seal Sector Four",
+        "ZH": "第四礦區封鎖密令"
+      },
+      "text": {
+        "EN": "'My own brother worked the Ironvein shafts. When the blight broke through, I signed the order to flood the sluices anyway. Three thousand lives to save a million—may history never forgive me.'",
+        "ZH": "「我親弟弟就在鐵脈礦坑裡。當腐化湧出時，我仍親手簽下引水封閘的命令。犧牲三千人以換取百萬人生存——願後世永遠不要原諒我。」"
+      }
+    },
+    {
+      "id": "emp_3",
+      "cat": "empire",
+      "title": {
+        "EN": "Praetorian Vigil Log",
+        "ZH": "禁衛軍守夜日誌"
+      },
+      "text": {
+        "EN": "'Third year underground. Half the garrison no longer remembers the color of wheat fields. Yet nobody deserts; we have seen what waits behind the Gatehouse.'",
+        "ZH": "「駐守地底第三年。半數弟兄已記不清麥田的顏色，卻無一人逃兵——因為我們都親眼見過門樓背後蠢動的東西。」"
+      }
+    },
+    {
+      "id": "emp_4",
+      "cat": "empire",
+      "title": {
+        "EN": "High Inquisitor's Confession",
+        "ZH": "大審判官的私密懺悔"
+      },
+      "text": {
+        "EN": "'Mercy is a luxury for kingdoms without a wound in the earth. Every ruthless verdict I hand down buys the surface one more harvest.'",
+        "ZH": "「仁慈，是沒有大地裂口的國度才配享有的奢侈品。我每簽下一道冷酷判決，都在替地表多買來一季收成。」"
+      }
+    },
+    {
+      "id": "emp_5",
+      "cat": "empire",
+      "title": {
+        "EN": "Empress Aurelia's Last Letter",
+        "ZH": "末代女皇的遺書"
+      },
+      "text": {
+        "EN": "'If a commander reaches the Throne without losing their heart, tell them: the Crown never sought dominion over the dark—only a way to survive until someone wiser came along.'",
+        "ZH": "「若真有指揮官走到王座前仍未失去本心，請告訴他：王室從未渴望統治黑暗，只是在更智慧的答案出現之前，咬牙撐著不讓世界墜落。」"
+      }
+    },
+    {
+      "id": "und_1",
+      "cat": "underfolk",
+      "title": {
+        "EN": "Goblin Forgemaster's Tally",
+        "ZH": "地精鍛造師的刻木帳冊"
+      },
+      "text": {
+        "EN": "'Before the humans built their watchtowers, our clans forged bronze beside the warm vents. We did not invade their vaults—their walls were built across our children's roads.'",
+        "ZH": "「在人類築起哨站之前，我們氏族早已沿著地熱裂口鍛造青銅。我們從未入侵王國——是他們的高牆橫斷了我們族人的歸途。」"
+      }
+    },
+    {
+      "id": "und_2",
+      "cat": "underfolk",
+      "title": {
+        "EN": "Sealed Miner's Chalk Message",
+        "ZH": "被封鎖礦工的粉筆遺言"
+      },
+      "text": {
+        "EN": "'The iron gate dropped without warning. We hammered for four days until our fists bled. Then the goblins brought us clean water from the lower springs.'",
+        "ZH": "「鐵閘毫無預警地落下。我們敲打了整整四天直到雙拳潰爛——最後，竟是地精工匠從下層泉眼送來了乾淨的水。」"
+      }
+    },
+    {
+      "id": "und_3",
+      "cat": "underfolk",
+      "title": {
+        "EN": "Shaman's Prayer of Ash",
+        "ZH": "地精薩滿的灰燼禱詞"
+      },
+      "text": {
+        "EN": "'We raid the surface convoys because the blight poisoned our mushroom beds. Call us monsters if it eases your blade; a starving clan has no gentler law.'",
+        "ZH": "「我們劫掠地面補給，是因為瘴氣毒毀了所有菌田。若稱呼我們為魔物能讓你們揮劍時好受些，那便如此吧；飢餓的氏族別無選擇。」"
+      }
+    },
+    {
+      "id": "und_4",
+      "cat": "underfolk",
+      "title": {
+        "EN": "Truce Bell Blueprint",
+        "ZH": "休戰銅鐘設計圖"
+      },
+      "text": {
+        "EN": "'Half-drawn by an Imperial engineer and a goblin smith. A joint aqueduct could vent the miasma without flooding a single home—rejected by both councils out of fear.'",
+        "ZH": "「由帝國工程師與地精鐵匠聯手繪製。這套共同排水系統本可在不淹沒任何家園的前提下排散瘴氣——卻因雙方高層的猜忌而被束之高閣。」"
+      }
+    },
+    {
+      "id": "und_5",
+      "cat": "underfolk",
+      "title": {
+        "EN": "Oath of the Underfolk",
+        "ZH": "地下遺民的血誓"
+      },
+      "text": {
+        "EN": "'We do not wish to burn Aurelia. We only ask that our survival stop being treated as acceptable collateral.'",
+        "ZH": "「我們無意焚毀奧瑞利亞。我們唯一所求，只是別再把我們的存亡視為理所當然的代價。」"
+      }
+    },
+    {
+      "id": "pct_1",
+      "cat": "pact",
+      "title": {
+        "EN": "Tablet of the First Seal",
+        "ZH": "初代封印石板"
+      },
+      "text": {
+        "EN": "'A hundred years ago, the Rift did not open by evil ambition—it was an ancient tectonic scar. Seven guardians stepped into the chasm willingly to hold it shut.'",
+        "ZH": "「百年前裂隙撕開並非出於邪惡野心，而是古老地脈的崩裂。七位古靈自願步入深淵，以自身靈魂織成活體封印。」"
+      }
+    },
+    {
+      "id": "pct_2",
+      "cat": "pact",
+      "title": {
+        "EN": "Warden's Fading Memory",
+        "ZH": "守望者漸逝的記憶"
+      },
+      "text": {
+        "EN": "'Each decade the void gnaws away another piece of my name. When mortals come swinging steel, part of me begs to be slain—yet if I fall unreplaced, the sky will tear.'",
+        "ZH": "「每過十年，虛空便啃噬掉我姓名的一角。當凡人舉劍而來，我內心有一半渴望解脫——但我深知，若無人接替便倒下，蒼穹將會撕裂。」"
+      }
+    },
+    {
+      "id": "pct_3",
+      "cat": "pact",
+      "title": {
+        "EN": "Resonance Tuning Fork",
+        "ZH": "共鳴音叉手記"
+      },
+      "text": {
+        "EN": "'The First Seal was never meant to be borne by one soul alone. It was designed as a chorus—surface magic and subterranean stonework sharing the weight.'",
+        "ZH": "「初代封印原本就不是設計給單一靈魂獨自承擔的。它是一場和聲——需要地表的秘術與地底的石工共同分擔重量。」"
+      }
+    },
+    {
+      "id": "pct_4",
+      "cat": "pact",
+      "title": {
+        "EN": "Covenant of Shared Burden",
+        "ZH": "共擔重負之古約"
+      },
+      "text": {
+        "EN": "'Written in both Royal Script and Clan Runes: When the Seal weakens, open the doors, call the two peoples together, and weave a new anchor in daylight.'",
+        "ZH": "「同時以王室古文與氏族符文刻就：當封印將竭之際，應開啟鐵門，召聚地上與地下兩族，在日光之下共織新的錨點。」"
+      }
+    },
+    {
+      "id": "pct_5",
+      "cat": "pact",
+      "title": {
+        "EN": "Whisper from the Throne",
+        "ZH": "王座深處的最後低語"
+      },
+      "text": {
+        "EN": "'Bring this proof to the Twelfth Gate, Commander. Show both Crown and Clan that neither had to bleed alone.'",
+        "ZH": "「將這份證據帶到第十二重門前吧，指揮官。讓王室與氏族都看清——從來沒有誰註定該獨自流血。」"
+      }
+    }
+  ],
+  "DILEMMAS": [
+    {
+      "id": "dil_sluice",
+      "floorTrigger": 2,
+      "title": {
+        "EN": "The Flooded Sluice",
+        "ZH": "鐵閘前的抉擇"
+      },
+      "text": {
+        "EN": "An Imperial lieutenant stands by the floodgate lever. Toxic blight is seeping upward toward the barracks, while a dozen goblin families and lost miners shelter below. 'If I don't drop the gate now, the upper garrison falls by nightfall,' he whispers, hands shaking.",
+        "ZH": "一名帝國少尉雙手發抖地按著水閘拉桿。腐化瘴氣正沿水道向兵營蔓延，但下方仍躲著十餘戶地精工匠與失聯礦工。「若現在不關閘，今晚整座上層防線就會淪陷……」他嘶啞地說。"
+      },
+      "choices": [
+        {
+          "label": {
+            "EN": "Seal the floodgate to hold the upper line (Order +2, +35 Gold, +10 Stress)",
+            "ZH": "立刻落下鐵閘穩住上層防線（秩序 +2、獲得 35 金幣、壓力 +10）"
+          },
+          "stance": "order",
+          "tagCls": "stance-order",
+          "order": 2,
+          "compassion": 0,
+          "abyss": 0,
+          "gold": 35,
+          "stress": 10,
+          "lore": "emp_2"
+        },
+        {
+          "label": {
+            "EN": "Hold the gate open to evacuate the lower tunnel (Compassion +2, -18 HP, +1 Ration)",
+            "ZH": "冒險撐住鐵閘掩護下層難民撤離（同情 +2、損失 18 生命、獲得 1 份乾糧）"
+          },
+          "stance": "compassion",
+          "tagCls": "stance-compassion",
+          "order": 0,
+          "compassion": 2,
+          "abyss": 0,
+          "hp": -18,
+          "item": "Ration",
+          "lore": "und_2"
+        }
+      ]
+    },
+    {
+      "id": "dil_scout",
+      "floorTrigger": 3,
+      "title": {
+        "EN": "Wounded Royal Scout",
+        "ZH": "重傷的王國斥候"
+      },
+      "text": {
+        "EN": "A dying scout clutches a coded dispatch. 'Either take my rations and finish my patrol report for the Crown... or burn these orders so the garrison doesn't shell the mushroom caves.'",
+        "ZH": "一名垂死的斥候緊握密報：「你可以帶走軍糧、把偵察座標回報王室……或者親手燒了這份地圖，別讓砲隊摧毀地精最後的糧倉。」"
+      },
+      "choices": [
+        {
+          "label": {
+            "EN": "Deliver the tactical map to the Garrison (Order +2, Reveal Traps, +25 Gold)",
+            "ZH": "將偵察圖回報戍衛軍團（秩序 +2、揭露本層陷阱、獲得 25 金幣）"
+          },
+          "stance": "order",
+          "tagCls": "stance-order",
+          "order": 2,
+          "compassion": 0,
+          "abyss": 0,
+          "gold": 25,
+          "revealTraps": true,
+          "lore": "emp_1"
+        },
+        {
+          "label": {
+            "EN": "Burn the strike coordinates & tend his wounds (Compassion +2, -10 Stress, +55 EXP)",
+            "ZH": "焚毀砲擊座標並安撫斥候（同情 +2、壓力 -10、獲得 55 經驗）"
+          },
+          "stance": "compassion",
+          "tagCls": "stance-compassion",
+          "order": 0,
+          "compassion": 2,
+          "abyss": 0,
+          "stress": -10,
+          "exp": 55,
+          "lore": "und_3"
+        }
+      ]
+    },
+    {
+      "id": "dil_foundry",
+      "floorTrigger": 4,
+      "title": {
+        "EN": "The Living Crucible",
+        "ZH": "灰燼熔爐的代價"
+      },
+      "text": {
+        "EN": "In the Foundry stands an ancient brazier fed by Rift embers. Its keeper—a half-petrified alchemist—offers a choice: channel the flame to reinforce Aurelia's barrier, dismantle it to spare the choking tunnels, or drink its power into your own steel.",
+        "ZH": "鑄造廠中央燃著以裂隙餘燼維繫的古老火盆。半石化的守爐人向你低語：你可以強化屏障、熄滅火盆救下窒息的礦道，或將這股異化之火淬入自身兵刃。"
+      },
+      "choices": [
+        {
+          "label": {
+            "EN": "Feed the barrier furnace (Order +2, +20 Max HP)",
+            "ZH": "將能源導入王國屏障熔爐（秩序 +2、最大生命 +20）"
+          },
+          "stance": "order",
+          "tagCls": "stance-order",
+          "order": 2,
+          "compassion": 0,
+          "abyss": 0,
+          "maxHp": 20,
+          "lore": "emp_3"
+        },
+        {
+          "label": {
+            "EN": "Vent the fumes to clear the tunnels (Compassion +2, +40 Hunger, -15 Stress)",
+            "ZH": "打開排氣閥淨化地下礦道（同情 +2、飽食 +40、壓力 -15）"
+          },
+          "stance": "compassion",
+          "tagCls": "stance-compassion",
+          "order": 0,
+          "compassion": 2,
+          "abyss": 0,
+          "hunger": 40,
+          "stress": -15,
+          "lore": "und_4"
+        },
+        {
+          "label": {
+            "EN": "Temper your blade in Abyssal Fire (Abyss +3, +4 ATK, -15 HP, +16 Stress)",
+            "ZH": "以深淵藍火淬鍊兵刃（深淵共鳴 +3、攻擊 +4、生命 -15、壓力 +16）"
+          },
+          "stance": "abyss",
+          "tagCls": "stance-abyss",
+          "order": 0,
+          "compassion": 0,
+          "abyss": 3,
+          "atk": 4,
+          "hp": -15,
+          "stress": 16,
+          "lore": "pct_1"
+        }
+      ]
+    },
+    {
+      "id": "dil_prisoner",
+      "floorTrigger": 6,
+      "title": {
+        "EN": "The Captive Goblin Forgemaster",
+        "ZH": "被囚的地精鍛造長"
+      },
+      "text": {
+        "EN": "Behind Obsidian bars sits an elderly goblin smith who knows the forgotten stonework of the First Seal. The garrison jailed him fearing sabotage, yet his tools could mend your armor—or spark a revolt.",
+        "ZH": "黑曜牢房內關著一位通曉初代石工技藝的地精長老。戍衛軍因擔憂破壞防線而將其拘禁，但他手中的鍛造密技或許正是解開封印的關鍵。"
+      },
+      "choices": [
+        {
+          "label": {
+            "EN": "Keep him detained & requisition his blueprints (Order +2, +45 Gold, +1 TP)",
+            "ZH": "維持羈押並徵用其鍛造圖紙（秩序 +2、金幣 +45、天賦點 +1）"
+          },
+          "stance": "order",
+          "tagCls": "stance-order",
+          "order": 2,
+          "compassion": 0,
+          "abyss": 0,
+          "gold": 45,
+          "tp": 1,
+          "lore": "und_1"
+        },
+        {
+          "label": {
+            "EN": "Break the lock & escort him to safety (Compassion +3, +3 ATK, -12 Stress)",
+            "ZH": "打開牢門護送長老脫險（同情 +3、攻擊 +3、壓力 -12）"
+          },
+          "stance": "compassion",
+          "tagCls": "stance-compassion",
+          "order": 0,
+          "compassion": 3,
+          "abyss": 0,
+          "atk": 3,
+          "stress": -12,
+          "lore": "und_5"
+        }
+      ]
+    },
+    {
+      "id": "dil_warden",
+      "floorTrigger": 8,
+      "title": {
+        "EN": "Chained Ancient Sentinel",
+        "ZH": "鎖鏈上的遠古守望者"
+      },
+      "text": {
+        "EN": "A crumbling sentinel of the First Covenant hangs above a chasm, its soul bleeding blue light to hold back the void. 'End my torment, mortal... or bind me tighter with fresh runes.'",
+        "ZH": "初代古約的殘破守望者懸吊在裂谷上方，靈魂正滲出藍光苦苦支撐封印。「終結我的煎熬吧，凡人……或者用新符文將我鎖得更緊。」"
+      },
+      "choices": [
+        {
+          "label": {
+            "EN": "Reinforce its chains to steady the seal (Order +3, +40 Gold, +15 Stress)",
+            "ZH": "加固符文鎖鏈以維繫地表結界（秩序 +3、金幣 +40、壓力 +15）"
+          },
+          "stance": "order",
+          "tagCls": "stance-order",
+          "order": 3,
+          "compassion": 0,
+          "abyss": 0,
+          "gold": 40,
+          "stress": 15,
+          "lore": "pct_2"
+        },
+        {
+          "label": {
+            "EN": "Grant mercy & absorb its final memory (Compassion +2, Abyss +2, +1 TP, +80 EXP)",
+            "ZH": "給予安息並承接其臨終記憶（同情 +2、共鳴 +2、天賦點 +1、經驗 +80）"
+          },
+          "stance": "compassion",
+          "tagCls": "stance-compassion",
+          "order": 0,
+          "compassion": 2,
+          "abyss": 2,
+          "tp": 1,
+          "exp": 80,
+          "lore": "pct_3"
+        },
+        {
+          "label": {
+            "EN": "Commune directly with the Rift behind it (Abyss +4, +3 STR/AGI/INT, +24 Stress)",
+            "ZH": "越過守望者直接聆聽裂隙低語（共鳴 +4、全三維屬性 +3、壓力 +24）"
+          },
+          "stance": "abyss",
+          "tagCls": "stance-abyss",
+          "order": 0,
+          "compassion": 0,
+          "abyss": 4,
+          "allAttr": 3,
+          "stress": 24,
+          "lore": "pct_4"
+        }
+      ]
+    },
+    {
+      "id": "dil_inquisition",
+      "floorTrigger": 10,
+      "title": {
+        "EN": "The Silver Tribunal",
+        "ZH": "白銀審判庭的最後問責"
+      },
+      "text": {
+        "EN": "Before the inner sanctum, High Inquisitor Valen's surviving clerks present the Crown's ledger: a century of hard arithmetic that kept the surface alive at the cost of the deep. They ask what verdict you will carry to the Throne.",
+        "ZH": "內殿之前，白銀審判庭的書記官攤開百年帳冊——那是無數次忍痛割捨下層、才換來地表安寧的沉重代價。他們靜靜詢問：你將帶著哪種信念走向王座？"
+      },
+      "choices": [
+        {
+          "label": {
+            "EN": "Uphold the Crown's bitter necessity (Order +3, +1 Greater Potion, +50 Gold)",
+            "ZH": "認同帝國為存續背負的沉重鐵腕（秩序 +3、獲得特效藥水與 50 金幣）"
+          },
+          "stance": "order",
+          "tagCls": "stance-order",
+          "order": 3,
+          "compassion": 0,
+          "abyss": 0,
+          "item": "Greater Potion",
+          "gold": 50,
+          "lore": "emp_4"
+        },
+        {
+          "label": {
+            "EN": "Swear to build a new covenant without scapegoats (Compassion +3, -25 Stress, +1 TP)",
+            "ZH": "立誓尋找不再犧牲少數人的共存之道（同情 +3、壓力 -25、天賦點 +1）"
+          },
+          "stance": "compassion",
+          "tagCls": "stance-compassion",
+          "order": 0,
+          "compassion": 3,
+          "abyss": 0,
+          "stress": -25,
+          "tp": 1,
+          "lore": "pct_5"
+        },
+        {
+          "label": {
+            "EN": "Declare both Crown and Clan relics of a dying age (Abyss +3, +5 ATK, +18 Stress)",
+            "ZH": "宣告舊秩序已死，唯有擁抱裂隙法則（共鳴 +3、攻擊 +5、壓力 +18）"
+          },
+          "stance": "abyss",
+          "tagCls": "stance-abyss",
+          "order": 0,
+          "compassion": 0,
+          "abyss": 3,
+          "atk": 5,
+          "stress": 18,
+          "lore": "emp_5"
+        }
+      ]
+    }
+  ],
+  "ENDINGS": {
+    "order": {
+      "id": "order",
+      "title": {
+        "EN": "Ending I — The Iron Guardian",
+        "ZH": "結局 I【鐵血守護者 — 秩序存續線】"
+      },
+      "subtitle": {
+        "EN": "Order preserved, at an unforgiving price.",
+        "ZH": "以冰冷秩序換取百年安寧，獨自背負歷史罵名。"
+      },
+      "body": {
+        "EN": "Standing over the quieted Throne, you understand at last why the Crown hardened its heart. You seal the deep gates with fresh runes and restore the border levies. Above ground, harvests return and children grow beneath clear skies; below, the forgotten clans remember your name only as another iron warden.",
+        "ZH": "立於沉寂的裂隙王座前，你終於理解歷代王室為何不得不鐵石心腸。你親手刻下新的封印、重啟邊境封鎖。地表重新迎來豐收與晴空，但在無人問津的地底深處，遺民們只會把你的名字記作又一位冷酷的守門人。"
+      }
+    },
+    "coexistence": {
+      "id": "coexistence",
+      "title": {
+        "EN": "Ending II — Architects of the New Dawn (True Ending)",
+        "ZH": "結局 II【破壁同行者 — 艱難共存真結局】"
+      },
+      "subtitle": {
+        "EN": "Neither Crown nor Clan must bleed alone.",
+        "ZH": "以古約碎片為證，地上與地下第一次並肩迎向黎明。"
+      },
+      "body": {
+        "EN": "Laying the First Covenant shards upon the Throne, you summon both the surviving Praetorians and the Goblin Forgemasters. For the first time in a century, Imperial runes and subterranean stonework weave a shared anchor in daylight. The distrust will take generations to heal—yet no one was locked in the dark to pay for another's dawn.",
+        "ZH": "你將拼湊完整的《初代古約》置於王座之上，召來殘存的帝國禁衛與地精鍛造長。百年以來第一次，王室秘術與地下石工在微光中共織出穩固的新封印。兩族的傷痕仍需數代人撫平，但從今往後，再也沒有誰必須被反鎖在黑暗裡替他人承擔代價。"
+      }
+    },
+    "sacrifice": {
+      "id": "sacrifice",
+      "title": {
+        "EN": "Ending III — The Willing Anchor",
+        "ZH": "結局 III【自願成縛者 — 孤身代償線】"
+      },
+      "subtitle": {
+        "EN": "You refused to sacrifice anyone else—so you gave yourself.",
+        "ZH": "既不願踐踏遺民，也不忍地表崩毀，於是你選擇成為新的封印。"
+      },
+      "body": {
+        "EN": "Unable to condemn the Underfolk yet refusing to let the surface burn, you step onto the Throne in place of the exhausted Sentinel. As silver chains close around your shoulders, the surface skies clear and the lower sluices remain open. You will spend eternity in the quiet dark, holding two worlds apart by sheer will.",
+        "ZH": "你既不願犧牲無辜的地下遺民，也不忍讓地表百萬生靈化為灰燼。你走上王座，親手替換了力竭的遠古守望者。當銀白鎖鏈扣上雙肩，地表雲開霧散、下層鐵閘未曾落下——你將以一己之身，在漫長寂靜中永遠撐住兩個世界的重量。"
+      }
+    },
+    "resonance": {
+      "id": "resonance",
+      "title": {
+        "EN": "Ending IV — Sovereign of the Rift",
+        "ZH": "結局 IV【裂隙共鳴者 — 異化超越線】"
+      },
+      "subtitle": {
+        "EN": "You shattered the wall between mortal and abyss.",
+        "ZH": "打破凡俗與深淵的界線，以全新的法則重塑奧瑞利亞。"
+      },
+      "body": {
+        "EN": "A hundred years of fear achieved nothing but slow decay. Having walked the edge of madness and heard the Rift's ancient song, you unbind the Throne instead of locking it. Blue fire washes across mountain and cavern alike—remaking humans, goblins, and spirits into something strange, terrifying, and free.",
+        "ZH": "百年的恐懼與封鎖只換來緩慢腐朽。走過理智崩潰邊緣、聽懂裂隙深處古歌的你，沒有修復鎖鏈，而是徹底釋放了王座核心。幽藍光潮席捲地表與地穴，人類、地精與古靈在重塑的法則中蛻變——陌生、可畏，卻終於擺脫了世代輪迴的枷鎖。"
+      }
+    },
+    "wanderer": {
+      "id": "wanderer",
+      "title": {
+        "EN": "Ending V — The Witness Beyond the Sea",
+        "ZH": "結局 V【漂泊見證者 — 撤離遠行線】"
+      },
+      "subtitle": {
+        "EN": "No single mortal should judge the fate of two worlds.",
+        "ZH": "帶著滿庫珍寶與真相殘頁遠走海外，將這段血淚史傳唱後世。"
+      },
+      "body": {
+        "EN": "Stepping through the deep Extraction Portal with a fortune in relics and bloodstained pages, you turn your back on both the Crown's edicts and the Throne's chains. Across the eastern sea, you publish the Chronicle of Aurelia—ensuring the world never forgets the painful convictions of those still fighting beneath the ash.",
+        "ZH": "你帶著滿載的傳奇遺物與染血殘頁，從深層撤離傳送門重返陽光之下。你拒絕替任何一方裁決生死，選擇揚帆渡海，將《灰燼邊境紀事》刊行於遠方城邦——讓世人永遠記得，在那片焦土之下，每一個立場都曾為了生存流盡熱血。"
+      }
+    }
+  },
+  "TITLES": {
+    "novice": {
+      "id": "novice",
+      "name": {
+        "EN": "Ashen Recruit",
+        "ZH": "灰燼新兵"
+      },
+      "perk": {
+        "EN": "No special bonus.",
+        "ZH": "無額外效果。"
+      },
+      "unlockAch": null
+    },
+    "slayer": {
+      "id": "slayer",
+      "name": {
+        "EN": "Nemesis Bane",
+        "ZH": "宿敵終結者"
+      },
+      "perk": {
+        "EN": "+15% Damage vs Stalkers, Bosses & Nemeses.",
+        "ZH": "對暗影獵手、領主與宿敵傷害 +15%。"
+      },
+      "unlockAch": "blood_debt"
+    },
+    "extractor": {
+      "id": "extractor",
+      "name": {
+        "EN": "Cautious Raider",
+        "ZH": "謹慎拾荒者"
+      },
+      "perk": {
+        "EN": "Extraction Vault keeps 95% Gold instead of 80%.",
+        "ZH": "透過撤離門逃生時可保留 95% 金幣（原為 80%）。"
+      },
+      "unlockAch": "clean_extract"
+    },
+    "tactician": {
+      "id": "tactician",
+      "name": {
+        "EN": "Puppeteer of Chaos",
+        "ZH": "亂局操盤手"
+      },
+      "perk": {
+        "EN": "Start every run with +1 extra Noise Decoy Stone.",
+        "ZH": "每次開局額外攜帶 1 顆噪音誘餌石。"
+      },
+      "unlockAch": "infight_watch"
+    },
+    "madking": {
+      "id": "madking",
+      "name": {
+        "EN": "Crowned in Madness",
+        "ZH": "瘋王之怒"
+      },
+      "perk": {
+        "EN": "+20% Critical Damage while Stress >= 60.",
+        "ZH": "壓力達 60 以上時，暴擊傷害額外 +20%。"
+      },
+      "unlockAch": "mad_king"
+    },
+    "foebreaker": {
+      "id": "foebreaker",
+      "name": {
+        "EN": "Executioner's Ruin",
+        "ZH": "處刑者剋星"
+      },
+      "perk": {
+        "EN": "+15 Max HP & +2 STR at start of every run.",
+        "ZH": "每次開局額外獲得最大生命 +15 與力量 +2。"
+      },
+      "unlockAch": "foe_breaker"
+    },
+    "chronicler": {
+      "id": "chronicler",
+      "name": {
+        "EN": "Keeper of Truths",
+        "ZH": "灰燼史官"
+      },
+      "perk": {
+        "EN": "-15% Stress buildup from all sources.",
+        "ZH": "全場理智壓力累積減少 15%。"
+      },
+      "unlockAch": "lore_collector"
+    },
+    "headstrong": {
+      "id": "headstrong",
+      "name": {
+        "EN": "Stone-Headed",
+        "ZH": "鐵頭先鋒"
+      },
+      "perk": {
+        "EN": "+10 Max HP (Earned by bumping into walls 10 times).",
+        "ZH": "最大生命 +10（靠鐵頭撞牆練出來的）。"
+      },
+      "unlockAch": "wall_bonk"
+    }
+  },
+  "ACHIEVEMENTS": {
+    "first_blood": {
+      "title": {
+        "EN": "First Blood",
+        "ZH": "初試鋒芒"
+      },
+      "desc": {
+        "EN": "Defeat your first creature in the depths.",
+        "ZH": "擊敗第一隻潛伏於地牢的魔物。"
+      },
+      "easter": false
+    },
+    "mimic_slayer": {
+      "title": {
+        "EN": "Bite Back",
+        "ZH": "以牙還牙"
+      },
+      "desc": {
+        "EN": "Survive and slay a Mimic disguised as a chest.",
+        "ZH": "擊殺偽裝成寶箱的擬態寶箱怪。"
+      },
+      "easter": false
+    },
+    "barrel_boom": {
+      "title": {
+        "EN": "Powder Keg Virtuoso",
+        "ZH": "爆破藝術家"
+      },
+      "desc": {
+        "EN": "Detonate a Powder Barrel to blast nearby enemies.",
+        "ZH": "引爆火藥桶炸傷或擊殺周圍魔物。"
+      },
+      "easter": false
+    },
+    "infight_watch": {
+      "title": {
+        "EN": "Watching Tigers Fight",
+        "ZH": "坐山觀虎鬥"
+      },
+      "desc": {
+        "EN": "Witness hostile factions kill each other in the dungeon.",
+        "ZH": "親眼目睹不同派系魔物在迷宮中互相打死。"
+      },
+      "easter": true
+    },
+    "clean_extract": {
+      "title": {
+        "EN": "Live to Spend Another Day",
+        "ZH": "留得青山在"
+      },
+      "desc": {
+        "EN": "Extract through a Portal carrying 150+ Gold or Legendary Gear.",
+        "ZH": "攜帶 150 以上金幣或傳奇神裝成功從撤離傳送門逃生。"
+      },
+      "easter": false
+    },
+    "blood_debt": {
+      "title": {
+        "EN": "Blood Debt Paid",
+        "ZH": "血債血償"
+      },
+      "desc": {
+        "EN": "Hunt down a promoted Nemesis and reclaim stolen gear.",
+        "ZH": "擊殺前世宿敵，奪回遭掠奪的榮譽或裝備。"
+      },
+      "easter": true
+    },
+    "foe_breaker": {
+      "title": {
+        "EN": "Impossible Prey",
+        "ZH": "弒神之舉"
+      },
+      "desc": {
+        "EN": "Slay a patrolling Abyssal Executioner (FOE) in combat.",
+        "ZH": "正面擊倒超高難度的巡邏強敵「深淵處刑者」。"
+      },
+      "easter": true
+    },
+    "mad_king": {
+      "title": {
+        "EN": "Clarity in Madness",
+        "ZH": "瘋王之怒"
+      },
+      "desc": {
+        "EN": "Defeat a Floor Warden while Afflicted at 100 Stress.",
+        "ZH": "在理智崩潰（100 壓力）狀態下擊敗守關領主。"
+      },
+      "easter": true
+    },
+    "pact_bearer": {
+      "title": {
+        "EN": "Ink of Blood",
+        "ZH": "鮮血簽約人"
+      },
+      "desc": {
+        "EN": "Swear an Abyssal Pact at a Blood Altar.",
+        "ZH": "在血祭壇簽訂一項高風險高報酬的深淵契約。"
+      },
+      "easter": false
+    },
+    "lore_collector": {
+      "title": {
+        "EN": "Fragments of the Ash",
+        "ZH": "真相拼圖師"
+      },
+      "desc": {
+        "EN": "Collect 6 or more Lore Shards in the Archive.",
+        "ZH": "在灰燼檔案館累積收集 6 份以上故事碎片。"
+      },
+      "easter": false
+    },
+    "wall_bonk": {
+      "title": {
+        "EN": "Iron Forehead (Easter Egg)",
+        "ZH": "以頭搶地（隱藏彩蛋）"
+      },
+      "desc": {
+        "EN": "Stubbornly walk into fortress walls 10 times in one run.",
+        "ZH": "在單局遠征中執著地撞擊堡壘石牆 10 次。"
+      },
+      "easter": true
+    },
+    "aurelia_savior": {
+      "title": {
+        "EN": "Crown of Ashes",
+        "ZH": "灰燼之冠"
+      },
+      "desc": {
+        "EN": "Reach any ending at Floor 12 (or beyond).",
+        "ZH": "攻克第 12 層裂隙王座並達成任一結局。"
+      },
+      "easter": false
+    },
+    "spell_master": {
+      "title": {
+        "EN": "Archmage of the Terminal",
+        "ZH": "終端機大魔導"
+      },
+      "desc": {
+        "EN": "Successfully cast the Forbidden Incantation without a typo.",
+        "ZH": "零失誤限時輸入並成功施放【禁咒・灰燼超新星】。"
+      },
+      "easter": false
+    },
+    "baaa_mistake": {
+      "title": {
+        "EN": "Baaa-d Pronunciation (Easter Egg)",
+        "ZH": "咩咩大法師（隱藏彩蛋）"
+      },
+      "desc": {
+        "EN": "Miscast an incantation and turn yourself into a bleating sheep.",
+        "ZH": "施法手抖唸錯古咒，不小心把自己變成一隻綿羊。"
+      },
+      "easter": true
+    }
+  },
+  "LEGEND_ITEMS": [
+    {
+      "code": "P",
+      "icon": "🛡️",
+      "bg": "rgba(57,197,207,0.22)",
+      "fg": "#39c5cf",
+      "label": {
+        "EN": "Commander",
+        "ZH": "指揮官"
+      }
+    },
+    {
+      "code": "F",
+      "icon": "👹",
+      "bg": "rgba(218,54,51,0.34)",
+      "fg": "#ff9490",
+      "label": {
+        "EN": "FOE Patrol",
+        "ZH": "巡邏處刑者"
+      }
+    },
+    {
+      "code": "H",
+      "icon": "🐺",
+      "bg": "rgba(248,81,73,0.24)",
+      "fg": "#f85149",
+      "label": {
+        "EN": "Stalker",
+        "ZH": "暗影獵手"
+      }
+    },
+    {
+      "code": "N",
+      "icon": "☠️",
+      "bg": "rgba(242,204,96,0.24)",
+      "fg": "#f2cc60",
+      "label": {
+        "EN": "Nemesis",
+        "ZH": "前世宿敵"
+      }
+    },
+    {
+      "code": "G",
+      "icon": "👺",
+      "bg": "rgba(227,130,54,0.22)",
+      "fg": "#f5b378",
+      "label": {
+        "EN": "Clan Foe",
+        "ZH": "地精派系"
+      }
+    },
+    {
+      "code": "K",
+      "icon": "💀",
+      "bg": "rgba(45,212,191,0.2)",
+      "fg": "#99f6e4",
+      "label": {
+        "EN": "Undead Foe",
+        "ZH": "亡靈派系"
+      }
+    },
+    {
+      "code": "B",
+      "icon": "👑",
+      "bg": "rgba(188,140,255,0.24)",
+      "fg": "#bc8cff",
+      "label": {
+        "EN": "Warden",
+        "ZH": "守關領主"
+      }
+    },
+    {
+      "code": "C",
+      "icon": "🎁",
+      "bg": "rgba(210,153,34,0.24)",
+      "fg": "#f2cc60",
+      "label": {
+        "EN": "Chest/Mimic",
+        "ZH": "寶箱／擬態"
+      }
+    },
+    {
+      "code": "⚙",
+      "icon": "⚙️",
+      "bg": "rgba(96,165,250,0.22)",
+      "fg": "#93c5fd",
+      "label": {
+        "EN": "Lever/Gate",
+        "ZH": "解謎拉桿"
+      }
+    },
+    {
+      "code": "🛢",
+      "icon": "🛢️",
+      "bg": "rgba(227,130,54,0.26)",
+      "fg": "#ffbe85",
+      "label": {
+        "EN": "Barrel",
+        "ZH": "易燃火藥桶"
+      }
+    },
+    {
+      "code": "🌀",
+      "icon": "🌀",
+      "bg": "rgba(57,197,207,0.26)",
+      "fg": "#a5f3fc",
+      "label": {
+        "EN": "Extract",
+        "ZH": "撤離傳送門"
+      }
+    },
+    {
+      "code": "$",
+      "icon": "⚖️",
+      "bg": "rgba(63,185,80,0.22)",
+      "fg": "#3fb950",
+      "label": {
+        "EN": "Smuggler",
+        "ZH": "黑市商販"
+      }
+    },
+    {
+      "code": "🪦",
+      "icon": "🪦",
+      "bg": "rgba(139,148,158,0.22)",
+      "fg": "#d0d7de",
+      "label": {
+        "EN": "Grave",
+        "ZH": "前任墓碑"
+      }
+    },
+    {
+      "code": "🩸",
+      "icon": "🩸",
+      "bg": "rgba(218,54,51,0.22)",
+      "fg": "#ff9490",
+      "label": {
+        "EN": "Blood Altar",
+        "ZH": "深淵祭壇"
+      }
+    },
+    {
+      "code": "D",
+      "icon": "🚪",
+      "bg": "rgba(63,185,80,0.28)",
+      "fg": "#7ee787",
+      "label": {
+        "EN": "Exit Gate",
+        "ZH": "下層大門"
+      }
+    },
+    {
+      "code": "??",
+      "icon": "🌫️",
+      "bg": "#0d1118",
+      "fg": "#6e7681",
+      "label": {
+        "EN": "Fog",
+        "ZH": "未知迷霧"
+      }
+    }
+  ],
+  "GUIDE_CARDS": [
+    {
+      "cls": "",
+      "title": {
+        "EN": "I. A World Without Easy Villains",
+        "ZH": "一、沒有純粹反派的絕境"
+      },
+      "body": {
+        "EN": "A century after the Rift tore open beneath Aurelia, the Empire enforces brutal border lockdowns to keep the surface alive, Subterranean Clans fight for survival behind sealed sluices, and ancient Wardens bleed to hold the chasm shut. Your choices across 12 floors—and the Lore Shards you uncover—shape five distinct endings.",
+        "ZH": "裂隙撕開百年，帝國為保地表百萬生靈被迫鐵腕封鎖，地下遺民與地精氏族為活命奮力抗爭，遠古守望者則在王座苦撐封印。你在 12 層間的兩難抉擇與收集到的「故事碎片」，將導向五種截然不同的命運結局。"
+      }
+    },
+    {
+      "cls": "warn",
+      "title": {
+        "EN": "II. Living Dungeon & Deadly Predators",
+        "ZH": "二、動態生態、巡邏強敵與理智"
+      },
+      "body": {
+        "EN": "Traps flash briefly when spotted and vanish—remember their tiles! Monsters roam and rival factions (Goblins vs Undead) kill each other—drop Noise Decoy Stones or detonate Powder Barrels. Watch the glowing red Executioner (FOE) arrow through the fog and NEVER fight it head-on early. Manage Stress or suffer Afflictions! In combat, try Typing Incantations (⌨️) for armor-piercing spells—just don't mistype! Beware Floor 8+ elites that can literally devour your Map or HP UI.",
+        "ZH": "毒箭陷阱被看見時僅閃爍兩下便隱沒！魔物會自主漫遊，地精與亡靈相遇會爆發內鬥（可丟誘餌石坐收漁利、或炸火藥桶）。迷霧中紅光附帶箭頭的「巡邏處刑者」極度致命，請繞道避戰。黑暗與劇痛會累積理智壓力，滿百即陷入性格崩潰！ 戰鬥中可使用「⌨️ 詠唱古咒」限時打字施放破甲魔法——但手抖打錯會引發搞笑反噬！深入第 8 層後更要提防會直接「吞噬你血條或小地圖」的異化強敵。"
+      }
+    },
+    {
+      "cls": "gold",
+      "title": {
+        "EN": "III. Extraction Vault & Blood Nemesis",
+        "ZH": "三、搜刮撤離金庫與宿敵復仇"
+      },
+      "body": {
+        "EN": "Every floor hides a blue Extraction Portal—if you are battered yet rich, evacuate to bank 80% of your Gold and all Legendary Gear permanently in your Vault for future commanders! If a monster slays you, it gets promoted into a named Nemesis, steals your best gear, and waits for your next commander to seek vengeance.",
+        "ZH": "每層皆藏有藍色「撤離傳送門」，危急時可帶走 80% 金幣與所有傳奇神裝存入跨局永久金庫！若不幸戰死，殺死你的魔物將晉升為具名「宿敵」並奪走你的神裝，靜候你派下一任指揮官前來血債血償。"
+      }
+    }
+  ],
+  "I18N": {
+    "EN": {
+      "title": "ASHES OF AURELIA",
+      "subtitle": "Beneath a fractured realm, Crown, Clan, and Ancient Wardens each fight for what they cannot bear to lose. Lead the expedition across twelve bastions—and into the Endless Abyss.",
+      "sfxOn": "🔊 Sound: ON",
+      "sfxOff": "🔇 Sound: OFF",
+      "archiveBtn": "Archive",
+      "vaultBtn": "Vault",
+      "nemesisBtn": "Nemeses",
+      "achBtn": "Chronicle",
+      "saveBtn": "Save",
+      "menuBtn": "Title",
+      "resumeBtn": "Resume Expedition",
+      "langBtn": "🌐 繁體中文",
+      "menuHeading": "Command the Expedition",
+      "menuDesc": "Reclaim twelve subterranean bastions or extract with treasures to arm the next generation. Every choice leaves its mark.",
+      "guideToggleShow": "📖 Read World Lore & Tactical Field Manual",
+      "guideToggleHide": "📖 Hide Field Manual",
+      "pickDiff": "Step 1 — Select Expedition Difficulty",
+      "pickClass": "Step 2 — Appoint Commander & Deploy",
+      "deployBtn": "Descend Into the Ash",
+      "metaVault": "Extraction Vault",
+      "metaLore": "Lore Shards",
+      "metaNemesis": "Active Nemeses",
+      "metaEndings": "Endings Reached",
+      "metaEndless": "Deepest Floor",
+      "captured": "RECLAIMED",
+      "contested": "CONTESTED",
+      "hp": "HP",
+      "hunger": "Hunger",
+      "stress": "Stress",
+      "exp": "EXP",
+      "atk": "ATK",
+      "gold": "Gold",
+      "tp": "TP",
+      "ap": "AP",
+      "str": "STR",
+      "agi": "AGI",
+      "int": "INT",
+      "order": "Order",
+      "compassion": "Compassion",
+      "abyss": "Abyss",
+      "turn": "Turn {n}",
+      "vision": "Vision {v}",
+      "floorBanner": "FLOOR {f} — {name}",
+      "endlessFloor": "Abyssal Depth {f}",
+      "miasmaTag": "☠️ Cursed Miasma (-1 Vision)",
+      "bloodlustTag": "🩸 Stalkers in Bloodlust",
+      "stealthTag": "🫥 Stealthed ({t} turns)",
+      "nemesisTag": "☠️ Nemesis Hunts This Floor!",
+      "foeTag": "👹 Executioner Patrolling",
+      "ctrlHint": "Move [W/A/S/D] • Wait [Space] • Click Bag Items to Use",
+      "waitBtn": "⏳ Wait",
+      "healBtn": "Potion [H]",
+      "rationBtn": "Ration [R]",
+      "incenseBtn": "Incense [C]",
+      "charBtn": "Build / Skills [K]",
+      "skillActiveBtn": "⚡ Class Skill",
+      "bagTitle": "Satchel (Click item to use)",
+      "bagEmpty": "Empty",
+      "gearTitle": "Legendary Relics",
+      "logTitle": "Expedition Chronicle",
+      "logReady": "Your torch catches fire. The cold stone hums beneath your boots...",
+      "blocked": "Thick fortress masonry blocks your path.",
+      "wallBonkHint": "Your forehead throbs against the stone... ({n}/10)",
+      "starveWarn": "Your stomach knots—eat a Ration [R] before starvation drains your life!",
+      "starveDmg": "Starvation gnaws away {dmg} HP!",
+      "trapFlash": "Movement in the dark! Hidden traps briefly glinted nearby—memorize their tiles!",
+      "trapHit": "SNAP! A concealed poison dart strikes for {dmg} HP, spills supplies (-{hLoss} Hunger), and adds +{st} Stress!",
+      "leverPull": "You heave the Rune Lever! Distant stone grinds open—the sealed vault door is unlocked!",
+      "doorLocked": "A rune-sealed stone door bars this chamber. Find the Rune Lever (⚙) on this floor!",
+      "barrelBoom": "BOOM! The Powder Barrel erupts, blasting {count} nearby foe(s) for {dmg} damage!",
+      "barrelEmpty": "You smash the Powder Barrel—fire scorches empty stone.",
+      "decoyDrop": "You toss a ringing Noise Decoy Stone! Nearby monsters turn toward the clamor!",
+      "flareUse": "Blinding flare light maps the entire floor and permanently exposes every trap!",
+      "blinkUse": "Space folds around you—you blink to a distant corridor!",
+      "hunterNear": "Rapid footsteps close in behind the torchlight—a Shadow Stalker has your scent!",
+      "stalkerCount": "{n} Shadow Stalkers prowl this floor.",
+      "infightHit": "Faction Clash! {a} strikes {b} for {dmg} damage!",
+      "infightKill": "Faction Carnage! {a} slew {b} in the dark!",
+      "foeCrush": "The Abyssal Executioner trampled {name} along its patrol route!",
+      "bossWin": "{boss} has fallen! Reach the Exit Gate (D) to claim this bastion!",
+      "exitLocked": "The bastion exit (D) is sealed! Defeat the Floor Warden (B) first.",
+      "miasmaEnter": "Cursed Miasma rises from the chasm—torch Vision shrinks by 1!",
+      "descended": "You descend into Floor {f}: {name} ({size}×{size}).",
+      "savedMsg": "Expedition progress saved.",
+      "healedMsg": "Drank {item}. HP restored to {hp}/{maxHp}.",
+      "noHeal": "No potion available, or HP is already full.",
+      "ateMsg": "Ate Travel Ration. Hunger: {hg}/{maxHg}.",
+      "noRation": "No Ration left, or Hunger is already full.",
+      "incenseMsg": "Burned Calming Incense. Stress fell to {st}/100.",
+      "noIncense": "No Calming Incense, or your mind is already calm.",
+      "tonicMsg": "Drank Power Tonic! Permanently gained +4 ATK.",
+      "mysteryDrink": "You uncork the {vial}... It is [{eff}]! {desc}",
+      "lvlUp": "RANK UP! Reached Lv.{lv} (+10 Max HP, +2 ATK, +1 Talent Point, +2 Attribute Points)!",
+      "afflictTrigger": "MIND SHATTERED! At 100 Stress, you fall into [{aff}]!",
+      "afflictCure": "Your breathing steadies—[{aff}] has subsided.",
+      "paranoidRefuse": "PARANOID! You slap the bottle away, convinced it is poisoned!",
+      "fearfulFlee": "FEARFUL! Panic seizes your legs—you recoil backward!",
+      "frenziedRefuseRun": "FRENZIED! Bloodlust blinds you—you refuse to retreat!",
+      "ambushNotice": "🗡️ AMBUSH STRIKE! Catching the foe unaware grants a free critical opening blow!",
+      "mimicAmbush": "TREACHERY! The chest snaps open with razor fangs—it's a Mimic! (+18 Stress)",
+      "chestGold": "Ancient coffer yielded {gold} Gold!",
+      "chestItem": "Found [{item}] inside the chest!",
+      "chestVial": "Found an unidentified [{vial}] inside the chest!",
+      "chestRelic": "JACKPOT! Discovered Legendary Relic [{gear}] inside the chest!",
+      "chestTome": "Uncovered a Tome of War! (+1 Talent Point & +1 Attribute Point)",
+      "chestLore": "Recovered Lore Shard: [{title}]!",
+      "chestFull": "Satchel full—salvaged the find for 25 Gold.",
+      "ashCleaverUse": "🔱 Ashen Purger erupts! Incinerated {killed} foe(s) and scorched elites nearby!",
+      "voidCloakUse": "🧥 Voidshroud Cloak wraps you in shadow—Stealthed for 5 turns!",
+      "smokeVeilUse": "💨 Smoke Veil! You vanish into the mist for {t} turns!",
+      "censerUse": "🕯️ Tranquil Censer calms your nerves (-{amt} Stress)!",
+      "skillNotUnlocked": "Unlock this class skill in Build / Skills [K] first.",
+      "skillOnCd": "Skill is recharging ({cd} turns left).",
+      "combatTitle": "COMBAT — {enemy}",
+      "heroStat": "Commander",
+      "enemyStat": "Opponent",
+      "attackBtn": "⚔️ Strike",
+      "combatHealBtn": "🧪 Potion",
+      "runBtn": "🏃 Retreat ({rate}%)",
+      "hitMsg": "You strike {enemy} for {dmg} damage.",
+      "critMsg": "CRITICAL! You cleave {enemy} for {dmg} damage!",
+      "dodgeMsg": "AGILE DODGE! You sidestep {enemy}'s attack!",
+      "shieldReflectMsg": "Shield Wall cuts the blow to {dmg} and reflects {ref} damage!",
+      "enemyHitMsg": "{enemy} hits you for {dmg} damage!",
+      "enemyStressMsg": "{enemy}'s dread aura adds +{st} Stress!",
+      "frenzyHitMsg": "BRUTAL BLOW! {enemy} slams you for {dmg} damage!",
+      "nemesisStealMsg": "VENDETTA! {name} rose from your fallen bloodline and claimed [{gear}]!",
+      "nemesisReclaimMsg": "VENGEANCE FULFILLED! Slaying {name} reclaimed [{gear}] and +{gold} Gold!",
+      "escapeFailMsg": "Retreat blocked! {enemy} strikes as you turn!",
+      "escapeHunterMsg": "Escaped the Shadow Stalker, taking {dmg} backstab damage!",
+      "escapeAegisMsg": "Aegis of the First Pact deflected the Stalker's backstab!",
+      "escapeNormalMsg": "Slipped away from {enemy}.",
+      "defeatEnemyMsg": "Vanquished {enemy} (+{gold} Gold).",
+      "marketTitle": "{loc} (Inflation {inf}×)",
+      "marketLocFloor": "Abyssal Smuggler",
+      "marketLocCamp": "Garrison Quartermaster",
+      "marketQuota": "Floor Supply Quota: {left}/{max} standard buys remaining",
+      "quotaExhausted": "Standard supply quota exhausted for this floor. Relics, Appraisal & Dice remain open.",
+      "tabSupplies": "Supplies",
+      "tabRelics": "Legendary Relics",
+      "tabServices": "Appraise & Dice",
+      "appraiseBtn": "🔍 Appraise All Mystery Vials (20 Gold)",
+      "appraiseDone": "All mystery vials in your satchel have been identified!",
+      "appraiseNone": "No unidentified vials in your satchel.",
+      "gambleBtn": "🎲 Abyssal Dice (Wager 25 Gold: 50% win 55 Gold)",
+      "boughtMsg": "Purchased [{item}].",
+      "alreadyOwned": "Already equipped or owned.",
+      "noGoldBag": "Not enough Gold, or satchel is full.",
+      "need25g": "Need at least 25 Gold.",
+      "gambleWin": "Lucky roll! Won 55 Gold (+30 net profit)!",
+      "gambleLose": "The dice turn cold—lost 25 Gold.",
+      "closeBtn": "Close",
+      "portalTitle": "🌀 EXTRACTION PORTAL",
+      "portalDesc": "A shimmering rift leads straight back to the surface camp. Evacuating ends this expedition safely—banking {pct}% of your Gold ({bankGold} Gold) and ALL Legendary Relics permanently into your Extraction Vault for future commanders.",
+      "portalEndNote": "You have reached Floor 10+! Extracting now will also unlock Ending V: The Witness Beyond the Sea.",
+      "portalConfirm": "🌀 Extract Now & Bank Loot",
+      "portalStay": "Stay and Press Deeper",
+      "shrineTitle": "🪦 ANCESTRAL GRAVESTONE",
+      "shrineDesc": "Here lies {name}, felled on Floor {floor} ({cause}). A weathered crest rests beside their bones.",
+      "shrinePray": "🙏 Pay Respects (-30 Stress & +15 HP Blessing)",
+      "shrineLoot": "⛏️ Excavate Relics (+40 Gold & 1 Item, +24 Stress, risk waking Wraith)",
+      "altarTitle": "🩸 ALTAR OF ABYSSAL PACTS",
+      "altarDesc": "Carved in obsidian, the altar offers immense power bound to an eternal curse. Pacts last for the entire run.",
+      "pactSign": "Sign Pact",
+      "pactSigned": "Bound",
+      "campTitle": "BASTION RECLAIMED — {name}",
+      "campTax": "Garrison Tribute: +{gold} Gold",
+      "campHeal": "🔥 Campfire Rest (+25% HP, -20 Stress, once per bastion)",
+      "campMarket": "🏪 Garrison Quartermaster",
+      "campBuild": "🌳 Attributes, Skills & Titles",
+      "marchBtn": "March to Floor {next} →",
+      "buildTitle": "COMMANDER DEVELOPMENT",
+      "tabAttrs": "Attributes ({ap})",
+      "tabSkills": "Class Skills ({tp})",
+      "tabTitles": "Titles",
+      "strDesc": "+2 ATK & +4% Crit Damage per point.",
+      "agiDesc": "+2% Dodge, +2% Crit Chance & +2% Escape per point.",
+      "intDesc": "+3 Potion/Incense heal, +8% Skill DMG & Stress resistance per point.",
+      "upgradeBtn": "+1 Upgrade",
+      "maxBtn": "MAX",
+      "equipBtn": "Equip",
+      "equippedBtn": "Equipped",
+      "lockedBtn": "Locked",
+      "vaultTitle": "🏦 PERMANENT EXTRACTION VAULT",
+      "vaultDesc": "Gold and Legendary Relics safely extracted from previous expeditions. Withdraw gear before or during any run!",
+      "vaultGold": "Banked Gold: {gold}",
+      "vaultWithdrawGold": "Withdraw 50 Gold into Run",
+      "vaultWithdrawGear": "Equip [{gear}]",
+      "vaultEmptyGear": "No Legendary Relics stored yet. Extract through a Portal (🌀) with relics to bank them!",
+      "archiveTitle": "📚 ASHEN ARCHIVE — LORE SHARDS",
+      "archiveProgress": "Collected {n}/{total} Shards",
+      "nemesisTitle": "☠️ BLOODLINE NEMESIS ROSTER",
+      "nemesisEmpty": "No active Nemeses. Any creature that slays a commander will ascend here with stolen gear.",
+      "achTitle": "🏆 EXPEDITION CHRONICLE",
+      "endingChoiceTitle": "THE TWELFTH GATE — FINAL VERDICT",
+      "endingChoiceDesc": "The Sovereign of the Living Seal kneels in silence before you. The Rift hums behind the broken throne. Guided by your convictions across twelve bastions, choose the fate of Aurelia:",
+      "enterEndlessBtn": "🕳️ Descend Into Endless Abyss (Floor 13+)",
+      "returnTitleBtn": "Return to Title",
+      "permadeath": "EXPEDITION FALLEN",
+      "pdLine": "{name} fell on Floor {floor}: {cause}",
+      "pdStats": "Mode: {diff} • Floor: {floor} • Slain: {kills} • Crits: {crits} • Turns: {turns}",
+      "pdPurge": "This commander's tale ends here—yet your Vault, Lore Archive, and Nemesis bloodline endure.",
+      "causeStarve": "Succumbed to starvation in the dark.",
+      "causeTrap": "Felled by a poisoned dart trap.",
+      "causeEnemy": "Slain by {enemy}.",
+      "causeBackstab": "Bled out from a Shadow Stalker's backstab.",
+      "causeFrenzy": "Consumed by self-inflicted frenzy.",
+      "causeVial": "Poisoned by Abyssal Bile.",
+      "incantBtn": "⌨️ Chant Spell",
+      "incantPickTitle": "SELECT ANCIENT INCANTATION",
+      "incantPickHint": "Longer chants unleash stronger armor-piercing magic—mistyping or timing out triggers chaotic backfire!",
+      "incantTier1": "Tier I • Short",
+      "incantTier2": "Tier II • Medium",
+      "incantTier3": "Tier III • Forbidden",
+      "incantTypeHint": "Type the exact chant before time runs out, then press Enter (or finish typing)!",
+      "incantInputPlaceholder": "TYPE CHANT HERE...",
+      "incantTimeLeft": "Time: {sec}s",
+      "incantCancel": "Cancel Chant",
+      "incantSuccess": "✨ INCANTATION COMPLETE! [{spell}] blasts {enemy} for {dmg} piercing damage!",
+      "incantSuccessHeal": "✨ [{spell}] also soothes {st} Stress!",
+      "incantSuccessWard": "✨ [{spell}] surrounds you with an Iron Ward for 1 turn!",
+      "incantFailTypo": "💥 TONGUE-TIED! Typo shattered the spell — [{backfire}]!",
+      "incantFailTimeout": "⌛ TIME'S UP! The chant collapsed — [{backfire}]!",
+      "sheepBanner": "🐑 POLYMORPHED INTO A SHEEP! You can only bleat this turn!",
+      "sheepBaaBtn": "🐑 Baa...! (Skip Turn)",
+      "sheepBaaLog": "🐑 You let out a heroic 'BAAA!' while the enemy stares in disbelief.",
+      "slimeBanner": "✨ GOLDEN SLIME! Defeat this transmuted treasure blob for massive Gold!",
+      "slimeName": "Giant Golden Slime",
+      "devourMapTag": "👾 MAP DEVOURED (Slay Foe to Restore)",
+      "devourHpTag": "👾 HP BAR DEVOURED (Blind Health)",
+      "devourMapTrigger": "👾 META CURSE! {enemy} bit off your MINIMAP UI—the dungeon turns to static until it dies!",
+      "devourHpTrigger": "👾 META CURSE! {enemy} swallowed your HP BAR—your health is now hidden (???/???)!",
+      "devourRestored": "✨ INTERFACE RECLAIMED! Slaying {enemy} restored your stolen UI!",
+      "blindHpText": "??? / ???",
+      "blindHpHeartHint": "💓 Your vision pulses crimson—you are critically wounded!"
+    },
+    "ZH": {
+      "title": "灰燼邊境：十重堡壘",
+      "subtitle": "大地裂隙撕開百年，王室、地下氏族與遠古守望者各自背負無法退讓的信念。率軍深入十二座地下要塞，在無盡深淵前寫下屬於你的抉擇。",
+      "sfxOn": "🔊 音效：開",
+      "sfxOff": "🔇 音效：關",
+      "archiveBtn": "檔案館",
+      "vaultBtn": "撤離金庫",
+      "nemesisBtn": "宿敵名冊",
+      "achBtn": "戰績圖鑑",
+      "saveBtn": "存檔",
+      "menuBtn": "返回標題",
+      "resumeBtn": "繼續上次遠征",
+      "langBtn": "🌐 English",
+      "menuHeading": "展開遠征",
+      "menuDesc": "攻克十二層主線要塞並挑戰無盡深淵，或從撤離傳送門滿載而歸。每一個立場抉擇都將改寫結局。",
+      "guideToggleShow": "📖 展開世界觀序幕與戰術指南",
+      "guideToggleHide": "📖 收合戰術指南",
+      "pickDiff": "第一步 — 選擇遠征難度",
+      "pickClass": "第二步 — 任命指揮官並出征",
+      "deployBtn": "踏入灰燼要塞",
+      "metaVault": "撤離金庫",
+      "metaLore": "故事碎片",
+      "metaNemesis": "現役宿敵",
+      "metaEndings": "已達成結局",
+      "metaEndless": "最深抵達層數",
+      "captured": "已光復",
+      "contested": "交戰中",
+      "hp": "生命",
+      "hunger": "飽食",
+      "stress": "壓力",
+      "exp": "經驗",
+      "atk": "攻擊",
+      "gold": "金幣",
+      "tp": "天賦點",
+      "ap": "屬性點",
+      "str": "力量",
+      "agi": "敏捷",
+      "int": "智力",
+      "order": "秩序",
+      "compassion": "同情",
+      "abyss": "共鳴",
+      "turn": "第 {n} 回合",
+      "vision": "視野 {v} 格",
+      "floorBanner": "第 {f} 層 — {name}",
+      "endlessFloor": "無盡深淵 第 {f} 層",
+      "miasmaTag": "☠️ 深淵瘴氣（視野 -1）",
+      "bloodlustTag": "🩸 獵手狂熱（每步緊逼）",
+      "stealthTag": "🫥 潛行隱匿（剩餘 {t} 回合）",
+      "nemesisTag": "☠️ 前世宿敵正於本層徘徊！",
+      "foeTag": "👹 深淵處刑者巡邏中",
+      "ctrlHint": "移動 [W/A/S/D] • 待命 [空白鍵] • 點擊行囊物品即可使用",
+      "waitBtn": "⏳ 待命",
+      "healBtn": "喝藥水 [H]",
+      "rationBtn": "吃乾糧 [R]",
+      "incenseBtn": "點安神香 [C]",
+      "charBtn": "養成與技能 [K]",
+      "skillActiveBtn": "⚡ 職業主動技",
+      "bagTitle": "行囊補給（點擊直接使用）",
+      "bagEmpty": "空空如也",
+      "gearTitle": "已裝備傳奇神裝",
+      "logTitle": "遠征紀事",
+      "logReady": "火把燃起微光，腳下冰冷的石磚傳來深淵低鳴……",
+      "blocked": "厚重的堡壘石牆擋住了去路。",
+      "wallBonkHint": "你的額頭重重撞在石牆上……（{n}/10）",
+      "starveWarn": "腹中空鳴！請盡快吃下乾糧 [R]，否則將開始消耗生命！",
+      "starveDmg": "飢餓折磨著身體，損失 {dmg} 點生命！",
+      "trapFlash": "暗處一閃！腳下附近有隱形陷阱短暫現形——請牢記位置！",
+      "trapHit": "暗箭發動！踩中隱藏毒箭損失 {dmg} 生命、震落乾糧（飽食 -{hLoss}），壓力 +{st}！",
+      "leverPull": "你奮力扳下符文拉桿！遠方石門轟然開啟，密室通道已解鎖！",
+      "doorLocked": "符文石門緊閉，必須先找出本層的符文拉桿（⚙）才能開啟！",
+      "barrelBoom": "轟然巨響！易燃火藥桶炸裂，重創周圍 {count} 名敵人（造成 {dmg} 點傷害）！",
+      "barrelEmpty": "你敲爆了火藥桶，烈焰灼燒著空無一人的走廊。",
+      "decoyDrop": "你擲出鳴響誘餌石！周圍魔物被巨響吸引，紛紛朝此處聚攏！",
+      "flareUse": "照明捲軸綻放白光，照亮整層迷宮並永久揭露所有毒箭陷阱！",
+      "blinkUse": "空間折疊——你瞬間傳送至遠處的安全走廊！",
+      "hunterNear": "火光邊緣傳來急促腳步聲……暗影獵手已鎖定你的行蹤！",
+      "stalkerCount": "本層有 {n} 隻暗影獵手正在合圍。",
+      "infightHit": "派系火拚！{a} 猛攻 {b}，造成 {dmg} 點傷害！",
+      "infightKill": "坐收漁利！{a} 在黑暗中親手擊殺了 {b}！",
+      "foeCrush": "深淵處刑者在巡邏途中順手碾碎了 {name}！",
+      "bossWin": "已擊倒 {boss}！前往出口大門 (D) 即可光復本層要塞！",
+      "exitLocked": "下層大門 (D) 仍被封印！必須先擊敗本層守關領主 (B)。",
+      "miasmaEnter": "深淵瘴氣自裂谷湧出——火把視野縮減 1 格！",
+      "descended": "遠征軍踏入第 {f} 層：{name}（{size}×{size} 迷宮）。",
+      "savedMsg": "遠征進度已妥善保存。",
+      "healedMsg": "飲用【{item}】，生命回復至 {hp}/{maxHp}。",
+      "noHeal": "沒有可用的治療藥水，或生命已滿。",
+      "ateMsg": "吃下旅行乾糧，飽食回復至 {hg}/{maxHg}。",
+      "noRation": "行囊沒有乾糧，或目前並不飢餓。",
+      "incenseMsg": "點燃安神薰香，理智壓力降至 {st}/100。",
+      "noIncense": "沒有安神薰香，或你目前神智清醒。",
+      "tonicMsg": "飲用力量藥劑！基礎攻擊永久 +4。",
+      "mysteryDrink": "你拔開【{vial}】飲下……竟是【{eff}】！{desc}",
+      "lvlUp": "戰功晉升！達到 Lv.{lv}（最大生命 +10、攻擊 +2、天賦點 +1、屬性點 +2）！",
+      "afflictTrigger": "理智崩潰！壓力爆表，指揮官陷入【{aff}】狀態！",
+      "afflictCure": "呼吸漸趨平穩——【{aff}】狀態已解除。",
+      "paranoidRefuse": "偏執發作！你一把拍開藥瓶，深信裡面被人下了毒！",
+      "fearfulFlee": "恐懼發作！雙腿不受控制，你朝反方向退縮了一步！",
+      "frenziedRefuseRun": "狂亂發作！嗜血衝動蒙蔽理智，你拒絕撤退！",
+      "ambushNotice": "🗡️ 盲區背刺伏擊！出其不意的先攻必定暴擊且敵人無法反擊！",
+      "mimicAmbush": "陷阱寶箱！鐵箱猛然張開獠牙——竟是擬態寶箱怪！（壓力 +18）",
+      "chestGold": "撬開古老寶箱，獲得 {gold} 枚金幣！",
+      "chestItem": "從寶箱取得補給【{item}】！",
+      "chestVial": "在寶箱角落發現一瓶未知的【{vial}】！",
+      "chestRelic": "天賜神兵！從密藏寶箱中獲得傳奇神裝【{gear}】！",
+      "chestTome": "翻出《戰爭秘典》！（天賦點 +1、屬性點 +1）",
+      "chestLore": "尋獲故事碎片：【{title}】！",
+      "chestFull": "行囊已滿，將戰利品折換為 25 枚金幣。",
+      "ashCleaverUse": "🔱 灰燼清道杖爆發烈焰！瞬間焚滅 {killed} 名敵人並重創周圍強敵！",
+      "voidCloakUse": "🧥 虛空隱匿斗篷化作暗影——進入潛行 5 回合！",
+      "smokeVeilUse": "💨 煙霧遁形發動！你隱入濃霧 {t} 回合！",
+      "censerUse": "🕯️ 安神煉香嫋嫋升起，撫平了 {amt} 點壓力！",
+      "skillNotUnlocked": "請先在「養成與技能 [K]」解鎖此職業主動技。",
+      "skillOnCd": "技能冷卻中（尚需 {cd} 回合）。",
+      "combatTitle": "狹路相逢 — {enemy}",
+      "heroStat": "指揮官",
+      "enemyStat": "敵手",
+      "attackBtn": "⚔️ 揮刃攻擊",
+      "combatHealBtn": "🧪 喝藥水",
+      "runBtn": "🏃 嘗試撤退（{rate}%）",
+      "hitMsg": "你擊中 {enemy}，造成 {dmg} 點傷害。",
+      "critMsg": "致命暴擊！你重創 {enemy}，造成 {dmg} 點傷害！",
+      "dodgeMsg": "靈巧閃避！你側身躲開了 {enemy} 的攻擊！",
+      "shieldReflectMsg": "誓約盾牆將傷害削至 {dmg}，並反彈 {ref} 點傷害！",
+      "enemyHitMsg": "{enemy} 猛烈反擊，造成 {dmg} 點傷害！",
+      "enemyStressMsg": "{enemy} 散發的詭譎威壓使你壓力 +{st}！",
+      "frenzyHitMsg": "狂暴重擊！{enemy} 轟出毀滅一擊，造成 {dmg} 點傷害！",
+      "nemesisStealMsg": "血海深仇！{name} 踩著前任指揮官的鮮血晉升，並奪走了【{gear}】！",
+      "nemesisReclaimMsg": "大仇得報！斬殺 {name} 奪回【{gear}】，並收穫 {gold} 金幣！",
+      "escapeFailMsg": "退路遭封！{enemy} 趁你轉身時猛力追擊！",
+      "escapeHunterMsg": "勉強掙脫暗影獵手，背部挨了一記背刺（損失 {dmg} 生命）！",
+      "escapeAegisMsg": "初代誓約聖盾替你完美擋下了獵手的背刺！",
+      "escapeNormalMsg": "你趁隙脫離與 {enemy} 的交戰。",
+      "defeatEnemyMsg": "擊敗了 {enemy}（獲得 {gold} 金幣）。",
+      "marketTitle": "{loc}（物價倍率 {inf}×）",
+      "marketLocFloor": "深淵黑市商販",
+      "marketLocCamp": "駐軍軍需官",
+      "marketQuota": "本層常規補給配給：剩餘可購 {left}/{max} 件",
+      "quotaExhausted": "本層常規配額已用盡。高價神裝、鑑定與骰子賭局仍開放。",
+      "tabSupplies": "常規補給",
+      "tabRelics": "高價神裝",
+      "tabServices": "鑑定與賭局",
+      "appraiseBtn": "🔍 鑑定行囊內所有未知藥瓶（20 金幣）",
+      "appraiseDone": "行囊內所有未知藥瓶的真實成分已全部查明！",
+      "appraiseNone": "行囊內目前沒有未鑑定的藥瓶。",
+      "gambleBtn": "🎲 深淵骰子賭局（押 25 金幣：50% 贏得 55 金幣）",
+      "boughtMsg": "已購入【{item}】。",
+      "alreadyOwned": "你已持有此神裝。",
+      "noGoldBag": "金幣不足，或行囊已達上限。",
+      "need25g": "至少需要 25 枚金幣。",
+      "gambleWin": "骰運降臨！贏得 55 金幣（淨賺 30 金幣）！",
+      "gambleLose": "點數背叛了你……損失 25 枚金幣。",
+      "closeBtn": "關閉",
+      "portalTitle": "🌀 撤離傳送門",
+      "portalDesc": "藍色傳送裂隙直通地表營地。選擇撤離將安全結束本輪遠征——把身上 {pct}% 金幣（{bankGold} 金幣）與「所有傳奇神裝」永久存入撤離金庫，供下一任指揮官提領！",
+      "portalEndNote": "你已深入第 10 層以上！此刻滿載撤離也將解鎖【結局 V：漂泊見證者】。",
+      "portalConfirm": "🌀 立刻撤離並存入金庫",
+      "portalStay": "留下繼續深入",
+      "shrineTitle": "🪦 前任遠征軍墓碑",
+      "shrineDesc": "此處長眠著【{name}】，於第 {floor} 層陣亡（{cause}）。石碑旁靜置著斑駁的徽記。",
+      "shrinePray": "🙏 默哀祭拜（大幅降低 30 壓力並回復 15 生命）",
+      "shrineLoot": "⛏️ 挖掘遺物（獲得 40 金幣與 1 件補給，壓力 +24，可能驚動怨靈）",
+      "altarTitle": "🩸 深淵契約血祭壇",
+      "altarDesc": "黑曜石祭壇提供足以逆轉戰局的禁忌力量，代價是整場遠征無法解除的詛咒。",
+      "pactSign": "簽訂契約",
+      "pactSigned": "已締結",
+      "campTitle": "要塞光復 — {name}",
+      "campTax": "徵收駐軍稅收：+{gold} 金幣",
+      "campHeal": "🔥 營火休整（回復 25% 生命、降低 20 壓力，每層限一次）",
+      "campMarket": "🏪 造訪駐軍軍需官",
+      "campBuild": "🌳 屬性配點、職業技能與稱號",
+      "marchBtn": "進軍第 {next} 層 →",
+      "buildTitle": "指揮官養成與流派構築",
+      "tabAttrs": "三維屬性 ({ap})",
+      "tabSkills": "職業技能樹 ({tp})",
+      "tabTitles": "稱號配戴",
+      "strDesc": "每點提升 +2 基礎攻擊與 +4% 暴擊傷害。",
+      "agiDesc": "每點提升 +2% 閃避率、+2% 暴擊率與 +2% 撤退成功率。",
+      "intDesc": "每點提升 +3 藥水／安神香效果、+8% 技能傷害與理智抗性。",
+      "upgradeBtn": "+1 強化",
+      "maxBtn": "已滿級",
+      "equipBtn": "配戴",
+      "equippedBtn": "配戴中",
+      "lockedBtn": "未解鎖",
+      "vaultTitle": "🏦 跨局永久撤離金庫",
+      "vaultDesc": "存放歷代遠征軍透過撤離傳送門帶回的金幣與傳奇神裝，可隨時提領至當前遠征！",
+      "vaultGold": "金庫存款：{gold} 金幣",
+      "vaultWithdrawGold": "提領 50 金幣至當前遠征",
+      "vaultWithdrawGear": "提領裝備【{gear}】",
+      "vaultEmptyGear": "金庫尚未收藏傳奇神裝。攜帶神裝踏入撤離傳送門（🌀）即可永久入庫！",
+      "archiveTitle": "📚 灰燼檔案館 — 故事碎片",
+      "archiveProgress": "已拼湊 {n}/{total} 份真相殘頁",
+      "nemesisTitle": "☠️ 血仇宿敵名冊",
+      "nemesisEmpty": "目前尚無現役宿敵。未來若有魔物擊殺你的指揮官，牠將晉升並奪走裝備留名於此。",
+      "achTitle": "🏆 遠征戰績與彩蛋圖鑑",
+      "endingChoiceTitle": "第十二重門 — 終局裁決",
+      "endingChoiceDesc": "活體封印之王在你面前緩緩單膝跪下，破碎王座背後傳來裂隙的深沉共鳴。歷經十二層的見證與掙扎，請為奧瑞利亞做出最後抉擇：",
+      "enterEndlessBtn": "🕳️ 踏入無盡深淵（第 13 層起）",
+      "returnTitleBtn": "返回標題畫面",
+      "permadeath": "遠征覆滅",
+      "pdLine": "{name} 殞落於第 {floor} 層：{cause}",
+      "pdStats": "難度：{diff} • 層數：第 {floor} 層 • 擊殺：{kills} • 暴擊：{crits} • 回合：{turns}",
+      "pdPurge": "這名指揮官的旅途劃下句點——但你的撤離金庫、故事碎片與宿敵血仇仍會延續。",
+      "causeStarve": "在黑暗走廊中耗盡體力餓死。",
+      "causeTrap": "誤觸隱藏毒箭機關身亡。",
+      "causeEnemy": "力竭倒在 {enemy} 的攻擊之下。",
+      "causeBackstab": "撤退時遭暗影獵手背刺失血過多而亡。",
+      "causeFrenzy": "在狂亂狀態下耗盡自身生命。",
+      "causeVial": "誤飲深淵腐液毒發身亡。",
+      "incantBtn": "⌨️ 詠唱古咒",
+      "incantPickTitle": "選擇要詠唱的古代咒文",
+      "incantPickHint": "咒語越長、威力越強且無視護甲；但限時內打錯字或超時將觸發失控反噬！",
+      "incantTier1": "一階・短咒",
+      "incantTier2": "二階・中咒",
+      "incantTier3": "三階・禁咒",
+      "incantTypeHint": "在倒數歸零前精準輸入上方英文古咒（大小寫皆可，打完自動施放或按 Enter）！",
+      "incantInputPlaceholder": "在此輸入咒語……",
+      "incantTimeLeft": "剩餘：{sec} 秒",
+      "incantCancel": "放棄詠唱",
+      "incantSuccess": "✨ 詠唱成功！【{spell}】轟擊 {enemy}，造成 {dmg} 點破甲傷害！",
+      "incantSuccessHeal": "✨ 【{spell}】同時淨化了 {st} 點理智壓力！",
+      "incantSuccessWard": "✨ 【{spell}】替你展開了 1 回合鐵幕護盾！",
+      "incantFailTypo": "💥 咬到舌頭！打錯字導致咒語失控——觸發【{backfire}】！",
+      "incantFailTimeout": "⌛ 詠唱超時！魔力失衡崩解——觸發【{backfire}】！",
+      "sheepBanner": "🐑 你被變成了綿羊！本回合只能無助地咩咩叫！",
+      "sheepBaaBtn": "🐑 咩咩叫……（跳過本回合）",
+      "sheepBaaLog": "🐑 你對著敵人發出威風凜凜的一聲「咩——！」，場面一度十分尷尬。",
+      "slimeBanner": "✨ 巨大黃金史萊姆！這隻被誤詠變身的財寶軟泥攻擊極弱，擊殺必爆高額金幣！",
+      "slimeName": "巨大黃金史萊姆",
+      "devourMapTag": "👾 小地圖遭吞噬（擊敗怪物還原）",
+      "devourHpTag": "👾 血條遭吞噬（盲測血量）",
+      "devourMapTrigger": "👾 介面吞噬！{enemy} 一口咬碎了你的【小地圖】——擊敗牠之前地圖將化為亂碼！",
+      "devourHpTrigger": "👾 介面吞噬！{enemy} 吞掉了你的【血條顯示】——生命數值已變為 ???/???！",
+      "devourRestored": "✨ 介面奪回！擊殺 {enemy} 後，被吞噬的遊戲介面已完整吐還！",
+      "blindHpText": "??? / ???",
+      "blindHpHeartHint": "💓 螢幕邊緣泛起劇烈紅光與心跳聲——你的傷勢已岌岌可危！"
+    }
+  },
+  "INCANTATIONS": {
+    "tier1": [
+      {
+        "id": "ignis",
+        "tier": 1,
+        "phrase": "IGNIS",
+        "timeSec": 6.5,
+        "dmgMult": 1.45,
+        "ignoreArmor": true,
+        "stressHeal": 0,
+        "shieldTurns": 0,
+        "name": {
+          "EN": "Ashen Spark",
+          "ZH": "灰燼火花"
+        },
+        "desc": {
+          "EN": "Short chant • 1.45× armor-piercing fire damage.",
+          "ZH": "短咒 • 1.45 倍無視護甲烈焰傷害。"
+        }
+      },
+      {
+        "id": "ferrum",
+        "tier": 1,
+        "phrase": "FERRUM",
+        "timeSec": 6.5,
+        "dmgMult": 1.15,
+        "ignoreArmor": false,
+        "stressHeal": 0,
+        "shieldTurns": 1,
+        "name": {
+          "EN": "Iron Ward",
+          "ZH": "鐵幕護咒"
+        },
+        "desc": {
+          "EN": "Short chant • 1.15× damage + 1 turn protective ward.",
+          "ZH": "短咒 • 1.15 倍傷害並附帶 1 回合護盾減傷。"
+        }
+      }
+    ],
+    "tier2": [
+      {
+        "id": "lux_aurelia",
+        "tier": 2,
+        "phrase": "LUX AURELIA",
+        "timeSec": 8.0,
+        "dmgMult": 1.85,
+        "ignoreArmor": true,
+        "stressHeal": 22,
+        "shieldTurns": 0,
+        "name": {
+          "EN": "Sanctuary Ray",
+          "ZH": "奧瑞利亞聖光"
+        },
+        "desc": {
+          "EN": "Medium chant • 1.85× piercing damage & clears 22 Stress.",
+          "ZH": "中咒 • 1.85 倍破甲傷害，同時淨化 22 點理智壓力。"
+        }
+      },
+      {
+        "id": "umbra_scinde",
+        "tier": 2,
+        "phrase": "UMBRA SCINDE",
+        "timeSec": 8.0,
+        "dmgMult": 2.15,
+        "ignoreArmor": true,
+        "stressHeal": 0,
+        "shieldTurns": 0,
+        "name": {
+          "EN": "Shadow Rend",
+          "ZH": "裂影斬咒"
+        },
+        "desc": {
+          "EN": "Medium chant • 2.15× piercing damage scaling with INT.",
+          "ZH": "中咒 • 2.15 倍高爆發破甲斬擊（受智力加成）。"
+        }
+      }
+    ],
+    "tier3": [
+      {
+        "id": "supernova",
+        "tier": 3,
+        "phrase": "EX CINERE SURGO AURELIA",
+        "timeSec": 10.5,
+        "dmgMult": 3.1,
+        "ignoreArmor": true,
+        "stressHeal": 18,
+        "shieldTurns": 0,
+        "name": {
+          "EN": "Ashen Supernova",
+          "ZH": "灰燼超新星"
+        },
+        "desc": {
+          "EN": "Forbidden chant • Cataclysmic 3.1× piercing burst & -18 Stress!",
+          "ZH": "禁咒 • 毀滅級 3.1 倍無視護甲爆發並清除 18 點壓力！"
+        }
+      }
+    ]
+  },
+  "INCANT_BACKFIRES": {
+    "sheep": {
+      "id": "sheep",
+      "name": {
+        "EN": "Woolly Polymorph",
+        "ZH": "咩咩變羊術"
+      },
+      "desc": {
+        "EN": "A botched syllable turns YOU into a fluffy sheep for 1 turn! All you can do is 'Baa!'",
+        "ZH": "唸錯音節把自己變成了毛茸茸的綿羊 1 回合！你只能無助地『咩咩叫』！"
+      }
+    },
+    "golden_slime": {
+      "id": "golden_slime",
+      "name": {
+        "EN": "Accidental Alchemy",
+        "ZH": "誤詠煉金變身"
+      },
+      "desc": {
+        "EN": "Wild magic transmutes your foe into a full-HP Golden Slime! Weak hits, but loaded with bonus Gold!",
+        "ZH": "魔力失控把眼前的怪物變成了滿血『巨大黃金史萊姆』！攻擊變弱但打死爆出大量金幣！"
+      }
+    },
+    "self_scorch": {
+      "id": "self_scorch",
+      "name": {
+        "EN": "Arcane Backlash",
+        "ZH": "魔力反噬炸膛"
+      },
+      "desc": {
+        "EN": "The incantation implodes in your palms—dealing 15% Max HP damage to yourself and +12 Stress!",
+        "ZH": "咒文在掌心轟然炸膛——炸掉自身 15% 最大生命並承受 +12 點理智壓力！"
+      }
+    },
+    "confetti_heal": {
+      "id": "confetti_heal",
+      "name": {
+        "EN": "Soothing Slip-Up",
+        "ZH": "反效果治癒花雨"
+      },
+      "desc": {
+        "EN": "You accidentally chanted a lullaby—healing the enemy for 18% of its Max HP!",
+        "ZH": "手抖唸成安撫咒——天空降下治癒花雨，替敵人回復了 18% 最大生命！"
+      }
+    }
+  },
+  "UI_DEVOUR_CURSES": {
+    "map": {
+      "id": "map",
+      "name": {
+        "EN": "Map Devoured",
+        "ZH": "小地圖遭吞噬"
+      },
+      "desc": {
+        "EN": "The dungeon grid has been consumed into static! Slay the devourer to reclaim your map.",
+        "ZH": "你的地牢小地圖已被怪物吞噬成亂碼雪花！擊敗牠才能把介面搶回來。"
+      }
+    },
+    "hp": {
+      "id": "hp",
+      "name": {
+        "EN": "HP Bar Devoured",
+        "ZH": "血條顯示遭吞噬"
+      },
+      "desc": {
+        "EN": "Your HP readout is hidden (???/???)! Judge your wounds by the red heartbeat glow until the foe falls.",
+        "ZH": "生命數值已被抹除為 ???/???！在擊倒怪物前，只能憑螢幕紅光與心跳聲盲測血量。"
+      }
+    }
+  }
+};
+// ==============================
+// DATA HELPER FUNCTIONS
+// ==============================
+window.GAME_HELPERS = {
+  getMapSizeForFloor(floor) {
+    if (floor <= 3) return 10;
+    if (floor <= 6) return 12;
+    return 14;
+  },
+
+  getRegionForFloor(floor) {
+    const regions = window.GAME_DATA.REGIONS;
+    return regions.find(r => floor >= r.min && floor <= r.max) || regions[regions.length - 1];
+  },
+
+  getStrongholdName(floor, lang) {
+    const sh = window.GAME_DATA.STRONGHOLDS[String(floor)];
+    if (sh) return sh[lang] || sh.EN;
+    const tpl = window.GAME_DATA.I18N[lang].endlessFloor || "Abyssal Depth {f}";
+    return tpl.replace("{f}", floor);
+  },
+
+  getBossName(floor, lang) {
+    const bn = window.GAME_DATA.BOSS_NAMES[String(floor)];
+    if (bn) return bn[lang] || bn.EN;
+    return lang === "ZH" ? `深淵第 ${floor} 層霸主` : `Abyssal Overlord (Depth ${floor})`;
+  },
+
+  getItemName(itemId, lang) {
+    const item = window.GAME_DATA.ITEMS[itemId];
+    if (item) return item.name[lang] || item.name.EN;
+    const gear = window.GAME_DATA.LEGENDARY_GEAR[itemId];
+    if (gear) return gear.name[lang] || gear.name.EN;
+    const vial = window.GAME_DATA.MYSTERY_VIALS.find(v => v.id === itemId);
+    if (vial) return vial.name[lang] || vial.name.EN;
+    return itemId;
+  },
+
+  areFactionsHostile(fA, fB) {
+    if (!fA || !fB || fA === fB) return false;
+    if (fA === "beast" || fB === "beast") return true;
+    return (fA === "goblin" && fB === "undead") || (fA === "undead" && fB === "goblin");
+  }
+};
