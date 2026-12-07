@@ -1941,6 +1941,21 @@ window.GAME_DATA = {
       }
     },
     {
+      "code": "A",
+      "icon": "🤝",
+      "bg": "rgba(45,212,191,0.24)",
+      "fg": "#99f6e4",
+      "label": {
+        "EN": "Stranded Ally",
+        "ZH": "受困夥伴"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Stranded Survivor (Floor 4+, up to 2 companions). Autonomous AI allies help clear roamers and strike elites/bosses, but consume Gold & Hunger every 5 turns. Starving them, abandoning them, or refusing to rescue risks violent betrayal!",
+        "ZH": "受困同行者（第 4 層起出現，最多同行 2 名）。無法由玩家操控，會自主清理小怪並在菁英／領主戰中協攻，但每 5 回合消耗金幣與飽食。資源不足、主動放棄或見死不救皆有高機率反目成仇！"
+      }
+    },
+    {
       "code": "F",
       "icon": "👹",
       "bg": "rgba(218,54,51,0.34)",
@@ -2547,7 +2562,35 @@ window.GAME_DATA = {
       "incantRandomPreview": "8 RANDOM LETTERS",
       "incantSuccessHp": "✨ [{spell}] restores +{hp} HP!",
       "incantSuccessWeaken": "✨ [{spell}] chills {enemy}, cutting its ATK!",
-      "incantSuccessShatter": "✨ [{spell}] shattered all of {enemy}'s Armor!"
+      "incantSuccessShatter": "✨ [{spell}] shattered all of {enemy}'s Armor!",
+      "puzzleHintBtn": "💡 Buy Hint ({cost}G)",
+      "puzzleSkipBtn": "🚪 Backdoor Bypass ({cost}G)",
+      "puzzleNoGold": "Not enough Gold ({cost}G needed)!",
+      "vaultHintMsg": "💡 Arcane Hint: Slot #{slot} is {rune}!",
+      "vaultHintAllRevealed": "All rune slots have already been revealed!",
+      "vaultBackdoorLog": "🚪 Paid {cost}G to bribe the lock spirits — Vault Door (L) bypassed!",
+      "steleHintMsg": "💡 Optimal Hint: Tap the glowing gold tile (Row {r}, Col {c})!",
+      "steleBackdoorLog": "🚪 Paid {cost}G to force-activate the Ancient Stele! {reward}",
+      "allyTitle": "Companions",
+      "allyUpkeepFmt": "Upkeep: {g}G & {h} Hunger / 5t",
+      "allyAbandonBtn": "Abandon",
+      "strayModalTitle": "🤝 STRANDED SURVIVOR — {name}",
+      "strayModalDesc": "A battered expedition survivor huddles in the dark. You cannot control them directly—they act autonomously to clear mobs and assist against elites/bosses, consuming {g} Gold & {h} Hunger every 5 turns.",
+      "strayRecruitBtn": "🤝 Rescue & Recruit ({cur}/2)",
+      "strayFullBtn": "Party Full (2/2) — Cannot Recruit",
+      "strayRefuseBtn": "🚪 Leave Them Behind (70% Betrayal Risk!)",
+      "strayJoinedLog": "🤝 {name} joined your expedition! (Upkeep: {g}G & {h} Hunger / 5 turns)",
+      "strayRefuseCalm": "😞 {name} curses your cold heart (+10 Stress) and vanishes into the dark.",
+      "strayRefuseBetray": "💢 BETRAYAL! {name} snaps at your refusal and attacks you in fury!",
+      "allyUpkeepPaid": "🍖 Paid companion upkeep (-{g}G, -{h} Hunger).",
+      "allyStarveLeave": "💔 Out of resources! {name} abandoned your party!",
+      "allyStarveBetray": "💢 RESOURCE MUTINY! Unable to pay upkeep, {name} turns hostile and attacks you!",
+      "allyAbandonCalm": "💔 You dismissed {name}. They depart bitterly (+8 Stress).",
+      "allyAbandonBetray": "💢 BETRAYAL! {name} refuses to be cast aside and lunges at you!",
+      "allyFieldHit": "🤝 {ally} intercepted {enemy} for {dmg} damage!",
+      "allyFieldKill": "🤝 {ally} autonomously slew {enemy} (+{gold}G)!",
+      "allyCombatHit": "🤝 {ally} assists with a follow-up strike on {enemy} for {dmg} damage!",
+      "betrayedAllyPrefix": "Betrayed {name}"
     },
     "ZH": {
       "title": "灰燼邊境：十重堡壘",
@@ -2879,7 +2922,35 @@ window.GAME_DATA = {
       "incantRandomPreview": "隨機 8 個英文字母",
       "incantSuccessHp": "✨ 【{spell}】同時回復了 +{hp} 點生命！",
       "incantSuccessWeaken": "✨ 【{spell}】寒氣侵襲，大幅削弱了 {enemy} 的攻擊力！",
-      "incantSuccessShatter": "✨ 【{spell}】轟碎了 {enemy} 的全部護甲！"
+      "incantSuccessShatter": "✨ 【{spell}】轟碎了 {enemy} 的全部護甲！",
+      "puzzleHintBtn": "💡 高價買提示（{cost} 金幣）",
+      "puzzleSkipBtn": "🚪 超高價走後門直接過（{cost} 金幣）",
+      "puzzleNoGold": "金幣不足（需要 {cost} 金幣）！",
+      "vaultHintMsg": "💡 秘術提示：第 {slot} 格的符文確定是 {rune}！",
+      "vaultHintAllRevealed": "所有位置的符文都已經提示完畢！",
+      "vaultBackdoorLog": "🚪 砸下 {cost} 金幣啟動後門秘鑰——密室石門（L）直接解鎖！",
+      "steleHintMsg": "💡 最佳解提示：請點擊閃爍金光的第 {r} 列、第 {c} 行符文格！",
+      "steleBackdoorLog": "🚪 砸下 {cost} 金幣強行啟動古代石碑後門！{reward}",
+      "allyTitle": "同行夥伴",
+      "allyUpkeepFmt": "每 5 回合消耗 {g} 金幣、{h} 飽食",
+      "allyAbandonBtn": "放棄",
+      "strayModalTitle": "🤝 遇見受困同行者 — {name}",
+      "strayModalDesc": "一名傷痕累累的遠征倖存者躲在暗處。玩家無法直接操控夥伴，他們會自主清理鄰近小怪並在菁英／領主戰中協攻，但每 5 回合會消耗 {g} 金幣與 {h} 飽食度。",
+      "strayRecruitBtn": "🤝 伸手相救並同行（目前 {cur}/2）",
+      "strayFullBtn": "夥伴已滿（2/2）無法再收編",
+      "strayRefuseBtn": "🚪 見死不救直接離開（70% 機率反目成仇！）",
+      "strayJoinedLog": "🤝 【{name}】加入了你的隊伍！（每 5 回合消耗 {g} 金幣、{h} 飽食）",
+      "strayRefuseCalm": "😞 【{name}】咒罵著你的冷血（壓力 +10），獨自消失在黑暗中。",
+      "strayRefuseBetray": "💢 反目成仇！【{name}】因你見死不救而徹底發狂，拔刃向你襲來！",
+      "allyUpkeepPaid": "🍖 支付夥伴補給維持費（-{g} 金幣、-{h} 飽食）。",
+      "allyStarveLeave": "💔 資源見底無法供養！【{name}】選擇離開隊伍！",
+      "allyStarveBetray": "💢 斷糧兵變！因無力支付資源，【{name}】當場反目成仇向你開戰！",
+      "allyAbandonCalm": "💔 你主動放棄了【{name}】，對方黯然離去（壓力 +8）。",
+      "allyAbandonBetray": "💢 反目成仇！【{name}】不甘遭你遺棄，憤怒地對你發動襲擊！",
+      "allyFieldHit": "🤝 【{ally}】自主出擊，重創 {enemy}（{dmg} 傷）！",
+      "allyFieldKill": "🤝 【{ally}】在迷宮中自主解決了 {enemy}（獲得 {gold} 金幣）！",
+      "allyCombatHit": "🤝 【{ally}】從旁協攻 {enemy}，追加 {dmg} 點傷害！",
+      "betrayedAllyPrefix": "反目・{name}"
     }
   },
   "INCANTATIONS": {
@@ -3177,7 +3248,65 @@ window.GAME_DATA = {
         "ZH": "生命數值已被抹除為 ???/???！在擊倒怪物前，只能憑螢幕紅光與心跳聲盲測血量。"
       }
     }
-  }
+  },
+  "COMPANIONS": [
+    {
+      "id": "iron_sellsword",
+      "icon": "🗡️",
+      "name": {
+        "EN": "Ashen Sellsword",
+        "ZH": "灰燼傭兵劍士"
+      },
+      "role": {
+        "EN": "Auto-slays nearby mobs & strikes elites/bosses",
+        "ZH": "自動斬殺鄰近小怪，並於菁英／領主戰中補刀"
+      },
+      "atkBase": 11,
+      "atkScale": 2.4,
+      "hpBase": 72,
+      "hpScale": 15,
+      "upkeepGold": 14,
+      "upkeepHunger": 6
+    },
+    {
+      "id": "ember_arcanist",
+      "icon": "🔮",
+      "name": {
+        "EN": "Stranded Arcanist",
+        "ZH": "迷途秘術師"
+      },
+      "role": {
+        "EN": "Armor-piercing bolts in battle & blasts nearby foes",
+        "ZH": "自動以破甲法彈支援戰鬥並轟擊周圍魔物"
+      },
+      "atkBase": 13,
+      "atkScale": 2.8,
+      "hpBase": 58,
+      "hpScale": 12,
+      "pierce": true,
+      "upkeepGold": 18,
+      "upkeepHunger": 5
+    },
+    {
+      "id": "renegade_ranger",
+      "icon": "🏹",
+      "name": {
+        "EN": "Garrison Marksman",
+        "ZH": "失散戍衛弓手"
+      },
+      "role": {
+        "EN": "Snipes roamers from 2 tiles away & assists in combat",
+        "ZH": "2 格內自動狙殺遊蕩小怪，戰鬥中穩定連射"
+      },
+      "atkBase": 10,
+      "atkScale": 2.3,
+      "hpBase": 64,
+      "hpScale": 13,
+      "range": 2,
+      "upkeepGold": 12,
+      "upkeepHunger": 8
+    }
+  ]
 };
 // ==============================
 // DATA HELPER FUNCTIONS
