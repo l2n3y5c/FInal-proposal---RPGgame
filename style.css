@@ -1326,6 +1326,156 @@ body.hp-blind-critical::after {
 }
 
 /* ==============================
+   CODEX MODAL & UPGRADED LEVER TAGS
+   ============================== */
+.hazard-lever {
+  background: rgba(96, 165, 250, 0.16);
+  border: 1px solid var(--sky);
+  color: #93c5fd;
+}
+
+.hazard-lever-urgent {
+  background: rgba(242, 204, 96, 0.2);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  animation: pulseGold 1.2s infinite;
+}
+
+.tile-lever-seal {
+  background: rgba(242, 204, 96, 0.24);
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.45rem;
+}
+
+.codex-card {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.65rem 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.codex-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.codex-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ==============================
+   BATTLE SETTLEMENT / VICTORY MODAL
+   ============================== */
+.victory-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-bottom: 0.55rem;
+}
+
+.victory-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(242, 204, 96, 0.16);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+.victory-badge.teal {
+  background: rgba(45, 212, 191, 0.16);
+  border-color: var(--teal);
+  color: #99f6e4;
+}
+
+.victory-badge.purple {
+  background: rgba(188, 140, 255, 0.16);
+  border-color: var(--magenta);
+  color: #d8beff;
+}
+
+.victory-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+  margin: 0.55rem 0;
+}
+
+@media (max-width: 540px) {
+  .victory-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.victory-stat-card {
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.5rem 0.45rem;
+  text-align: center;
+}
+
+.victory-stat-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  display: block;
+}
+
+.victory-stat-val {
+  font-size: 1.02rem;
+  font-weight: 800;
+  margin-top: 0.12rem;
+  display: block;
+}
+
+.victory-levelup-banner {
+  background: linear-gradient(90deg, rgba(57, 197, 207, 0.2), rgba(188, 140, 255, 0.2));
+  border: 1.5px solid var(--cyan);
+  border-radius: 7px;
+  padding: 0.55rem 0.75rem;
+  margin: 0.55rem 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--cyan);
+  text-align: center;
+}
+
+.victory-loot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+  margin-top: 0.4rem;
+  font-size: 0.83rem;
+}
+
+.victory-loot-item {
+  background: var(--bg-deep);
+  border-left: 3px solid var(--gold);
+  padding: 0.36rem 0.6rem;
+  border-radius: 0 5px 5px 0;
+}
+
+.victory-loot-item.cyan { border-left-color: var(--cyan); color: var(--cyan); }
+.victory-loot-item.green { border-left-color: var(--green); color: #7ee787; }
+.victory-loot-item.teal { border-left-color: var(--teal); color: #99f6e4; }
+
+/* ==============================
    MOBILE RESPONSIVENESS
    ============================== */
 @media (max-width: 540px) {
