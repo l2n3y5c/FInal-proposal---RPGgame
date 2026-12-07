@@ -7,7 +7,7 @@ window.GAME_DATA = {
     "SAVE_KEY": "ashes_of_aurelia_run_v4",
     "META_KEY": "ashes_of_aurelia_meta_v4",
     "MAIN_FLOORS": 12,
-    "BAG_LIMIT": 12,
+    "BAG_LIMIT": 16,
     "STRESS_MAX": 100
   },
   "DIFFICULTIES": {
@@ -23,7 +23,7 @@ window.GAME_DATA = {
       "miasma_floor": 6,
       "trap_base": 10,
       "trap_scale": 3,
-      "trap_hunger": 14,
+      "trap_hunger": 10,
       "escape_normal": 0.7,
       "escape_hunter": 0.58,
       "stress_mult": 1.0,
@@ -44,7 +44,7 @@ window.GAME_DATA = {
       "miasma_floor": 4,
       "trap_base": 14,
       "trap_scale": 4,
-      "trap_hunger": 18,
+      "trap_hunger": 14,
       "escape_normal": 0.52,
       "escape_hunter": 0.45,
       "stress_mult": 1.3,
@@ -729,6 +729,34 @@ window.GAME_DATA = {
       "lore": {
         "EN": "Carved with both Imperial script and subterranean clan runes—a relic from the forgotten days when both peoples stood watch together.",
         "ZH": "盾面同時刻著帝國古文與地精氏族符文，見證了兩族曾並肩守夜的遙遠過去。"
+      }
+    },
+    "rubber_duck": {
+      "id": "rubber_duck",
+      "price": 999,
+      "exclusive": true,
+      "type": "active",
+      "cd": 5,
+      "icon": "🦆",
+      "name": {
+        "EN": "Debugger's Rubber Duck #404",
+        "ZH": "除錯黃色小鴨・404號"
+      },
+      "desc": {
+        "EN": "Active (CD 5): Emits an absurdly loud 'QUACK!', confusing foes within 3 tiles (random damage & knockback) and soothing 15 Stress. Passive: Occasional stray Gold found while walking.",
+        "ZH": "主動（冷卻 5 回合）：發出震耳欲聾的『呱！』，讓周圍 3 格內魔物陷入哲學困惑（隨機扣血或擊飛）並降壓 15 點。被動：走路偶爾莫名撿到路邊金幣。"
+      },
+      "obtain": {
+        "EN": "Exclusive! Only obtainable by winning Rock-Paper-Scissors at the ultra-rare Tester's Monument.",
+        "ZH": "極稀有專屬！僅能透過在極低機率出現的【測試者紀念碑】猜拳獲勝機率取得，別無分號。"
+      },
+      "tip": {
+        "EN": "Use it whenever surrounded or stressed—nobody knows why a yellow plastic duck works in the Abyss, including the developer.",
+        "ZH": "被圍毆或壓力過高時就按一下『呱』；連作者也不知道為什麼深淵魔物會怕一隻塑膠鴨，但反正有用。"
+      },
+      "lore": {
+        "EN": "'I explained my bug to this duck for three hours. It didn't answer, yet somehow the dungeon stopped crashing.'",
+        "ZH": "「我對著這隻小鴨解釋了三個小時的 Bug。牠一句話都沒回，但地牢莫名其妙就不閃退了。」"
       }
     }
   },
@@ -2194,6 +2222,21 @@ window.GAME_DATA = {
         "EN": "Unexplored Fog & Flashing Traps (^). Hidden traps flash twice when entering your sight and vanish—memorize their tiles before stepping!",
         "ZH": "未知迷霧與閃現陷阱（^）。毒箭陷阱進入視野時只會閃爍兩下便隱沒回地板，務必記住位置避開！"
       }
+    },
+    {
+      "code": "TM",
+      "icon": "🏛️",
+      "bg": "rgba(188,140,255,0.28)",
+      "fg": "#e9d5ff",
+      "label": {
+        "EN": "Tester Monument",
+        "ZH": "測試者紀念碑"
+      },
+      "cat": "interact",
+      "detail": {
+        "EN": "Ultra-rare Easter Egg! Marks where the developer died while debugging. Win Rock-Paper-Scissors for a full blessing or an exclusive weird Relic!",
+        "ZH": "極低機率隱藏彩蛋！紀念作者當年為了 Debug 陣亡無數次的現場。猜拳獲勝有機會滿血回飽食降壓，或獲得獨一無二的莫名神裝！"
+      }
     }
   ],
   "GUIDE_CARDS": [
@@ -2233,8 +2276,8 @@ window.GAME_DATA = {
   ],
   "I18N": {
     "EN": {
-      "title": "ASHES OF AURELIA",
-      "subtitle": "A century ago, the Abyssal Rift tore open beneath Aurelia and drowned twelve ancestral bastions in monsters. As the Crown's last Expedition Commander, reclaim the realm and seal the Throne.",
+      "title": "ASHES OF AURELIA: TWELVE BASTIONS",
+      "subtitle": "A century ago, the Abyssal Rift tore open beneath Aurelia and drowned twelve ancestral bastions. Conquer all 12 strongholds—or descend into the Endless Abyss (Floor 13+).",
       "sfxOn": "🔊 Sound: ON",
       "sfxOff": "🔇 Sound: OFF",
       "archiveBtn": "Archive",
@@ -2590,11 +2633,72 @@ window.GAME_DATA = {
       "allyFieldHit": "🤝 {ally} intercepted {enemy} for {dmg} damage!",
       "allyFieldKill": "🤝 {ally} autonomously slew {enemy} (+{gold}G)!",
       "allyCombatHit": "🤝 {ally} assists with a follow-up strike on {enemy} for {dmg} damage!",
-      "betrayedAllyPrefix": "Betrayed {name}"
+      "betrayedAllyPrefix": "Betrayed {name}",
+      "rankBtn": "Hall of Fame",
+      "cmdNameLabel": "🪪 Commander Name",
+      "cmdNamePlaceholder": "Enter commander name (default: Nameless)",
+      "defaultCmdName": "Nameless",
+      "lbTitle": "🏅 LOCAL HALL OF FAME (TOP 15)",
+      "lbSub": "Ranked by Score = (Floor×150 + Kills×12 + Crits×5 + Gold + Relics×120 + Outcome Bonus) × Difficulty × Speed Efficiency (fewer turns = higher multiplier!).",
+      "lbEmpty": "No completed expeditions recorded yet. Finish, extract, or fall in a normal run to claim your rank!",
+      "lbOutcomeEnding": "✨ Cleared",
+      "lbOutcomeExtract": "🌀 Extracted",
+      "lbOutcomeFallen": "💀 Fallen",
+      "lbCopyBtn": "📋 Copy",
+      "lbCopiedToast": "📋 Run summary copied to clipboard!",
+      "lbRecordedToast": "🏅 Recorded in Hall of Fame! Score: {score}",
+      "lbSkippedTester": "🧪 Tester Mode active — run excluded from Hall of Fame.",
+      "testerPassTitle": "🔐 SECRET TESTER CHANNEL",
+      "testerPassDesc": "Developer-only debug channel. Enter the secret passcode to unlock sandbox tools & disable leaderboard recording.",
+      "testerPassPlaceholder": "Enter passcode...",
+      "testerPassUnlock": "Unlock Channel",
+      "testerPassWrong": "Incorrect passcode.",
+      "testerTitle": "🧪 TESTER / DEBUG CHANNEL (PRIVATE)",
+      "testerModeOn": "🟢 Tester Mode: ON (Runs will NOT be recorded to Hall of Fame)",
+      "testerModeOff": "⚪ Tester Mode: OFF (Normal runs WILL be recorded to Hall of Fame)",
+      "testerToggleBtn": "Toggle Tester Mode (No Leaderboard)",
+      "testerSectionTools": "In-Run Debug Tools (Using any tool marks current run as Tester)",
+      "testerNoRun": "Start an expedition first to use in-run debug tools.",
+      "testerHealBtn": "💊 Full HP/Hunger/0 Stress",
+      "testerGoldBtn": "🪙 +500 Gold & +3 AP/TP",
+      "testerMapBtn": "🗺️ Reveal Map & Traps",
+      "testerRelicBtn": "🔱 Grant Random Relic",
+      "testerAllyBtn": "🤝 Spawn Ally Nearby",
+      "testerJumpLabel": "Jump Directly to Floor:",
+      "testerCleanLb": "🗑️ Clear Entire Hall of Fame",
+      "testerCleanLbDone": "🧹 Hall of Fame cleared!",
+      "testerDeleteRow": "Delete",
+      "testerExitSession": "🔒 Hide Tester Channel",
+      "legendToggleShow": "🗺️ Show Map Symbol Legend",
+      "legendToggleHide": "🗺️ Hide Map Symbol Legend",
+      "bagExpandBtn": "🎒 Expand Satchel (+4 Slots) — {cost}G",
+      "bagExpandMax": "🎒 Satchel Maxed ({max} Slots)",
+      "bagExpandDone": "🎒 Satchel expanded! Capacity is now {max} slots.",
+      "epitaphLabel": "🪦 Leave an Epitaph (shown on your gravestone in future runs):",
+      "epitaphPlaceholder": "Write your final words...",
+      "epitaphDefault": "They died before they could utter a final word.",
+      "epitaphSaveBtn": "💾 Save Epitaph",
+      "epitaphSavedToast": "🪦 Epitaph carved into stone!",
+      "shrineEpitaphTitle": "Carved Epitaph:",
+      "shrineStrangerTag": "Wanderer's Grave",
+      "shrineOwnTag": "Your Former Commander",
+      "tmTitle": "🏛️ TESTER'S MONUMENT (ULTRA-RARE)",
+      "tmIntro": "'Here lies the Developer—slain 47 times while testing traps, Mimics, and typo backfires. You're lucky to stumble upon this monument! Beat me in Rock-Paper-Scissors and I might bless you... or hand over a weird artifact I forgot to delete.'",
+      "tmRock": "✊ Rock",
+      "tmPaper": "🖐️ Paper",
+      "tmScissors": "✌️ Scissors",
+      "tmTie": "🤝 Draw! ({p} vs {m}) — 'Heh, reading my mind? Go again!'",
+      "tmWinBless": "🎉 YOU WIN! ({p} beats {m}) — 'Fine, take this debug blessing!' (+70% HP, +60 Hunger, -40 Stress!)",
+      "tmWinRelic": "🎉 YOU WIN! ({p} beats {m}) — 'Whoa, nice read! Take this bizarre thing I left in the code:' [{gear}]!",
+      "tmLoseLaugh": "😂 YOU LOSE! ({p} loses to {m}) — 'Hahaha! Can't even beat a dead tester's tombstone? Good luck surviving Floor 12!'",
+      "tmLoseRation": "😂 YOU LOSE! ({p} loses to {m}) — 'Oof, tragic. Here, take a pity Travel Ration so you don't starve on me.'",
+      "duckUseLog": "🦆 QUACK!! The Rubber Duck #404 confuses {count} nearby foe(s) and soothes 15 Stress!",
+      "duckGoldLog": "🦆 Rubber Duck #404 squeaks—you somehow found +{gold} stray Gold on the floor!",
+      "testerSpawnTmBtn": "🏛️ Spawn Tester Monument"
     },
     "ZH": {
-      "title": "灰燼邊境：十重堡壘",
-      "subtitle": "百年前深淵裂隙撕開大地，魔物吞沒了十二座先祖要塞。身為女皇親授的最後一位遠征軍指揮官，你將率軍收復失土、重新封印裂隙王座。",
+      "title": "灰燼邊境：十二重堡壘",
+      "subtitle": "百年前深淵裂隙撕開大地，魔物吞沒了十二座先祖要塞。率軍收復全部 12 座要塞、封印裂隙王座，或繼續踏入無盡深淵（第 13 層起）。",
       "sfxOn": "🔊 音效：開",
       "sfxOff": "🔇 音效：關",
       "archiveBtn": "檔案館",
@@ -2950,7 +3054,68 @@ window.GAME_DATA = {
       "allyFieldHit": "🤝 【{ally}】自主出擊，重創 {enemy}（{dmg} 傷）！",
       "allyFieldKill": "🤝 【{ally}】在迷宮中自主解決了 {enemy}（獲得 {gold} 金幣）！",
       "allyCombatHit": "🤝 【{ally}】從旁協攻 {enemy}，追加 {dmg} 點傷害！",
-      "betrayedAllyPrefix": "反目・{name}"
+      "betrayedAllyPrefix": "反目・{name}",
+      "rankBtn": "英雄榜",
+      "cmdNameLabel": "🪪 指揮官姓名／代號",
+      "cmdNamePlaceholder": "輸入你的指揮官名字（預設：無名指揮官）",
+      "defaultCmdName": "無名指揮官",
+      "lbTitle": "🏅 本機遠征英雄榜（Top 15）",
+      "lbSub": "總分公式＝（層數×150＋擊殺×12＋暴擊×5＋金幣＋神裝×120＋結局／撤離加分）× 難度倍率 × 速度效率（回合數越少，倍率越高！）。測試局不計入。",
+      "lbEmpty": "目前尚無遠征紀錄。在一般模式下通關、撤離或陣亡後，將自動登錄英雄榜！",
+      "lbOutcomeEnding": "✨ 通關結局",
+      "lbOutcomeExtract": "🌀 安全撤離",
+      "lbOutcomeFallen": "💀 壯烈陣亡",
+      "lbCopyBtn": "📋 複製",
+      "lbCopiedToast": "📋 已複製戰績分享文字到剪貼簿！",
+      "lbRecordedToast": "🏅 已登錄本機英雄榜！總分：{score}",
+      "lbSkippedTester": "🧪 測試者模式生效中——本局已略過英雄榜紀錄。",
+      "testerPassTitle": "🔐 秘密測試者通道",
+      "testerPassDesc": "僅供開發者使用的除錯通道。輸入通關密語即可開啟測試模式（不寫入英雄榜）與除錯工具箱。",
+      "testerPassPlaceholder": "輸入密語……",
+      "testerPassUnlock": "解鎖測試通道",
+      "testerPassWrong": "密語錯誤。",
+      "testerTitle": "🧪 測試者除錯通道（僅作者可見）",
+      "testerModeOn": "🟢 測試者模式：開啟中（所有遊玩與除錯紀錄【不會】計入英雄榜）",
+      "testerModeOff": "⚪ 測試者模式：關閉中（目前為正常遊玩模式，結束將計入英雄榜）",
+      "testerToggleBtn": "切換測試者模式（排除排行榜）",
+      "testerSectionTools": "局內除錯工具（點擊任一工具皆會自動標記本局為測試局）",
+      "testerNoRun": "請先開始一局遠征，即可使用局內跳層與補資源工具。",
+      "testerHealBtn": "💊 滿血／滿飽食／零壓力",
+      "testerGoldBtn": "🪙 +500 金幣 & +3 屬性／天賦點",
+      "testerMapBtn": "🗺️ 全圖透視 & 揭露陷阱",
+      "testerRelicBtn": "🔱 隨機發放 1 件傳奇神裝",
+      "testerAllyBtn": "🤝 腳邊生成 1 名受困夥伴",
+      "testerJumpLabel": "一鍵跳層測試：",
+      "testerCleanLb": "🗑️ 清空整份本機英雄榜",
+      "testerCleanLbDone": "🧹 已清空本機英雄榜！",
+      "testerDeleteRow": "刪除",
+      "testerExitSession": "🔒 隱藏並退出測試通道",
+      "legendToggleShow": "🗺️ 展開地圖符號速查",
+      "legendToggleHide": "🗺️ 收合地圖符號速查",
+      "bagExpandBtn": "🎒 擴充行囊容量（+4 格）— {cost} 金幣",
+      "bagExpandMax": "🎒 行囊容量已達上限（{max} 格）",
+      "bagExpandDone": "🎒 行囊已擴充！目前最大容量提升至 {max} 格。",
+      "epitaphLabel": "🪦 留下你的墓誌銘（未來地牢刷到這座墓碑時會顯示）：",
+      "epitaphPlaceholder": "寫下臨終遺言或給下一任指揮官的忠告……",
+      "epitaphDefault": "這人臨死之前沒說上話。",
+      "epitaphSaveBtn": "💾 刻下墓誌銘",
+      "epitaphSavedToast": "🪦 墓誌銘已刻上石碑！",
+      "shrineEpitaphTitle": "碑上刻字：",
+      "shrineStrangerTag": "無名遠征者之墓",
+      "shrineOwnTag": "你的前任指揮官",
+      "tmTitle": "🏛️ 測試者紀念碑（極低機率隱藏彩蛋）",
+      "tmIntro": "「此處紀念某位為了 Debug 陷阱、擬態怪與打字反噬而在地牢裡反覆暴斃的測試者。能刷到這塊碑算你運氣好！來猜一把拳吧——贏了我心情好就幫你補血降壓，或是塞給你一件我忘記刪掉的莫名神器；輸了？那就等著被我笑吧！」",
+      "tmRock": "✊ 石頭",
+      "tmPaper": "🖐️ 布",
+      "tmScissors": "✌️ 剪刀",
+      "tmTie": "🤝 平手！（你出 {p} vs 紀念碑出 {m}）——「喔？有點默契嘛，再來一把！」",
+      "tmWinBless": "🎉 你贏了！（{p} 贏過 {m}）——「算你厲害，拿去吧，測試者特權補給！」（回復 70% 生命、+60 飽食、壓力 -40！）",
+      "tmWinRelic": "🎉 你贏了！（{p} 贏過 {m}）——「行吧，這把我自己都不知道為什麼寫進去的怪東西就送你了！」獲得專屬神器【{gear}】！",
+      "tmLoseLaugh": "😂 你輸了！（{p} 輸給 {m}）——「哈哈哈哈！連一塊死掉的測試碑都猜不贏，你這局我看懸囉～祝你好運！」",
+      "tmLoseRation": "😂 你輸了！（{p} 輸給 {m}）——「噗，猜拳都能輸……看你這麼可憐，賞你一塊旅行乾糧別餓死在路上啦！」",
+      "duckUseLog": "🦆 呱！！除錯黃色小鴨發出魔性叫聲，震懾了周圍 {count} 名敵人並撫平 15 點壓力！",
+      "duckGoldLog": "🦆 黃色小鴨突然叫了一聲——你在磚縫裡莫名撿到 +{gold} 枚金幣！",
+      "testerSpawnTmBtn": "🏛️ 腳邊生出測試者紀念碑"
     }
   },
   "INCANTATIONS": {
@@ -3305,6 +3470,50 @@ window.GAME_DATA = {
       "range": 2,
       "upkeepGold": 12,
       "upkeepHunger": 8
+    }
+  ],
+  "STRANGER_GRAVES": [
+    {
+      "nameEN": "Sir Barnaby (Vanguard)",
+      "nameZH": "巴納比爵士（鐵衛騎士）",
+      "floor": 3,
+      "causeKey": "causeTrap",
+      "epitaphEN": "I swore I memorized where that dart trap flashed...",
+      "epitaphZH": "我發誓我明明記住那個毒箭陷阱閃在哪一格了……"
+    },
+    {
+      "nameEN": "Lyra of the Mist (Shadow Ranger)",
+      "nameZH": "迷霧萊拉（暗影遊俠）",
+      "floor": 5,
+      "causeKey": "causeStarve",
+      "epitaphEN": "Saved 400 Gold, forgot to buy a single Ration. Classic.",
+      "epitaphZH": "身上存了四百金幣，結果忘了買乾糧。我真是個天才。"
+    },
+    {
+      "nameEN": "Magister Kael (Alchemist)",
+      "nameZH": "凱爾大師（煉金學者）",
+      "floor": 7,
+      "causeKey": "causeEnemy",
+      "causeEnemy": "Abyssal Mimic",
+      "epitaphEN": "I mistyped the Forbidden Chant and turned into a sheep. Tell no one.",
+      "epitaphZH": "禁咒打錯一個字母把自己變成綿羊……拜託別幫我立碑。"
+    },
+    {
+      "nameEN": "Vanguard Recruit #88",
+      "nameZH": "遠征軍新兵 88 號",
+      "floor": 2,
+      "causeKey": "causeEnemy",
+      "causeEnemy": "Abyssal Executioner (FOE)",
+      "epitaphEN": "Thought I could tank the red glowing guy. I could not.",
+      "epitaphZH": "我以為我扛得住那個發紅光的巡邏大塊頭。事實證明我不能。"
+    },
+    {
+      "nameEN": "Old Merchant Goro",
+      "nameZH": "老商販戈羅",
+      "floor": 6,
+      "causeKey": "causeVial",
+      "epitaphEN": "Never drink bubbling crimson vials without appraising them first!",
+      "epitaphZH": "千萬別在沒鑑定前就亂喝沸騰的緋紅藥瓶，真的超苦！"
     }
   ]
 };
