@@ -2018,3 +2018,74 @@ button.btn-ghost:hover:not(:disabled) {
   border-color: var(--cyan);
   color: var(--cyan);
 }
+
+/* v16 First-Time Onboarding Modal & Clickable Backdrop */
+.modal-backdrop {
+  cursor: pointer;
+}
+
+.modal {
+  cursor: default;
+}
+
+.welcome-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0.7rem 0;
+}
+
+.welcome-step {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--cyan);
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+}
+
+.welcome-step.step-2 { border-left-color: var(--green); }
+.welcome-step.step-3 { border-left-color: var(--magenta); }
+.welcome-step.step-4 { border-left-color: var(--gold); }
+
+.welcome-step-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.22rem;
+}
+
+.welcome-step-body {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.welcome-keys-box {
+  background: var(--bg-deep);
+  border: 1px dashed var(--border-bright);
+  border-radius: 7px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.76rem;
+  color: var(--cyan);
+  text-align: center;
+  margin-top: 0.45rem;
+}
+
+.welcome-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.welcome-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
