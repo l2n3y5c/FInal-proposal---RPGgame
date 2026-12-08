@@ -17,6 +17,9 @@
       <p id="ui-subtitle">百年前深淵裂隙撕開大地，魔物吞沒了十二座先祖要塞。身為女皇親授的最後一位遠征軍指揮官，你將率軍收復失土、重新封印裂隙王座。</p>
     </div>
     <div class="header-actions">
+      <button id="btn-welcome" class="btn-subtle" onclick="window.AOA.openWelcomeModal()">
+        ❓ <span id="lbl-welcome">新手教學</span>
+      </button>
       <button id="btn-hub" class="btn-subtle" onclick="window.AOA.openHubModal('vault')">
         📚 <span id="lbl-hub">檔案與圖鑑</span>
       </button>
@@ -232,7 +235,7 @@
   </main>
 
   <!-- SHARED MODAL CONTAINER (COMBAT, INCANTATIONS, MARKET, CAMP, DILEMMAS, META) -->
-  <div id="modal-backdrop" class="modal-backdrop hidden">
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="window.AOA.handleBackdropClick(event)">
     <div id="modal-content" class="modal"></div>
   </div>
 
