@@ -174,33 +174,37 @@
           <div id="legend-grid" class="legend-grid hidden"></div>
         </div>
 
-        <!-- Right Column: Controls, Relics, Satchel & Chronicle Log -->
+        <!-- Right Column: Controls (Sticky Bottom Dock on Mobile), Satchel & Chronicle Log -->
         <div class="controls-wrap">
-          <div class="card">
+          <div class="card mobile-sticky-ctrl">
             <div id="ctrl-hint" class="text-muted" style="font-size:0.8rem; text-align:center;">
               移動 [W/A/S/D] • 待命 [空白鍵] • 點擊行囊物品即可使用
             </div>
 
-            <div class="dpad">
-              <div></div>
-              <button onclick="window.AOA.handleMove(0, -1)" aria-label="Move North">▲ W</button>
-              <div></div>
-              <button onclick="window.AOA.handleMove(-1, 0)" aria-label="Move West">◀ A</button>
-              <button onclick="window.AOA.handleMove(0, 1)" aria-label="Move South">▼ S</button>
-              <button onclick="window.AOA.handleMove(1, 0)" aria-label="Move East">▶ D</button>
-            </div>
+            <div class="mobile-ctrl-dock">
+              <div class="dpad">
+                <div></div>
+                <button onclick="window.AOA.handleMove(0, -1)" aria-label="Move North">▲ W</button>
+                <div></div>
+                <button onclick="window.AOA.handleMove(-1, 0)" aria-label="Move West">◀ A</button>
+                <button onclick="window.AOA.handleMove(0, 1)" aria-label="Move South">▼ S</button>
+                <button onclick="window.AOA.handleMove(1, 0)" aria-label="Move East">▶ D</button>
+              </div>
 
-            <div class="quick-actions">
-              <button id="btn-wait" onclick="window.AOA.handleWait()">⏳ 待命</button>
-              <button id="btn-class-skill" class="purple" onclick="window.AOA.useExploreClassSkill()">⚡ 職業主動技</button>
-              <button class="success" onclick="window.AOA.useHealAction()">🧪 <span id="btn-heal">喝藥水 [H]</span></button>
-              <button class="gold" onclick="window.AOA.useRationAction()">🍖 <span id="btn-ration">吃乾糧 [R]</span></button>
-              <button class="teal" onclick="window.AOA.useIncenseAction()">🕯️ <span id="btn-incense">點安神香 [C]</span></button>
-              <button class="primary" onclick="window.AOA.openBuildModal('attrs', false)">🌳 <span id="btn-char">養成與技能 [K]</span></button>
+              <div class="quick-actions">
+                <button id="btn-wait" onclick="window.AOA.handleWait()">⏳ 待命</button>
+                <button id="btn-class-skill" class="purple" onclick="window.AOA.useExploreClassSkill()">⚡ 職業主動技</button>
+                <button class="success" onclick="window.AOA.useHealAction()">🧪 <span id="btn-heal">喝藥水 [H]</span></button>
+                <button class="gold" onclick="window.AOA.useRationAction()">🍖 <span id="btn-ration">吃乾糧 [R]</span></button>
+                <button class="teal" onclick="window.AOA.useIncenseAction()">🕯️ <span id="btn-incense">點安神香 [C]</span></button>
+                <button class="primary" onclick="window.AOA.openBuildModal('attrs', false)">🌳 <span id="btn-char">養成與技能 [K]</span></button>
+              </div>
             </div>
+          </div>
 
+          <div class="card">
             <!-- Companion Party (Floor 4+ Autonomous Allies) -->
-            <div id="ally-section" class="hidden" style="margin-top:0.8rem;">
+            <div id="ally-section" class="hidden" style="margin-bottom:0.8rem;">
               <div class="text-teal" style="font-size:0.78rem; font-weight:700;">
                 🤝 <span id="lbl-allies">同行夥伴</span> (<span id="ally-count">0</span>/2)
               </div>
@@ -208,7 +212,7 @@
             </div>
 
             <!-- Equipped Legendary Relics -->
-            <div id="gear-section" class="hidden" style="margin-top:0.8rem;">
+            <div id="gear-section" class="hidden" style="margin-bottom:0.8rem;">
               <div class="text-gold" style="font-size:0.78rem; font-weight:700;">
                 ✨ <span id="lbl-gear">已裝備傳奇神裝</span>
               </div>
@@ -216,7 +220,7 @@
             </div>
 
             <!-- Interactive Satchel -->
-            <div style="margin-top:0.8rem;">
+            <div>
               <div class="text-muted" style="font-size:0.78rem;">
                 🎒 <span id="lbl-bag">行囊補給</span> (<span id="bag-count">0</span>/<span id="bag-limit">16</span>)
               </div>
