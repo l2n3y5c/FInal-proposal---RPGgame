@@ -5652,5 +5652,67 @@
     }
   };
 
-  document.addEventListener("DOMContentLoaded", () => window.AOA.init());
+  function bindMobileTouchGrid() {
+    const gridEl = document.getElementById("dungeon-grid");
+    if (!gridEl || gridEl.dataset.touchBound) return;
+    gridEl.dataset.touchBound = "1";
+
+    let touchStartX = 0, touchStartY = 0, touchMoved = false;
+
+    gridEl.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchMoved = false;
+    }, { passive: true });
+
+    gridEl.addEventListener("touchmove", e => {
+      if (e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 18 || Math.abs(dy) > 18) touchMoved = true;
+    }, { passive: true });
+
+    gridEl.addEventListener("touchend", e => {
+      if (!touchMoved || !gameState || activeCombat || activeModal) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
+      if (Math.abs(dx) > Math.abs(dy)) handleMove(dx > 0 ? 1 : -1, 0);
+      else handleMove(0, dy > 0 ? 1 : -1);
+    }, { passive: true });
+
+    gridEl.addEventListener("click", e => {
+      if (!gameState || activeCombat || activeModal) return;
+      const tileEl = e.target.closest(".tile");
+      if (!tileEl) return;
+      const allTiles = Array.from(gridEl.children);
+      const idx = allTiles.indexOf(tileEl);
+      if (idx < 0) return;
+      const size = gameState.campaign.mapSize;
+      const tx = idx % size;
+      const ty = Math.floor(idx / size);
+      const px = gameState.player.x;
+      const py = gameState.player.y;
+      if (tx === px && ty === py) {
+        handleWait();
+        return;
+      }
+      const dx = tx - px;
+      const dy = ty - py;
+      if (Math.abs(dx) + Math.abs(dy) === 1) {
+        handleMove(dx, dy);
+      } else if (Math.abs(dx) > Math.abs(dy)) {
+        handleMove(dx > 0 ? 1 : -1, 0);
+      } else {
+        handleMove(0, dy > 0 ? 1 : -1);
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    bindMobileTouchGrid();
+    window.AOA.init();
+  });
 })();
