@@ -2089,3 +2089,116 @@ button.btn-ghost:hover:not(:disabled) {
   cursor: pointer;
   user-select: none;
 }
+
+/* v17 Mobile-First Simultaneous Map + D-Pad Control Dock & Touch Gestures */
+@media (max-width: 920px) {
+  /* Compact HUD on phones so Map + Sticky Bottom Controller fit on the SAME screen */
+  .hud-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.45rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .hud-box {
+    padding: 0.5rem 0.62rem;
+  }
+
+  .hud-label {
+    font-size: 0.68rem;
+    margin-bottom: 0.16rem;
+  }
+
+  .attr-row {
+    font-size: 0.7rem;
+    margin-top: 0.25rem;
+  }
+
+  .stance-line {
+    font-size: 0.66rem;
+  }
+
+  /* Leave bottom breathing room so page content never gets hidden behind the sticky control dock */
+  #view-game {
+    padding-bottom: 162px;
+  }
+
+  #dungeon-grid {
+    touch-action: pan-y;
+    max-width: 100%;
+  }
+
+  /* Sticky Bottom Thumb Controller (D-Pad on Left + Core Action Buttons on Right) */
+  .mobile-sticky-ctrl {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    margin: 0 !important;
+    border-radius: 14px 14px 0 0 !important;
+    border-bottom: none !important;
+    border-top: 1.5px solid var(--border-bright) !important;
+    background: rgba(13, 17, 24, 0.96) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 0.52rem 0.68rem calc(0.52rem + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.78) !important;
+  }
+
+  .mobile-sticky-ctrl #ctrl-hint {
+    display: none;
+  }
+
+  .mobile-ctrl-dock {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.55rem;
+    align-items: center;
+  }
+
+  .mobile-sticky-ctrl .dpad {
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(2, 38px);
+    gap: 4px;
+    margin: 0;
+  }
+
+  .mobile-sticky-ctrl .dpad button {
+    font-size: 0.82rem;
+    border-radius: 7px;
+  }
+
+  .mobile-sticky-ctrl .quick-actions {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+
+  .mobile-sticky-ctrl .quick-actions button {
+    padding: 0.34rem 0.4rem;
+    font-size: 0.72rem;
+    min-height: 36px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Raise toast notifications above the sticky bottom dock on mobile */
+  .toast-container {
+    bottom: 162px !important;
+    left: 10px !important;
+    right: 10px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .mobile-sticky-ctrl .dpad {
+    grid-template-columns: repeat(3, 39px);
+    grid-template-rows: repeat(2, 35px);
+    gap: 3px;
+  }
+
+  .mobile-sticky-ctrl .quick-actions button {
+    font-size: 0.68rem;
+    padding: 0.3rem 0.32rem;
+  }
+}
