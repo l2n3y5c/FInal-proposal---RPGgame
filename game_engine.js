@@ -105,7 +105,8 @@
       endings: [],
       deepestFloor: 0,
       lastCommanderName: "",
-      leaderboard: []
+      leaderboard: [],
+      hideWelcome: false
     };
   }
 
@@ -4948,7 +4949,89 @@
     else if (type === "stray") openStrayModal(data.uid);
     else if (type === "leaderboard") openLeaderboardModal();
     else if (type === "monument") openMonumentModal(data.resultMsg, data.finished);
+    else if (type === "welcome") openWelcomeModal();
     else if (type === "tester" || type === "testerPass") openTesterModal(data.errNote || "");
+  }
+
+  function openWelcomeModal() {
+    activeModal = { type: "welcome", data: {} };
+    const m = document.getElementById("modal-content");
+    m.className = "modal";
+    m.innerHTML = `
+      <h2 class="text-cyan">${tr("welcomeTitle")}</h2>
+      <p style="font-size:0.83rem; color:var(--muted);">${tr("welcomeSub")}</p>
+      <div class="welcome-steps">
+        <div class="welcome-step">
+          <div class="welcome-step-title text-cyan">${tr("welcomeStep1Title")}</div>
+          <div class="welcome-step-body">${tr("welcomeStep1Body")}</div>
+        </div>
+        <div class="welcome-step step-2">
+          <div class="welcome-step-title text-green">${tr("welcomeStep2Title")}</div>
+          <div class="welcome-step-body">${tr("welcomeStep2Body")}</div>
+        </div>
+        <div class="welcome-step step-3">
+          <div class="welcome-step-title text-magenta">${tr("welcomeStep3Title")}</div>
+          <div class="welcome-step-body">${tr("welcomeStep3Body")}</div>
+        </div>
+        <div class="welcome-step step-4">
+          <div class="welcome-step-title text-gold">${tr("welcomeStep4Title")}</div>
+          <div class="welcome-step-body">${tr("welcomeStep4Body")}</div>
+        </div>
+      </div>
+      <div class="welcome-keys-box mono">
+        <div style="font-size:0.72rem; color:var(--muted); margin-bottom:0.2rem;">⌨️ ${tr("welcomeKeysTitle")}</div>
+        ${tr("welcomeKeysList")}
+      </div>
+      <div class="welcome-footer-row">
+        <label class="welcome-check-label">
+          <input type="checkbox" ${meta.hideWelcome ? "checked" : ""} onchange="window.AOA.setHideWelcome(this.checked)" />
+          <span>${tr("welcomeDontShow")}</span>
+        </label>
+        <button class="success" onclick="window.AOA.closeModal()">${tr("welcomeStartBtn")}</button>
+      </div>
+      <div style="font-size:0.72rem; color:var(--muted); text-align:center; margin-top:0.55rem;">
+        ${tr("welcomeBackdropHint")}
+      </div>
+    `;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function setHideWelcome(checked) {
+    meta.hideWelcome = !!checked;
+    saveMeta();
+  }
+
+  function handleBackdropClick(e) {
+    if (!e || e.target !== e.currentTarget) return;
+    if (!activeModal) return closeModal();
+    const { type, data } = activeModal;
+
+    if (type === "permadeath") {
+      saveLatestEpitaph(true);
+      returnToMenu();
+      return;
+    }
+    if (type === "endingView") {
+      finishAndReturnTitle();
+      return;
+    }
+    if ((type === "market" || type === "build") && data && (data.fromCamp || data.returnToCamp)) {
+      openCampModal();
+      return;
+    }
+    if (type === "combat" && activeCombat) {
+      if (activeCombat.ref && typeof activeCombat.enemyHp === "number") {
+        activeCombat.ref.hp = Math.max(1, activeCombat.enemyHp);
+      }
+      if (activeCombat.kind === "stalker" && activeCombat.ref) {
+        relocateEntityAway(activeCombat.ref);
+      }
+      activeCombat = null;
+      closeModal();
+      renderAll();
+      return;
+    }
+    closeModal();
   }
 
   function closeModal() {
@@ -4977,6 +5060,7 @@
     $("ui-title").textContent = tr("title");
     $("ui-subtitle").textContent = tr("subtitle");
     $("btn-sound").textContent = soundEnabled ? tr("sfxOn") : tr("sfxOff");
+    if ($("lbl-welcome")) $("lbl-welcome").textContent = tr("welcomeBtn");
     if ($("lbl-hub")) $("lbl-hub").textContent = tr("hubBtn");
     if ($("btn-tester-pill")) {
       $("btn-tester-pill").classList.toggle("hidden", !testerUnlocked);
@@ -5427,7 +5511,13 @@
       return;
     }
     if (activeModal) {
-      if (activeModal.type === "battleSummary" && (e.key === "Enter" || e.code === "Space" || e.key === "Escape")) {
+      if (e.key === "Escape" && (!incantState || incantState.mode !== "typing")) {
+        e.preventDefault();
+        const bd = document.getElementById("modal-backdrop");
+        handleBackdropClick({ target: bd, currentTarget: bd });
+        return;
+      }
+      if (activeModal.type === "battleSummary" && (e.key === "Enter" || e.code === "Space")) {
         e.preventDefault();
         closeModal();
       }
@@ -5550,9 +5640,15 @@
     saveLatestEpitaph,
     openMonumentModal,
     playMonumentRps,
+    openWelcomeModal,
+    setHideWelcome,
+    handleBackdropClick,
     closeModal,
     init() {
       renderAll();
+      if (!meta.hideWelcome) {
+        openWelcomeModal();
+      }
     }
   };
 
