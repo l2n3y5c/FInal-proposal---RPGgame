@@ -29,6 +29,9 @@
   let testerMode = sessionStorage.getItem("aoa_tester_mode") === "1";
   let titleTapCount = 0;
   let titleTapTimer = null;
+  let autoDemoActive = false;
+  let autoDemoRunId = 0;
+  let autoDemoMode = null;
 
   function clearIncantTimer() {
     if (incantState && incantState.timerId) {
@@ -2744,7 +2747,7 @@
     }
   }
 
-  function triggerIncantBackfire(reason) {
+  function triggerIncantBackfire(reason, forcedBackfire = null) {
     if (!activeCombat) return;
     const failedSpell = incantState ? incantState.spell : null;
     const cdKey = failedSpell ? `incant_${failedSpell.id}` : null;
@@ -2760,7 +2763,7 @@
     const pool = allowSlime
       ? ["sheep", "golden_slime", "self_scorch", "confetti_heal"]
       : ["sheep", "self_scorch", "confetti_heal"];
-    const bfKey = pool[Math.floor(Math.random() * pool.length)];
+    const bfKey = (forcedBackfire && DATA.INCANT_BACKFIRES[forcedBackfire]) ? forcedBackfire : pool[Math.floor(Math.random() * pool.length)];
     const bf = DATA.INCANT_BACKFIRES[bfKey];
 
     activeCombat.battleLogs.unshift({
@@ -5533,6 +5536,319 @@
     else if (k === "C") useIncenseAction();
   });
 
+
+  /* ==============================
+     CANVA EMBED / AUTO-DEMO SHOWCASE ENGINE (?autodemo=full|ecology|combat|meta|puzzle)
+     ============================== */
+  function updateAutoDemoBar(stepTag, captionEN, captionZH) {
+    const bar = document.getElementById("autodemo-bar");
+    if (!bar) return;
+    if (!autoDemoActive) {
+      bar.classList.add("hidden");
+      return;
+    }
+    const cap = lang === "ZH" ? captionZH : captionEN;
+    const stopLbl = lang === "ZH" ? "🖐️ 接管手動操作" : "🖐️ Take Control";
+    bar.innerHTML = `
+      <span class="autodemo-dot"></span>
+      <span class="autodemo-step mono">${stepTag}</span>
+      <span class="autodemo-caption">${cap}</span>
+      <button class="gold" onclick="window.AOA.stopAutoDemo()">${stopLbl}</button>
+    `;
+    bar.classList.remove("hidden");
+  }
+
+  function autoSleep(ms, runId) {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        if (!autoDemoActive || runId !== autoDemoRunId) reject(new Error("AUTODEMO_STOP"));
+        else resolve();
+      }, ms);
+    });
+  }
+
+  function stopAutoDemo(silent = false) {
+    autoDemoActive = false;
+    autoDemoRunId += 1;
+    const bar = document.getElementById("autodemo-bar");
+    if (bar) bar.classList.add("hidden");
+    if (!silent) {
+      showToast(lang === "ZH" ? "🖐️ 已切換為手動操作模式！" : "🖐️ Switched to Manual Control!", "toast-lore");
+    }
+  }
+
+  function demoPrepareFloor(targetFloor, revealAll = true) {
+    clearIncantTimer();
+    incantState = null;
+    activeCombat = null;
+    closeModal();
+    startExpedition("1");
+    gameState.campaign.is_debug = true;
+    gameState.campaign.commander_name = lang === "ZH" ? "展示指揮官" : "Demo Commander";
+    gameState.player.hp = gameState.player.max_hp;
+    gameState.player.atk = Math.max(gameState.player.atk, 18 + targetFloor * 2);
+    gameState.player.gold = 320;
+    if (targetFloor > 1) {
+      const diffCfg = getDiffCfg(gameState.campaign);
+      gameState.campaign.floor = targetFloor;
+      const { size, grid, entities } = generateFloor(targetFloor, diffCfg);
+      gameState.campaign.mapSize = size;
+      gameState.dungeon = grid;
+      Object.assign(gameState.campaign, entities);
+      gameState.player.x = 1;
+      gameState.player.y = 1;
+    }
+    if (revealAll) {
+      const s = gameState.campaign.mapSize;
+      const all = [];
+      for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) all.push(`${x},${y}`);
+      gameState.campaign.explored = all;
+      gameState.campaign.traps.forEach(t => { t.revealed = true; });
+    }
+    renderAll();
+  }
+
+  async function runDemoEcology(runId, tag) {
+    updateAutoDemoBar(tag, "Dynamic Dungeon, FOE Patrol & Powder Barrels", "動態迷宮、FOE 紅光巡邏與火藥桶爆破");
+    demoPrepareFloor(2, true);
+    const { player, campaign, dungeon } = gameState;
+
+    // Position player near center-left open floor & place a barrel + 2 rival roamers nearby
+    const px = 2, py = 2;
+    dungeon[py][px] = ".";
+    dungeon[py][px + 1] = ".";
+    dungeon[py][px + 2] = ".";
+    dungeon[py + 1][px + 1] = ".";
+    player.x = px;
+    player.y = py;
+    campaign.barrels = [{ x: px + 1, y: py }];
+    campaign.roamers.unshift(
+      {
+        uid: "demo_gob", monsterId: "goblin_raider", faction: "goblin",
+        x: px + 2, y: py, hp: 32, maxHp: 32, atk: 8, armor: 0, stressAtk: 2, gold: 15, lastDx: 1, lastDy: 0
+      },
+      {
+        uid: "demo_und", monsterId: "skeleton_knight", faction: "undead",
+        x: px + 1, y: py + 1, hp: 36, maxHp: 36, atk: 9, armor: 2, stressAtk: 3, gold: 18, lastDx: 0, lastDy: 1
+      }
+    );
+    renderAll();
+    await autoSleep(1300, runId);
+
+    // Step/wait 3 times so audience sees FOE marching with directional arrow + faction clash!
+    for (let i = 0; i < 3; i++) {
+      if (activeCombat || activeModal) break;
+      handleWait();
+      await autoSleep(850, runId);
+    }
+
+    // Re-anchor barrel next to player & detonate it for dramatic AoE blast
+    if (!activeCombat && !activeModal) {
+      updateAutoDemoBar(tag, "Detonating Powder Barrel (2-Tile AoE Blast!)", "引爆易燃火藥桶：範圍重創周圍魔物！");
+      campaign.barrels = [{ x: player.x + 1, y: player.y }];
+      if (campaign.roamers.length) {
+        campaign.roamers[0].x = Math.min(campaign.mapSize - 2, player.x + 2);
+        campaign.roamers[0].y = player.y;
+      }
+      renderAll();
+      await autoSleep(900, runId);
+      handleMove(1, 0);
+      await autoSleep(1700, runId);
+    }
+  }
+
+  async function runDemoCombat(runId, tag) {
+    updateAutoDemoBar(tag, "Ambush Crit & Typing Incantation (IGNIS)", "背刺伏擊 ＋ 限時打字詠唱古咒（IGNIS）");
+    demoPrepareFloor(2, true);
+    const mob1 = {
+      uid: "demo_cb_1", monsterId: "goblin_raider", faction: "goblin",
+      x: 2, y: 1, hp: 75, maxHp: 75, atk: 7, armor: 2, stressAtk: 2, gold: 20, lastDx: 1, lastDy: 0
+    };
+    gameState.campaign.roamers.push(mob1);
+    startCombat("roamer", mob1, true);
+    await autoSleep(1200, runId);
+
+    openIncantPicker();
+    await autoSleep(1000, runId);
+
+    beginIncant("tier1", "ignis");
+    await autoSleep(500, runId);
+
+    // Type I -> G -> N -> I -> S visibly character by character
+    const word = "IGNIS";
+    let typed = "";
+    for (const ch of word) {
+      if (!activeCombat || !incantState || incantState.mode !== "typing") break;
+      typed += ch;
+      evaluateIncantTyped(typed);
+      await autoSleep(260, runId);
+    }
+    await autoSleep(1600, runId);
+    if (activeModal && activeModal.type === "battleSummary") {
+      closeModal();
+      renderAll();
+      await autoSleep(600, runId);
+    }
+
+    // Second fight: intentional typo -> Woolly Polymorph (Sheep!)
+    updateAutoDemoBar(tag, "Intentional Typo -> Chaotic Sheep Backfire!", "故意打錯字 ➜ 觸發搞笑反噬【咩咩變羊術】！");
+    const mob2 = {
+      uid: "demo_cb_2", monsterId: "skeleton_knight", faction: "undead",
+      x: 2, y: 2, hp: 90, maxHp: 90, atk: 6, armor: 2, stressAtk: 2, gold: 22, lastDx: 1, lastDy: 0
+    };
+    gameState.campaign.roamers.push(mob2);
+    startCombat("roamer", mob2, false);
+    await autoSleep(900, runId);
+
+    openIncantPicker();
+    await autoSleep(700, runId);
+    gameState.campaign.cooldowns.incant_ignis = 0;
+    beginIncant("tier1", "ignis");
+    await autoSleep(450, runId);
+
+    evaluateIncantTyped("I");
+    await autoSleep(280, runId);
+    evaluateIncantTyped("IG");
+    await autoSleep(320, runId);
+
+    // Trigger deterministic sheep backfire on typo 'X'
+    const inp = document.getElementById("incant-input");
+    if (inp) { inp.value = "IGX"; inp.classList.add("input-err"); }
+    const promptEl = document.getElementById("incant-prompt");
+    if (promptEl && incantState && incantState.spell) {
+      promptEl.innerHTML = buildIncantPromptHtml(incantState.spell.phrase, "IGX");
+    }
+    await autoSleep(380, runId);
+    triggerIncantBackfire("typo", "sheep");
+    await autoSleep(1700, runId);
+
+    if (activeCombat && activeCombat.sheepTurns > 0) {
+      combatSheepBaa();
+      await autoSleep(1400, runId);
+    }
+    activeCombat = null;
+    closeModal();
+    renderAll();
+  }
+
+  async function runDemoMeta(runId, tag) {
+    updateAutoDemoBar(tag, "Floor 8 Meta Curse: Boss Devours Map & HP UI!", "第 8 層異化詛咒：怪物直接吞噬小地圖與血條！");
+    demoPrepareFloor(8, true);
+    const { campaign } = gameState;
+    const bossRef = { hp: 120, maxHp: 120, atk: 12, armor: 2, floor: 8, uid: "demo_boss_8" };
+    startCombat("boss", bossRef, false);
+    await autoSleep(950, runId);
+
+    // Trigger Meta UI Devour on both Map & HP Bar
+    campaign.uiDevoured = { map: true, hp: true, devouredBy: "demo_boss_8" };
+    const eName = getCombatEnemyName(activeCombat);
+    const msg1 = tr("devourMapTrigger", { enemy: eName });
+    const msg2 = tr("devourHpTrigger", { enemy: eName });
+    activeCombat.battleLogs.unshift({ text: msg1, cls: "log-red" });
+    activeCombat.battleLogs.unshift({ text: msg2, cls: "log-red" });
+    addLog(msg1, "log-red");
+    showToast(msg1, "toast-warn");
+    renderCombatModal(true);
+    renderAll();
+    await autoSleep(1900, runId);
+
+    // Briefly close modal so the audience clearly sees the full glitched static minimap & ???/??? HUD!
+    const savedCb = activeCombat;
+    activeCombat = null;
+    closeModal();
+    renderAll();
+    updateAutoDemoBar(tag, "Glitched Static Map & Blind ???/??? Health!", "小地圖化為亂碼雪花、血條變成 ???/???！");
+    await autoSleep(2100, runId);
+
+    // Re-enter combat and slay the boss to reclaim the UI!
+    activeCombat = savedCb;
+    activeModal = { type: "combat", data: {} };
+    activeCombat.enemyHp = 1;
+    renderCombatModal(false);
+    await autoSleep(700, runId);
+    combatAttack();
+    updateAutoDemoBar(tag, "Warden Slain -> Stolen UI Restored!", "擊殺強敵 ➜ 被吞噬的遊戲介面完整吐還！");
+    await autoSleep(2000, runId);
+    closeModal();
+    renderAll();
+  }
+
+  async function runDemoPuzzle(runId, tag) {
+    updateAutoDemoBar(tag, "3×3 Lights-Out Stele Puzzle (Auto-Solving...)", "古代符文石碑：3×3 熄燈矩陣謎題實機推演");
+    demoPrepareFloor(3, true);
+    const { campaign } = gameState;
+    if (!campaign.puzzleStele) {
+      const initBoard = generateSolvableLightsBoard(3);
+      campaign.puzzleStele = { x: 2, y: 2, solved: false, initialBoard: [...initBoard], board: [...initBoard], moves: 0 };
+    }
+    openStelePuzzleModal();
+    await autoSleep(1000, runId);
+
+    // Solve the Lights-Out puzzle step-by-step using the optimal solver!
+    let guard = 0;
+    while (campaign.puzzleStele && !campaign.puzzleStele.solved && guard < 12) {
+      guard++;
+      const nextIdx = solveLightsOutNextMove(campaign.puzzleStele.board);
+      openStelePuzzleModal(tr("steleHintMsg", { r: Math.floor(nextIdx / 3) + 1, c: (nextIdx % 3) + 1 }), nextIdx);
+      await autoSleep(500, runId);
+      toggleSteleCell(nextIdx);
+      await autoSleep(550, runId);
+    }
+    await autoSleep(1300, runId);
+
+    // Easter Egg: Tester's Monument -> Win Debugger's Rubber Duck #404!
+    updateAutoDemoBar(tag, "Hidden Easter Egg: Tester's Monument & Rubber Duck #404!", "隱藏彩蛋：測試者紀念碑猜拳 ➜ 除錯黃色小鴨・404號！");
+    campaign.monument = { x: gameState.player.x, y: gameState.player.y, used: false };
+    openMonumentModal();
+    await autoSleep(1400, runId);
+
+    equipLegendaryGear("rubber_duck");
+    const winMsg = tr("tmWinRelic", { p: tr("tmRock"), m: tr("tmScissors"), gear: HELPERS.getItemName("rubber_duck", lang) });
+    openMonumentModal(winMsg, true);
+    renderAll();
+    await autoSleep(2100, runId);
+
+    closeModal();
+    renderAll();
+    await autoSleep(500, runId);
+    useLegendaryActive("rubber_duck");
+    await autoSleep(1600, runId);
+  }
+
+  async function startAutoDemo(mode = "full") {
+    const cleanMode = (mode || "full").toLowerCase();
+    autoDemoActive = true;
+    autoDemoMode = cleanMode;
+    autoDemoRunId += 1;
+    const myRunId = autoDemoRunId;
+    soundEnabled = false; // Keep silent for embedded Canva slides
+
+    try {
+      while (autoDemoActive && myRunId === autoDemoRunId) {
+        if (cleanMode === "ecology") {
+          await runDemoEcology(myRunId, "DEMO • ECOLOGY");
+        } else if (cleanMode === "combat") {
+          await runDemoCombat(myRunId, "DEMO • COMBAT");
+        } else if (cleanMode === "meta") {
+          await runDemoMeta(myRunId, "DEMO • META UI");
+        } else if (cleanMode === "puzzle") {
+          await runDemoPuzzle(myRunId, "DEMO • PUZZLE & EGG");
+        } else {
+          // Full continuous showcase loop (?autodemo=full or ?autodemo=1)
+          await runDemoEcology(myRunId, "AUTO-DEMO [1/4]");
+          await runDemoCombat(myRunId, "AUTO-DEMO [2/4]");
+          await runDemoMeta(myRunId, "AUTO-DEMO [3/4]");
+          await runDemoPuzzle(myRunId, "AUTO-DEMO [4/4]");
+        }
+        await autoSleep(900, myRunId);
+      }
+    } catch (err) {
+      if (!err || err.message !== "AUTODEMO_STOP") {
+        console.warn("Auto-demo paused:", err);
+      }
+    }
+  }
+
   window.AOA = {
     toggleLang() {
       lang = lang === "EN" ? "ZH" : "EN";
@@ -5643,10 +5959,20 @@
     openWelcomeModal,
     setHideWelcome,
     handleBackdropClick,
+    startAutoDemo,
+    stopAutoDemo,
     closeModal,
     init() {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = (params.get("lang") || "").toUpperCase();
+      if (qLang === "EN" || qLang === "ZH") {
+        lang = qLang;
+      }
+      const demoParam = params.get("autodemo");
       renderAll();
-      if (!meta.hideWelcome) {
+      if (demoParam) {
+        startAutoDemo(demoParam === "1" || demoParam === "true" ? "full" : demoParam);
+      } else if (!meta.hideWelcome) {
         openWelcomeModal();
       }
     }
